@@ -98,3 +98,28 @@ describe('indexation par les moteurs de recherche', () => {
     expect(read('sitemap.xml')).toMatch(/<loc>https:\/\/flux\.kayzen-lyon\.com\/<\/loc>/);
   });
 });
+
+describe('publication Cloudflare (public/_headers, wrangler.jsonc)', () => {
+  /** En-têtes de la règle « /* » de public/_headers. */
+  const cloudflareHeaders = () => {
+    const lines = read('_headers').split('\n');
+    const start = lines.indexOf('/*');
+    const out = {};
+    for (const line of lines.slice(start + 1)) {
+      if (!line.startsWith('  ')) break;
+      const at = line.indexOf(':');
+      out[line.slice(2, at)] = line.slice(at + 1).trim();
+    }
+    return out;
+  };
+
+  it('envoie les mêmes en-têtes de sécurité que vercel.json', () => {
+    expect(cloudflareHeaders()).toEqual(globalHeaders);
+  });
+
+  it('publie public/ et non l’aperçu de développement', () => {
+    const cfg = readFileSync(join(site, 'wrangler.jsonc'), 'utf8');
+    expect(cfg).toMatch(/"directory": "\.\/public"/);
+    expect(cfg).not.toMatch(/"directory": "\.\/apercu"/);
+  });
+});
