@@ -1,0 +1,19 @@
+// Publication du site sur Cloudflare Workers (flux.kayzen-lyon.com) :
+//   cd apps/site ; npx wrangler deploy
+// Publie public/ et lui seul : le dossier apercu/ est un aperçu de
+// développement (voir apercu/serve.mjs). Le 1er décembre 2026, publier apercu/
+// à la place de public/ avait laissé le site sans styles ni images.
+// En-têtes : public/_headers, copie de vercel.json (vérifiée par les tests).
+// worker.js relaie /telechargements/* et /updates/* vers IONOS, comme les
+// « rewrites » de vercel.json.
+{
+  "name": "kayzenflux",
+  "main": "worker.js",
+  "compatibility_date": "2026-11-27",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/telechargements/*", "/updates/*"]
+  },
+  "routes": [{ "pattern": "flux.kayzen-lyon.com", "custom_domain": true }]
+}
