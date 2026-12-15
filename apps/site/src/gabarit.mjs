@@ -80,7 +80,7 @@ export function entete() {
   ).join('');
   return `<header id="site-header" class="site-chrome fixed top-[var(--topbanner-h)] z-50 w-full translate-y-0">
   <nav class="mx-auto flex h-[var(--header-h)] max-w-7xl items-center justify-between px-4 sm:px-6" aria-label="Navigation principale">
-    <a href="/" class="relative z-50 flex items-center gap-2.5" aria-label="KAYZEN Flux, accueil">
+    <a href="/" class="relative z-50 flex items-center gap-2.5" aria-label="Flux by KAYZEN, accueil">
       ${logo()}
       <span class="flex flex-col leading-none max-[359.98px]:hidden lg:hidden xl:flex"><span class="font-display text-xl sm:text-2xl font-extrabold tracking-tight text-navy">Fl<span class="text-primary">ux</span></span> <span class="mt-0.5 font-display text-[0.6875rem] font-semibold tracking-[0.2em] text-navy/80">by KAYZEN</span></span>
     </a>

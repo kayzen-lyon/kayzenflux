@@ -8,3 +8,5 @@ apps/desktop/release/
 apps/extension/dist/
 apps/extension/release/
 coverage/
+
+.wrangler/
