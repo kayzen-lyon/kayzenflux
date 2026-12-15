@@ -1,29 +1,27 @@
 /*
  * Applique le thème et les réglages d'accessibilité AVANT le premier rendu
- * (chargé de façon synchrone dans <head>) pour éviter un flash de thème.
- * Repris de la logique du site kayzen-lyon.com (script inline d'index.html),
- * déplacé dans un fichier pour respecter la CSP « script-src 'self' ».
- * Clés et classes partagées avec assets/site.js : garder les deux alignés.
+ * (script synchrone dans <head>, compatible avec la CSP « script-src 'self' »,
+ * sans flash). Thème clair par défaut, jamais celui du système : seul un choix
+ * explicite du visiteur est mémorisé. Clés partagées avec assets/site.js.
  */
 (function () {
   var root = document.documentElement;
-  var theme = null;
+  var theme = 'light';
   try {
     var saved = localStorage.getItem('kayzen-flux-theme');
     if (saved === 'dark' || saved === 'light') theme = saved;
   } catch (e) { /* stockage indisponible (navigation privée) */ }
-  if (!theme) {
-    theme = 'light'; // Thème clair par défaut, comme kayzen-lyon.com ; le choix du visiteur est mémorisé.
-  }
-  root.classList.add(theme === 'dark' ? 'dark' : 'light');
+  root.classList.add(theme);
+  root.style.colorScheme = theme;
 
   try {
-    var a11y = JSON.parse(localStorage.getItem('kayzen-flux-a11y') || 'null');
-    if (a11y && typeof a11y === 'object') {
-      if (a11y.fontSize === 1 || a11y.fontSize === 2) root.classList.add('a11y-text-' + a11y.fontSize);
-      if (a11y.highContrast === true) root.classList.add('high-contrast');
-      if (a11y.reduceMotion === true) root.classList.add('reduce-motion');
-      if (a11y.readableFont === true) root.classList.add('readable-font');
+    var a = JSON.parse(localStorage.getItem('kayzen-flux-a11y') || 'null');
+    if (a && typeof a === 'object') {
+      var tailles = ['100%', '112%', '125%'];
+      if (a.fontSize === 1 || a.fontSize === 2) root.style.fontSize = tailles[a.fontSize];
+      if (a.highContrast === true) root.classList.add('high-contrast');
+      if (a.dyslexicFont === true) root.classList.add('dyslexic-font');
+      if (a.oled === true) root.classList.add('oled');
     }
   } catch (e) { /* réglages illisibles : valeurs par défaut */ }
 })();

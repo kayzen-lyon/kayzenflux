@@ -1,0 +1,1436 @@
+/* =========================================
+   Polices locales — zéro réseau externe
+   font-display: swap → les polices de marque s'affichent TOUJOURS.
+   Avec `optional`, un visiteur dont la police n'arrivait pas dans les
+   premières ~100 ms (réseau lent, cache vidé, mobile) gardait la police du
+   système pour toute la visite : le site semblait avoir changé de typographie
+   (signalé par le client le 18 novembre 2026). Avec `swap`, la police de
+   marque remplace la police de secours dès qu'elle est là ; les deux fichiers
+   sont préchargés dans index.html, l'échange est le plus souvent invisible.
+   Une seule famille display (Outfit) + une famille texte (Plus Jakarta Sans).
+   ========================================= */
+
+@font-face {
+  font-family: 'Outfit';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('/assets/outfit.woff2') format('woff2-variations');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191,
+    U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url('/assets/jakarta.woff2') format('woff2-variations');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191,
+    U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* Polices de repli calibrées (2026-11-21). Le texte est d'abord peint avec
+   elles, puis avec Outfit / Plus Jakarta Sans à leur arrivée. Elles sont
+   volontairement un peu PLUS LARGES que les polices finales (mesuré : Arial
+   gras +5 % sur le titre du héros, Arial normal −5 % sur son paragraphe,
+   d'où les size-adjust) : à l'arrivée de la vraie police, le texte rétrécit
+   au lieu de grossir, et le navigateur ne déclare pas un nouvel élément LCP,
+   tardif, sur mobile lent. Liberation Sans (Linux) et Roboto (Android)
+   couvrent les machines sans Arial, dont celles de PageSpeed Insights. */
+@font-face {
+  font-family: 'Outfit Fallback';
+  src: local('Arial'), local('Liberation Sans'), local('Helvetica'), local('Roboto');
+  size-adjust: 107%;
+}
+
+@font-face {
+  font-family: 'Plus Jakarta Sans Fallback';
+  src: local('Arial'), local('Liberation Sans'), local('Helvetica'), local('Roboto');
+  size-adjust: 112%;
+}
+
+/* Police « lisible » du panneau d'accessibilité — Atkinson Hyperlegible Next
+   (Braille Institute, licence OFL), variable 200-800, sous-ensemble latin
+   servi depuis /fonts (CSP `font-src 'self'`). Elle n'est demandée que
+   lorsque la classe `.dyslexic-font` est posée : `swap`, et non `optional`,
+   car ici le visiteur l'a explicitement demandée — mieux vaut un
+   remplacement visible qu'une police jamais appliquée. */
+@font-face {
+  font-family: 'Atkinson Hyperlegible';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url('/assets/atkinson.woff2') format('woff2-variations');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191,
+    U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* ============ Thème clair — fond BLANC pur ============
+       Surface page #FFFFFF · surface creusée #F8FAFC (neutre, zéro beige)
+       navy #1F3B61 · terracotta #B7481F · texte #26313F               */
+    --background: 0 0% 100%;
+    --foreground: 215 28% 17%;
+
+    /* Surface légèrement creusée pour alterner les sections.
+       Gris neutre froid — jamais de crème/beige. */
+    --surface-sunken: 210 33% 98%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 215 28% 17%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 215 28% 17%;
+
+    /* Terracotta — LA couleur d'action.
+       5,30:1 sur blanc · blanc dessus 5,30:1 → WCAG 2.1 AA texte + UI */
+    --primary: 16 71% 42%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 210 25% 96%;
+    --secondary-foreground: 215 28% 17%;
+
+    --muted: 210 25% 96%;
+    /* 6,0:1 sur blanc — au-delà du minimum AA de 4,5:1 */
+    --muted-foreground: 215 14% 40%;
+
+    /* Navy — accent structurant, 11,3:1 sur blanc */
+    --accent: 214 52% 25%;
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 72% 42%;
+    --destructive-foreground: 0 0% 100%;
+
+    /* États « succès » et « avertissement » : remplacent les paires
+       emerald-700 / amber-700 recopiées page par page. 5,6:1 et 5,8:1 sur blanc, au moins 4,8:1 sur leur teinte à 10 %. */
+    --success: 163 94% 24%;
+    --warning: 26 90% 34%;
+
+    /* Bordures neutres : gris froid, pas beige */
+    /* --border reste clair : il ne sert qu'à des séparations décoratives,
+       exemptées de WCAG 1.4.11. --input et --border-strong, eux, dessinent la
+       FRONTIÈRE des champs de saisie : ils sont soumis au seuil de 3:1 et
+       valaient 1,41:1 et 1,55:1 sur blanc — les champs n'avaient donc pas de
+       limite perceptible en basse vision ou en plein soleil. */
+    --border: 214 20% 90%;
+    /* Les valeurs précédentes (66 % et 68 %) étaient annoncées à 3,25:1 et
+       3,04:1 mais mesuraient 2,47:1 et 2,31:1 : le calcul avait été fait
+       sur une luminosité plus basse que celle écrite. Recalculées. */
+    --border-strong: 214 16% 56%; /* 3,4:1 sur blanc */
+    --input: 214 16% 58%;         /* 3,2:1 sur blanc */
+    /* --ring valait exactement --primary : l'anneau de focus posé sur un CTA
+       orange donnait 1,00:1, donc invisible là où il compte le plus.
+       Le navy est à 11,3:1 sur blanc ; sur le terracotta il ne fait que
+       2,1:1 — c'est le liseré de 4 px couleur de fond (box-shadow de
+       :focus-visible) qui isole l'anneau du bouton et garantit le contraste. */
+    --ring: 214 52% 25%;
+
+    --radius: 0.75rem;
+
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 215 28% 17%;
+    --sidebar-primary: 16 71% 42%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 210 25% 96%;
+    --sidebar-accent-foreground: 215 28% 17%;
+    --sidebar-border: 214 20% 90%;
+    --sidebar-ring: 16 71% 42%;
+
+    /* Custom tokens */
+    --kayzen-green: 152 45% 28%;
+    --kayzen-glow: 16 71% 42%;
+    --surface-elevated: 0 0% 100%;
+    --surface-glass: 0 0% 100%;
+
+    /* Tokens de marque */
+    --navy: 214 52% 25%;        /* #1F3B61 — couleur des titres */
+    --navy-deep: 213 56% 17%;   /* #132C48 — fonds de bandeaux */
+    --gold-bright: 41 88% 62%;  /* chiffres sur fonds navy uniquement */
+
+    /* Palette étendue — rabattue sur la gamme de marque.
+       Toutes ≥ 4,5:1 sur blanc. */
+    --rose: 14 62% 40%;
+    --violet: 214 52% 32%;
+    --cyan: 205 48% 33%;
+    --gold: 38 92% 25%;
+    --indigo: 213 56% 25%;
+
+    /* ── Rythme vertical : une seule échelle d'espacement de section ── */
+    --section-y: 4rem;          /* mobile */
+    --section-y-lg: 6rem;       /* ≥ 768px */
+
+    /* ── Hauteur de l'ossature fixe (bandeau + header) ──
+       Sert de padding-top au <main> : plus aucune valeur magique en dur. */
+    --topbanner-h: 36px;
+    --header-h: 80px;
+  }
+
+  @media (min-width: 768px) {
+    :root {
+      --section-y: var(--section-y-lg);
+    }
+  }
+
+  /* Sous 360 px, le bandeau haut est retiré (TopBanner.tsx) : le token
+     passe à 0 pour que l'en-tête, le <main> et scroll-padding-top suivent. */
+  @media (max-width: 359.98px) {
+    :root {
+      --topbanner-h: 0px;
+    }
+  }
+
+  .dark {
+    /* Thème sombre secondaire — décliné sur la gamme navy */
+    --background: 213 45% 9%;
+    --foreground: 213 30% 94%;
+
+    --surface-sunken: 213 40% 12%;
+
+    --card: 213 40% 12%;
+    --card-foreground: 213 30% 94%;
+
+    --popover: 213 40% 12%;
+    --popover-foreground: 213 30% 94%;
+
+    --primary: 15 72% 58%;
+    --primary-foreground: 213 45% 9%;
+
+    --secondary: 213 30% 18%;
+    --secondary-foreground: 213 30% 94%;
+
+    --muted: 213 30% 20%;
+    --muted-foreground: 214 20% 72%;
+
+    --accent: 41 85% 62%;
+    --accent-foreground: 213 45% 10%;
+
+    --destructive: 0 78% 62%;
+    --destructive-foreground: 213 45% 9%;
+
+    --success: 158 64% 52%;
+    --warning: 43 96% 56%;
+
+    /* Même raisonnement qu'en thème clair : --input et --border-strong doivent
+       atteindre 3:1 sur le fond sombre (#0d1621), ils étaient à 1,62 et 2,20. */
+    --border: 213 26% 22%;
+    --border-strong: 213 18% 48%; /* ≈ 3,3:1 sur le fond sombre */
+    --input: 213 18% 46%;         /* ≈ 3,1:1 */
+    --ring: 213 30% 94%;          /* quasi-blanc : contraste sur fond ET sur primary */
+
+    --sidebar-background: 213 45% 9%;
+    --sidebar-foreground: 213 30% 94%;
+    --sidebar-primary: 15 72% 58%;
+    --sidebar-primary-foreground: 213 45% 9%;
+    --sidebar-accent: 213 30% 18%;
+    --sidebar-accent-foreground: 213 30% 94%;
+    --sidebar-border: 213 26% 22%;
+    --sidebar-ring: 15 72% 58%;
+
+    --kayzen-green: 152 40% 55%;
+    --kayzen-glow: 15 72% 58%;
+    --surface-elevated: 213 40% 13%;
+    --surface-glass: 213 40% 15%;
+
+    --navy: 213 35% 88%;        /* en dark, --navy = couleur de titre claire */
+    --navy-deep: 213 50% 13%;
+    --gold-bright: 41 85% 62%;
+
+    --rose: 15 68% 66%;
+    --violet: 214 45% 74%;
+    --cyan: 205 45% 68%;
+    --gold: 41 85% 62%;
+    --indigo: 213 45% 64%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    font-size: 100%;
+    -webkit-text-size-adjust: 100%;
+    /* Pas de flash gris au toucher sur mobile : les états :active et :focus-visible suffisent */
+    -webkit-tap-highlight-color: transparent;
+    scroll-behavior: smooth;
+    /* Les ancres ne passent plus sous le header fixe */
+    scroll-padding-top: calc(var(--topbanner-h) + var(--header-h) + 16px);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+  }
+
+  html, body {
+    overflow-x: clip; /* `clip` n'interdit pas position: sticky, contrairement à `hidden` */
+    max-width: 100vw;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-family: 'Plus Jakarta Sans', 'Plus Jakarta Sans Fallback', system-ui, -apple-system, sans-serif;
+    font-synthesis-weight: none;   /* jamais de faux gras : la variable font suffit */
+    text-rendering: optimizeLegibility;
+    font-variant-numeric: proportional-nums;
+    line-height: 1.65;             /* rythme vertical du corps de texte */
+  }
+
+  /* ── Échelle typographique fluide (clamp) ────────────────────────
+     Une seule source de vérité : plus de tailles ad hoc par page,
+     et surtout aucun saut de graisse au survol.                    */
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Outfit', 'Outfit Fallback', system-ui, sans-serif;
+    font-weight: 800;
+    color: hsl(var(--navy));
+    text-wrap: balance;
+    font-variant-numeric: tabular-nums;
+  }
+
+  h1 {
+    font-size: clamp(2.125rem, 1.35rem + 3.3vw, 4.25rem);
+    line-height: 1.06;
+    letter-spacing: -0.028em;
+  }
+  h2 {
+    font-size: clamp(1.625rem, 1.2rem + 1.8vw, 2.75rem);
+    line-height: 1.14;
+    letter-spacing: -0.022em;
+  }
+  h3 {
+    font-size: clamp(1.1875rem, 1.05rem + 0.7vw, 1.5rem);
+    line-height: 1.25;
+    letter-spacing: -0.014em;
+  }
+  h4 { font-size: 1.125rem; line-height: 1.35; letter-spacing: -0.01em; }
+  h5, h6 { font-size: 1rem; line-height: 1.4; letter-spacing: -0.005em; }
+
+  /* Longueur de ligne confortable pour la lecture (55-75 caractères) */
+  p { text-wrap: pretty; }
+
+  /* Césure propre du français sur les colonnes étroites */
+  p, li {
+    hyphens: auto;
+    -webkit-hyphens: auto;
+    hyphenate-limit-chars: 8 4 4;
+  }
+
+  /* Sélection de texte aux couleurs de marque */
+  ::selection {
+    background: hsl(var(--primary) / 0.16);
+    color: hsl(var(--foreground));
+  }
+
+  /* Focus visible unifié — anneau à 3:1 minimum sur toutes les surfaces.
+     L'anneau utilisait --primary, donc disparaissait sur les boutons
+     bg-primary. Il utilise désormais --ring (découplé de --primary), et le
+     box-shadow pose un liseré de la couleur du fond entre l'élément et
+     l'anneau : le contraste est garanti quelle que soit la surface dessous. */
+  :focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
+    box-shadow: 0 0 0 4px hsl(var(--background));
+    border-radius: 6px;
+  }
+  :focus:not(:focus-visible) {
+    outline: none;
+  }
+
+  /* Ascenseur discret, cohérent avec la palette */
+  @supports (scrollbar-width: thin) {
+    html {
+      scrollbar-width: thin;
+      scrollbar-color: hsl(var(--border-strong)) transparent;
+    }
+  }
+
+  /* Les images ne déforment jamais la grille */
+  img, svg, video {
+    max-width: 100%;
+    height: auto;
+  }
+
+  /* Les tableaux longs scrollent dans leur conteneur, jamais la page */
+  table { border-collapse: collapse; }
+
+  /* Suppression du "double clic zoom" involontaire iOS sur les contrôles */
+  button, [role="button"] { touch-action: manipulation; }
+
+  /* ── Réponse à l'appui ───────────────────────────────────────────────
+     Le retour se donne au moment où le doigt SE POSE, pas quand il se lève :
+     attendre le clic pour réagir rend le contrôle inerte. Tous les boutons
+     et les liens en pilule se contractent de 3 % en 100 ms dès l'appui ; le
+     relâchement suit la transition propre à chaque contrôle. Les
+     déclencheurs d'accordéon (lignes pleine largeur, `data-state`) sont
+     exclus : contracter une rangue entière se lit comme une erreur de mise
+     en page, pas comme un appui. `--tw-translate-*` est conservé pour que le
+     léger soulèvement au survol ne saute pas pendant l'appui. */
+  button:not(:disabled):not([data-state]):active,
+  [role="button"]:active,
+  a[class*="rounded-full"]:active,
+  a[class*="rounded-xl"]:active {
+    transform: translate(var(--tw-translate-x, 0), var(--tw-translate-y, 0)) scale(0.97);
+    transition: transform 100ms ease-out;
+  }
+}
+
+@layer utilities {
+  .text-balance { text-wrap: balance; }
+  .text-pretty { text-wrap: pretty; }
+
+  /* Bloc de texte à longueur de ligne maîtrisée */
+  .measure { max-width: 68ch; }
+
+  /* Rythme vertical de section — remplace les py-16/py-20 dispersés */
+  .section-y { padding-top: var(--section-y); padding-bottom: var(--section-y); }
+
+  /* Surface alternée : gris neutre très clair, en aplat (charte : aucun
+     dégradé). */
+  .surface-sunken {
+    background-color: hsl(var(--surface-sunken));
+  }
+}
+
+/* ============================================================
+   Modes d'accessibilité
+   ============================================================ */
+
+/* Contraste renforcé — WCAG AAA.
+   Le mode ne touchait ni les bordures de champ (--input), ni la couleur
+   d'action (--primary), ni l'anneau de focus (--ring) : un mode « contraste
+   renforcé » qui laisse les champs et les boutons au contraste ordinaire ne
+   renforce rien. En clair, le terracotta passe de 42 % à 36 % de luminosité
+   (≈ 6,9:1 sur blanc) ; en sombre il s'éclaircit pour la même raison. */
+.high-contrast {
+  --muted-foreground: 0 0% 15%;
+  --foreground: 0 0% 0%;
+  --border: 0 0% 35%;
+  --border-strong: 0 0% 20%;
+  --input: 0 0% 20%;
+  --primary: 16 71% 36%;
+  --sidebar-primary: 16 71% 36%;
+  --kayzen-glow: 16 71% 36%;
+  --ring: 0 0% 0%;
+}
+.dark.high-contrast {
+  --muted-foreground: 0 0% 94%;
+  --foreground: 0 0% 100%;
+  --border: 0 0% 70%;
+  --border-strong: 0 0% 85%;
+  --input: 0 0% 85%;
+  --primary: 15 85% 68%;
+  --sidebar-primary: 15 85% 68%;
+  --kayzen-glow: 15 85% 68%;
+  --ring: 0 0% 100%;
+}
+
+/* Mode noir pur OLED — uniquement sous `.dark` (AccessibilityToggle
+   désactive le bouton en thème clair). Les bordures de champ étaient à
+   12 % de luminosité sur du noir (1,27:1) : les champs disparaissaient. */
+.dark.oled,
+.oled.dark {
+  --background: 0 0% 0%;
+  --surface-sunken: 0 0% 4%;
+  --card: 0 0% 4%;
+  --popover: 0 0% 3%;
+  --muted: 0 0% 8%;
+  --secondary: 0 0% 6%;
+  --surface-elevated: 0 0% 6%;
+  --surface-glass: 0 0% 8%;
+  --border: 0 0% 16%;
+  --border-strong: 0 0% 56%; /* ≈ 5,6:1 sur noir */
+  --input: 0 0% 46%;         /* ≈ 4,4:1 sur noir */
+  --sidebar-background: 0 0% 0%;
+}
+
+/* Police lisible (option « Police lisible » du panneau d'accessibilité).
+   L'ancienne pile empilait OpenDyslexic, Lexend et Atkinson sans qu'aucune
+   ne soit servie (CSP `font-src 'self'`, /fonts n'en contenait aucune) : le
+   visiteur obtenait Verdana ou Comic Sans. Et la règle ne visait que body,
+   les titres et les contrôles : les centaines d'éléments en `font-display`
+   restaient en Outfit. Atkinson Hyperlegible est désormais embarquée, et la
+   règle couvre tout le document. */
+.dyslexic-font,
+.dyslexic-font * {
+  font-family: 'Atkinson Hyperlegible', Verdana, system-ui, sans-serif !important;
+}
+.dyslexic-font body {
+  letter-spacing: 0.03em;
+  word-spacing: 0.1em;
+  line-height: 1.75;
+}
+
+/* ============================================================
+   Surfaces — cartes blanches, filet fin, ombre douce.
+   Sur fond blanc, `backdrop-filter` ne produit AUCUN effet visible
+   mais coûte une couche de compositing : il est supprimé.
+   ============================================================ */
+.glass {
+  background: hsl(var(--card));
+  border: 1px solid hsl(var(--border));
+  box-shadow: 0 1px 2px hsl(214 30% 20% / 0.04);
+}
+
+.glass-strong {
+  background: hsl(var(--card));
+  border: 1px solid hsl(var(--border));
+  box-shadow:
+    0 4px 12px hsl(214 30% 20% / 0.06),
+    0 1px 3px hsl(214 30% 20% / 0.04);
+}
+
+.glass-premium {
+  background: hsl(var(--card));
+  border: 1px solid hsl(var(--border));
+  box-shadow:
+    0 24px 48px -12px hsl(214 30% 20% / 0.16),
+    0 4px 12px hsl(214 30% 20% / 0.06);
+}
+
+/* Surfaces en thème sombre — cartes pleines, sans effet de verre */
+.dark .glass {
+  background: hsl(var(--card));
+  border: 1px solid hsl(var(--border));
+  box-shadow: 0 4px 16px hsl(0 0% 0% / 0.28);
+}
+.dark .glass-strong {
+  background: hsl(var(--card));
+  border: 1px solid hsl(var(--border));
+  box-shadow: 0 12px 32px hsl(0 0% 0% / 0.36);
+}
+.dark .glass-premium {
+  background: hsl(var(--card));
+  border: 1px solid hsl(var(--border-strong));
+  box-shadow: 0 32px 64px -16px hsl(0 0% 0% / 0.6);
+}
+
+/* Filet de séparation — 1px, largeur pleine mesure. Le trait s'évanouit
+   aux deux extrémités : jamais de ligne brute coupée net sur les bords. */
+.section-divider {
+  height: 1px;
+  background: hsl(var(--border-strong) / 0.7);
+  max-width: 72rem;
+  margin: 0 auto;
+}
+
+/* Contrôles natifs (cases, boutons radio, jauges) aux couleurs de la
+   charte, sans les redessiner : `accent-color` est pris en charge par les
+   quatre moteurs et respecte le thème sombre. */
+input[type="checkbox"],
+input[type="radio"],
+input[type="range"],
+progress {
+  accent-color: hsl(var(--primary));
+}
+
+/* Bascule de thème : la classe est posée 400 ms par ThemeProvider, le temps
+   que les couleurs glissent d'un thème à l'autre, puis retirée pour ne pas
+   ralentir toutes les autres transitions du site. */
+.theme-transition,
+.theme-transition *,
+.theme-transition *::before,
+.theme-transition *::after {
+  transition:
+    background-color 0.35s ease,
+    border-color 0.35s ease,
+    color 0.35s ease,
+    fill 0.35s ease !important;
+}
+
+/* ============================================================
+   Couleurs de texte accentuées.
+   Les anciens dégradés en `background-clip: text` sont remplacés par
+   des aplats : le texte dégradé casse le sous-pixel antialiasing,
+   échoue au test de contraste et disparaît en mode contraste forcé.
+   ============================================================ */
+.text-gradient-warm {
+  color: hsl(var(--primary));
+}
+.text-gradient-cool {
+  color: hsl(var(--navy));
+}
+
+/* Sections hors écran — évite de peindre ce qui n'est pas visible */
+.below-fold-section {
+  content-visibility: auto;
+  /* `auto` : une fois la section affichée, sa hauteur réelle est retenue. */
+  contain-intrinsic-size: 0 auto 600px;
+}
+
+/* ============================================================
+   Animations — uniquement des entrées, jamais de boucle infinie.
+   Toute animation infinie hors indicateur de chargement a été retirée
+   (coût GPU permanent, batterie, distraction, vestibulaire).
+   ============================================================ */
+@keyframes css-fade-up-kf {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes css-scale-in-kf {
+  from { opacity: 0; transform: scale(0.97); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes slide-up {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: none; }
+}
+
+.css-fade-up   { animation: css-fade-up-kf 0.45s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.css-scale-in  { animation: css-scale-in-kf 0.35s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.animate-slide-up { animation: slide-up 0.4s cubic-bezier(0.16, 1, 0.3, 1) both; }
+
+/* Barre de progression de lecture — CSS pur, aplat terracotta */
+.scroll-progress-bar {
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  animation: scroll-progress linear;
+  animation-timeline: scroll();
+}
+@keyframes scroll-progress {
+  to { transform: scaleX(1); }
+}
+
+/* ============================================================
+   Chrome flottant — l'en-tête est un MATÉRIAU, pas une barre opaque.
+   Le contenu défile dessous, visible à travers un flou saturé ; le filet
+   inférieur n'existe que lorsque du contenu passe réellement sous
+   l'en-tête (`data-scrolled`, posé par Header.tsx) — en haut de page, sur
+   le blanc de la Hero, une ligne ne séparerait rien. Trois replis :
+   sans `backdrop-filter`, fond quasi opaque ; « transparence réduite »
+   (réglage système), fond plein et zéro flou ; « contraste renforcé »,
+   fond plein et filet fort.
+   ============================================================ */
+.site-chrome {
+  background: hsl(var(--background) / 0.72);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+  border-bottom: 1px solid transparent;
+  transition:
+    border-color 0.3s ease,
+    transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.site-chrome[data-scrolled="true"] {
+  border-bottom-color: hsl(var(--border));
+}
+@supports not (backdrop-filter: blur(1px)) {
+  .site-chrome { background: hsl(var(--background) / 0.96); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .site-chrome,
+  #mobile-menu-panel {
+    background: hsl(var(--background));
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .dark .glass {
+    background: hsl(var(--card));
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+@media (prefers-contrast: more) {
+  .site-chrome {
+    background: hsl(var(--background));
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border-bottom-color: hsl(var(--border-strong));
+  }
+}
+
+/* Mega-menu — ancré à l'en-tête dont il pend : il en descend (origine en
+   haut), et non d'un centre abstrait. Sans préférence de mouvement réduit
+   uniquement ; sinon, fondu de 200 ms (voir « Mouvement réduit »). */
+@keyframes mega-enter-kf {
+  from { opacity: 0; transform: translate3d(0, -8px, 0) scale(0.985); }
+  to   { opacity: 1; transform: none; }
+}
+.mega-menu-active {
+  transform-origin: 50% 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mega-menu-active {
+    animation: mega-enter-kf 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+}
+
+/* Menu mobile — même logique : il est suspendu à l'en-tête, il en descend. */
+@keyframes menu-panel-enter-kf {
+  from { opacity: 0; transform: translate3d(0, -12px, 0); }
+  to   { opacity: 1; transform: none; }
+}
+.menu-panel-enter {
+  transform-origin: 50% 0;
+  animation: menu-panel-enter-kf 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Lien d'évitement — visible, contrasté, au-dessus de tout */
+.skip-link {
+  position: fixed;
+  top: 0;
+  left: 16px;
+  z-index: 10000;
+  transform: translateY(-120%);
+  padding: 12px 20px;
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+  border-radius: 0 0 8px 8px;
+  font-family: 'Outfit', system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 0.875rem;
+  text-decoration: none;
+  transition: transform 0.18s ease;
+}
+.skip-link:focus {
+  transform: none;
+  outline: 3px solid hsl(var(--navy));
+  outline-offset: 2px;
+}
+
+/* ============================================================
+   Traitement des images
+   ============================================================ */
+/* Cadre d'image de carte — ratio fixe, zéro CLS */
+.card-img-frame {
+  overflow: hidden;
+  border-radius: 0.75rem;
+  aspect-ratio: 16 / 10;
+  background-color: hsl(var(--muted));
+}
+.card-img-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.card-img-frame:hover img {
+  transform: scale(1.03);
+}
+
+/* ============================================================
+   Carte de contact numérique (QR)
+   ============================================================ */
+@keyframes qr-card-enter-kf {
+  from { opacity: 0; transform: translateY(24px) scale(0.98); }
+  to   { opacity: 1; transform: none; }
+}
+.qr-card-enter { animation: qr-card-enter-kf 0.3s cubic-bezier(0.16, 1, 0.3, 1) both; }
+
+.vcard-shell {
+  background: hsl(var(--card));
+  border: 1px solid hsl(var(--border));
+  box-shadow: 0 24px 56px -16px hsl(214 30% 20% / 0.28);
+}
+.vcard-top { background: hsl(var(--card)); }
+
+.vcard-monogram {
+  background: hsl(var(--muted));
+  border: 1px solid hsl(var(--border));
+  color: hsl(var(--foreground));
+  font-family: 'Outfit', system-ui, sans-serif;
+}
+
+.vcard-close {
+  background: hsl(var(--muted));
+  border: 1px solid hsl(var(--border));
+  color: hsl(var(--muted-foreground));
+}
+.vcard-close:hover {
+  background: hsl(var(--secondary));
+  color: hsl(var(--foreground));
+}
+
+.vcard-divider { height: 1px; background: hsl(var(--border)); }
+
+.vcard-tabs {
+  background: hsl(var(--muted));
+  border: 1px solid hsl(var(--border));
+  border-radius: 14px;
+  padding: 3px;
+}
+.vcard-tab {
+  font-family: 'Outfit', system-ui, sans-serif;
+  border-radius: 10px;
+}
+.vcard-tab--active {
+  background: hsl(var(--card));
+  color: hsl(var(--foreground));
+  box-shadow: 0 1px 3px hsl(214 30% 20% / 0.1);
+  border: 1px solid hsl(var(--border));
+}
+.vcard-tab--idle {
+  color: hsl(var(--muted-foreground));
+  background: transparent;
+}
+.vcard-tab--idle:hover { color: hsl(var(--foreground)); }
+
+/* Cadre du QR — toujours blanc / code noir, quel que soit le thème */
+.vcard-qr-frame {
+  background: #ffffff;
+  border: 1px solid hsl(var(--border));
+  border-radius: 20px;
+  position: relative;
+}
+.vcard-qr-frame img { mix-blend-mode: multiply; }
+
+.qr-corner {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border-color: hsl(var(--foreground) / 0.25);
+  border-style: solid;
+  border-radius: 2px;
+}
+.qr-corner--tl { top: 8px; left: 8px; border-width: 2px 0 0 2px; }
+.qr-corner--tr { top: 8px; right: 8px; border-width: 2px 2px 0 0; }
+.qr-corner--bl { bottom: 8px; left: 8px; border-width: 0 0 2px 2px; }
+.qr-corner--br { bottom: 8px; right: 8px; border-width: 0 2px 2px 0; }
+
+.vcard-info-row { background: transparent; }
+.vcard-info-row:hover { background: hsl(var(--muted)); }
+
+.vcard-download-btn {
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+  font-family: 'Outfit', system-ui, sans-serif;
+  border: 1px solid transparent;
+  transition: background-color 0.18s ease;
+}
+.vcard-download-btn:hover { background: hsl(var(--primary) / 0.9); }
+
+/* ============================================================
+   Cible tactile minimale — 44×44 px (WCAG 2.1 AA, critère 2.5.5)
+   Restreint aux contrôles réellement interactifs : appliquer
+   `min-height` à TOUS les <a> cassait l'interligne des liens en
+   ligne dans les paragraphes.
+   ============================================================ */
+@media (pointer: coarse) {
+  button,
+  [role="button"],
+  input:not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea,
+  a[class*="rounded-full"],
+  a[class*="h-1"],
+  nav a,
+  footer a {
+    min-height: 44px;
+  }
+  input[type="checkbox"],
+  input[type="radio"] {
+    min-width: 24px;
+    min-height: 24px;
+  }
+}
+
+/* ============================================================
+   Impression — le devis / les mentions légales doivent sortir propres
+   ============================================================ */
+@media print {
+  header, footer nav, .skip-link, .scroll-progress-bar,
+  [data-cta="smart-sticky"], [aria-label*="cookie" i] {
+    display: none !important;
+  }
+  body {
+    background: #fff !important;
+    color: #000 !important;
+    font-size: 11pt;
+  }
+  .glass, .glass-strong, .glass-premium {
+    box-shadow: none !important;
+    border: 1px solid #ccc !important;
+  }
+  a[href^="http"]::after {
+    content: " (" attr(href) ")";
+    font-size: 9pt;
+    color: #555;
+  }
+  h1, h2, h3 { break-after: avoid; }
+  p, li, table { break-inside: avoid; }
+}
+
+/* ============================================================
+   Mouvement réduit — respect strict de la préférence système
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .card-img-frame:hover img { transform: none !important; }
+
+  /* Moins de mouvement n'est pas « aucun retour ». Une surface qui apparaît
+     d'un coup (dialogue, menu, carte) désoriente autant qu'une qui glisse :
+     on ne sait plus d'où elle vient. Elles se FONDENT donc en 200 ms — ni
+     déplacement, ni changement d'échelle, seulement l'opacité, qui n'a
+     aucun effet vestibulaire. La bascule de thème garde son adoucissement
+     (règle `.theme-transition`, plus spécifique) : un saut brutal de
+     luminosité est précisément ce que cette préférence veut éviter. */
+  .css-fade-up,
+  .css-scale-in,
+  .animate-slide-up,
+  .qr-card-enter,
+  .menu-panel-enter,
+  .mega-menu-active,
+  .tm-enter,
+  .tm-enter-back {
+    animation: rm-fade-kf 200ms ease both !important;
+  }
+}
+@keyframes rm-fade-kf {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* ============================================================
+   Motion — révélations, aimantation, profondeur (Hero et sections)
+
+   Règles du jeu :
+   1. Seules `transform`, `opacity` et `clip-path` sont animées — trois
+      propriétés composées sur le GPU, aucune mise en page recalculée.
+   2. L'état PAR DÉFAUT de chaque élément est son état final. Les animations
+      ne s'appliquent que sous `prefers-reduced-motion: no-preference` et en
+      `fill-mode: backwards` : une fois jouées, l'élément revient à ses styles
+      normaux — aucun clip-path ni transform résiduel qui rognerait un anneau
+      de focus ou piégerait un `position: fixed`.
+   3. Jamais de boucle infinie (voir le bloc « Animations » plus haut).
+   4. Deux moments : `.mr-*` joue au montage (premier écran) ; `.rv-*` attend
+      qu'un ancêtre porte `data-inview="true"` (composant Reveal). Les délais
+      sont des variables CSS (`--sw-d`, `--d`) posées par les composants.
+   ============================================================ */
+
+/* ── Révélation par mots (SplitWords) ─────────────────────────────── */
+.sw-mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  /* Les jambages (p, q, g) dépassent la boîte de ligne : sans cette marge
+     négative compensée, le masque les tranche. */
+  padding-bottom: 0.12em;
+  margin-bottom: -0.12em;
+}
+.sw-word {
+  display: inline-block;
+  transform-origin: 0 100%;
+}
+
+/* ── Profondeur (ParallaxTilt) ─────────────────────────────────────── */
+.pt-frame {
+  position: relative;
+  transform-style: preserve-3d;
+}
+.pt-layer {
+  width: 100%;
+  height: 100%;
+  transform: translate3d(0, 0, 0) scale(1.08);
+  transform-origin: 50% 50%;
+}
+.pt-sheen {
+  display: none;
+}
+
+/* ── Boutons .btn-glow-* : survol en aplat (charte : ni halo ni lueur).
+   Les noms sont conservés pour les composants qui les portent. ── */
+.btn-glow-fill {
+  transition: background-color 0.2s ease;
+}
+.btn-glow-fill:hover,
+.btn-glow-fill:focus-visible {
+  background-color: hsl(var(--primary) / 0.9);
+}
+.btn-glow-ring {
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+.btn-glow-ring:hover,
+.btn-glow-ring:focus-visible {
+  border-color: hsl(var(--primary));
+  color: hsl(var(--primary));
+}
+
+/* ── Bandeau chiffres et cartes .spot-card : la carte survolée prend un
+   contour terracotta, en aplat (charte : ni halo ni projecteur). ── */
+.stat-band,
+.spot-dark {
+  position: relative;
+}
+.spot-card {
+  position: relative;
+  transition: border-color 0.25s ease;
+}
+.spot-card:hover,
+.spot-card:focus-within {
+  border-color: hsl(var(--primary) / 0.45);
+}
+
+/* ── Lien souligné qui s'étire depuis la gauche (.link-grow) ─────────── */
+.link-grow {
+  position: relative;
+}
+.link-grow::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+a:hover .link-grow::after,
+a:focus-visible .link-grow::after {
+  transform: scaleX(1);
+}
+
+/* ── Images-clés — déclarées hors de tout @media : une @keyframes définie
+      dans une requête média n'existe plus quand la requête ne s'applique
+      pas, et les règles ci-dessous s'en servent dans plusieurs contextes. ── */
+@keyframes sw-rise {
+  from { transform: translate3d(0, 112%, 0) rotate(2.5deg); }
+  to   { transform: translate3d(0, 0, 0) rotate(0deg); }
+}
+@keyframes sw-rise-soft {
+  from { transform: translate3d(0, 0.35em, 0); }
+  to   { transform: translate3d(0, 0, 0); }
+}
+/* Révélation par masque : le bloc est dévoilé de haut en bas tout en
+   remontant légèrement. Pas de fondu — l'ouverture du masque suffit. */
+@keyframes mr-clip-in {
+  from { clip-path: inset(0 0 100% 0); transform: translate3d(0, 14px, 0); }
+  to   { clip-path: inset(-2% 0 -6% 0); transform: translate3d(0, 0, 0); }
+}
+@keyframes mr-bar-in {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+/* Petits éléments : arrivée avec un soupçon de dépassement — courbe
+   « spring » cubic-bezier(0.34, 1.56, 0.64, 1). */
+@keyframes mr-pop-in {
+  from { opacity: 0; transform: translate3d(0, 12px, 0) scale(0.95); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+/* Image : se pose lentement (léger zoom arrière), sans toucher à l'opacité
+   pour que le LCP soit peint dès la première image. */
+@keyframes mr-settle-in {
+  from { transform: scale(1.08); }
+  to   { transform: scale(1); }
+}
+/* Variante sans masque, pour le chapô du premier écran sur mobile : le bloc
+   glisse en place sans jamais être caché (voir la note LCP ci-dessous). */
+@keyframes mr-rise-soft {
+  from { transform: translate3d(0, 14px, 0); }
+  to   { transform: translate3d(0, 0, 0); }
+}
+/* Citation du carrousel de témoignages : « suivant » arrive de la droite,
+   « précédent » de la gauche — ce qui est parti d'un côté revient du même. */
+@keyframes tm-enter-kf {
+  from { opacity: 0; transform: translate3d(28px, 0, 0); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes tm-enter-back-kf {
+  from { opacity: 0; transform: translate3d(-28px, 0, 0); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes stat-sweep {
+  from { transform: translate3d(-100%, 0, 0); }
+  to   { transform: translate3d(100%, 0, 0); }
+}
+
+/* ── Titre du premier écran, écrans larges : chaque mot monte depuis son
+      masque. Sur desktop le LCP est l'image (600 × 600), le titre peut donc
+      se dévoiler sans peser sur la métrique. ── */
+@media (prefers-reduced-motion: no-preference) and (min-width: 1024px) {
+  .sw-mount {
+    animation: sw-rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation-delay: var(--sw-d, 0s);
+  }
+}
+
+/* ── Titre du premier écran, mobile : le H1 EST l'élément LCP (l'image est
+      sous la ligne de flottaison). Un mot masqué n'est pas « peint » pour
+      Chrome : le masque repousserait le LCP à la fin de la cascade. Mesuré
+      en A/B sur le même serveur : +0,2 s. Sur mobile les mots restent donc
+      visibles dès la première image et se posent d'un tiers de cadratin, en
+      cascade — le mouvement est là, la métrique ne bouge pas. ── */
+@media (prefers-reduced-motion: no-preference) and (max-width: 1023.98px) {
+  .sw-mask { overflow: visible; }
+  .sw-mount {
+    animation: sw-rise-soft 0.7s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation-delay: var(--sw-d, 0s);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* ── Au montage (premier écran) ── */
+  .mr-clip {
+    animation: mr-clip-in 0.85s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation-delay: var(--d, 0s);
+  }
+  .mr-bar {
+    animation: mr-bar-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation-delay: var(--d, 0s);
+    transform-origin: 0 50%;
+  }
+  .mr-pop {
+    animation: mr-pop-in 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+    animation-delay: var(--d, 0s);
+  }
+  .mr-settle {
+    animation: mr-settle-in 1.4s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation-delay: var(--d, 0s);
+  }
+
+  /* ── À l'arrivée à l'écran (Reveal) ──
+     Les groupes hors écran portent data-inview="false" : leurs éléments
+     attendent dans l'état de départ. Au passage à "true", l'animation part
+     de ce même état — aucun saut. Ces règles ne sont jamais servies dans le
+     HTML prérendu (l'attribut "false" en est retiré au build). */
+  [data-inview] .sw-mask { overflow: hidden; }
+  [data-inview="false"] .sw-inview { transform: translate3d(0, 112%, 0) rotate(2.5deg); }
+  [data-inview="true"] .sw-inview {
+    animation: sw-rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation-delay: var(--sw-d, 0s);
+  }
+
+  [data-inview="false"] .rv-clip { clip-path: inset(0 0 100% 0); transform: translate3d(0, 14px, 0); }
+  [data-inview="true"] .rv-clip {
+    animation: mr-clip-in 0.85s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation-delay: var(--d, 0s);
+  }
+
+  [data-inview="false"] .rv-pop { opacity: 0; transform: translate3d(0, 12px, 0) scale(0.95); }
+  [data-inview="true"] .rv-pop {
+    animation: mr-pop-in 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+    animation-delay: var(--d, 0s);
+  }
+
+  [data-inview="false"] .rv-bar { transform: scaleX(0); }
+  [data-inview="true"] .rv-bar {
+    animation: mr-bar-in 0.8s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation-delay: var(--d, 0s);
+    transform-origin: 0 50%;
+  }
+
+  .tm-enter {
+    animation: tm-enter-kf 0.45s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+  .tm-enter-back {
+    animation: tm-enter-back-kf 0.45s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+
+}
+
+/* ── Chapô du premier écran, mobile — déclaré APRÈS le bloc général : la
+      propriété raccourcie `animation` de `.mr-clip` y est posée, et à
+      spécificité égale c'est la dernière règle qui l'emporte.
+      Sur mobile, ce chapô est le plus grand bloc de texte visible dès que le
+      titre est affiché — donc l'élément LCP. Un masque le ferait « peindre »
+      0,3 s plus tard (mesuré en production : LCP 3,0 s → 3,3 s). Il glisse
+      donc en place sans clip ; le masque reste réservé aux écrans larges, où
+      l'image porte le LCP. ── */
+@media (prefers-reduced-motion: no-preference) and (max-width: 1023.98px) {
+  .mr-clip { animation-name: mr-rise-soft; }
+}
+
+/* ── Transitions de page (API View Transitions, composant ViewTransitions) ──
+      L'ancienne page s'efface en montant légèrement, la nouvelle se pose en
+      venant du bas. L'en-tête porte son propre nom de transition : le
+      navigateur le traite comme un élément qui ne bouge pas, et il reste net
+      pendant que le contenu change dessous. Les deux instantanés sont
+      composés normalement (pas de « plus-lighter », qui blanchit le fondu). */
+@keyframes vt-out {
+  to { opacity: 0; transform: translate3d(0, -10px, 0); }
+}
+@keyframes vt-in {
+  from { opacity: 0; transform: translate3d(0, 16px, 0); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* Le seul en-tête du site : /services, /agence-web-lyon… ont leur propre
+     <header>, et deux éléments portant le même nom font abandonner la
+     transition par le navigateur. */
+  header.site-chrome { view-transition-name: site-header; }
+  #root > aside { view-transition-name: top-banner; }
+  ::view-transition-image-pair(root) { isolation: auto; }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    mix-blend-mode: normal;
+    display: block;
+  }
+  /* Durées resserrées (2026-09-21) : 0,22 s / 0,5 s auparavant.
+     La nouvelle page entrait depuis `opacity: 0` sur une DEMI-SECONDE. Mesuré
+     en production, le contenu est en place au bout de ~340 ms ; l'animation
+     ajoutait 500 ms pendant lesquels la page restait translucide et en
+     mouvement — soit près de 0,85 s avant qu'elle paraisse arrivée. C'est ce
+     que le client décrivait comme « le site met du temps à charger quand on
+     passe d'une page à l'autre » : rien ne chargeait plus, mais rien n'avait
+     l'air fini. Une transition de page se lit en un quart de seconde ; au-delà,
+     elle cesse d'être une liaison pour devenir une attente. */
+  ::view-transition-old(root) {
+    animation: vt-out 0.16s cubic-bezier(0.4, 0, 1, 1) both;
+  }
+  ::view-transition-new(root) {
+    animation: vt-in 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* ── Formulaire prérendu, avant hydratation ──
+      Le bouton d'envoi n'agit qu'une fois React monté (le composant pose
+      alors `data-hydrated` sur le <form>). Sans cela, un clic très précoce
+      déclenchait la soumission native du HTML prérendu : rechargement de la
+      page et saisie perdue. */
+form[data-guard]:not([data-hydrated]) button[type="submit"] {
+  pointer-events: none;
+  opacity: 0.75;
+}
+
+/* Icônes directionnelles en arabe (dir="rtl") : une flèche « → » placée après
+   « اطلب عرض سعر » pointait vers le début de la phrase. `scale` (propriété
+   individuelle) s'applique AVANT `transform` : le décalage au survol
+   (`group-hover:translate-x-1`) est donc lui aussi inversé, sans variante
+   `rtl:` à poser sur chacun des 34 composants. */
+[dir="rtl"] .lucide-arrow-right,
+[dir="rtl"] .lucide-arrow-left,
+[dir="rtl"] .lucide-arrow-up-right,
+[dir="rtl"] .lucide-chevron-right,
+[dir="rtl"] .lucide-chevron-left {
+  scale: -1 1;
+}
+
+/* Widgets flottants masqués (donc hors tabulation) tant que le bandeau de
+   consentement est ouvert : ils passaient sous lui en restant focusables
+   (WCAG 2.4.11). L'attribut est posé par CookieBanner. */
+html[data-consent-open] [data-under-consent] {
+  visibility: hidden;
+}
+
+/* Cellule de TextScramble (src/components/wensity/text-scramble.tsx). Une
+   classe courte plutôt que les dix utilitaires Tailwind équivalents : elle
+   est répétée sur chaque lettre animée (241 sur l'accueil) et pesait à elle
+   seule 75 Ko du HTML prérendu. */
+@layer components {
+  .ts-cell {
+    display: inline-grid;
+  }
+  .ts-cell::before {
+    content: attr(data-c);
+    visibility: hidden;
+    grid-area: 1 / 1;
+  }
+  .ts-cell::after {
+    content: attr(data-g);
+    grid-area: 1 / 1;
+    justify-self: center;
+    transition: opacity 150ms cubic-bezier(0, 0, 0.2, 1);
+  }
+  .ts-cell[data-s]::after {
+    color: var(--ts-c, currentColor);
+    opacity: var(--ts-o, 0.45);
+  }
+}
+
+/* ── Illustrations des pages Services ──
+   Le dessin est complet sans animation. Quand le visiteur l'accepte, une
+   mise en place se joue à l'apparition et s'arrête avant 5 s (WCAG 2.2.2). */
+@media (prefers-reduced-motion: no-preference) {
+  .ill-rise { animation: ill-rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) both; }
+  .ill-pop { transform-box: fill-box; transform-origin: center; animation: ill-pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+  .ill-float { animation: ill-float 2.2s ease-in-out 0.6s 2; }
+  .ill-drop { animation: ill-drop 1.4s cubic-bezier(0.3, 0.7, 0.4, 1) 0.4s both; }
+  .ill-d1 { animation-delay: 0.15s; }
+  .ill-d2 { animation-delay: 0.4s; }
+  .ill-d3 { animation-delay: 0.65s; }
+  .ill-d4 { animation-delay: 0.9s; }
+  .ill-d5 { animation-delay: 1.15s; }
+  .ill-d6 { animation-delay: 1.4s; }
+  .ill-d7 { animation-delay: 1.65s; }
+  .ill-spin { transform-box: fill-box; transform-origin: center; animation: ill-spin 3.5s cubic-bezier(0.3, 0, 0.2, 1) 0.4s both; }
+  .ill-draw { stroke-dasharray: 1; animation: ill-draw 1.8s ease-out 0.5s both; }
+  .ill-wait * { animation-play-state: paused !important; }
+}
+@keyframes ill-rise { from { opacity: 0; transform: translateY(18px); } }
+@keyframes ill-pop { from { opacity: 0; transform: scale(0.4); } }
+@keyframes ill-float { 50% { transform: translateY(-12px); } }
+@keyframes ill-drop {
+  0% { opacity: 0; transform: translateY(-90px); }
+  45% { opacity: 1; transform: translateY(0); }
+  65% { transform: translateY(-22px); }
+  82% { transform: translateY(0); }
+  91% { transform: translateY(-7px); }
+}
+@keyframes ill-spin { to { transform: rotate(360deg); } }
+@keyframes ill-draw { from { stroke-dashoffset: 1; } }
+
+/* ============================================================
+   Page 404 — scène animée (src/components/motion/NotFoundScene.tsx)
+   L'emblème plane derrière les chiffres en battant des ailes. L'état par
+   défaut est l'état final : sans mouvement accepté, la scène est posée.
+   ============================================================ */
+.nf-scene {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: clamp(17rem, 46vw, 30rem);
+}
+.nf-back {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.nf-emblem {
+  position: relative;
+  width: clamp(15rem, 44vw, 28rem);
+  aspect-ratio: 606 / 644;
+  opacity: 0.2;
+}
+.dark .nf-emblem {
+  opacity: 0.28;
+}
+.nf-emblem img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* Les ailes pivotent autour de l'épaule, là où elles rejoignent le corps. */
+.nf-wing-left {
+  transform-origin: 43% 60%;
+}
+.nf-wing-right {
+  transform-origin: 57% 60%;
+}
+.nf-digits {
+  position: relative;
+  display: flex;
+  margin: 0;
+  font-size: clamp(7rem, 25vw, 16rem);
+  font-weight: 800;
+  line-height: 0.9;
+  letter-spacing: -0.03em;
+  color: hsl(var(--primary));
+}
+.nf-digit {
+  display: inline-block;
+}
+/* Le zéro est resté de travers : c'est lui, le lien cassé. */
+.nf-digit-2 {
+  transform: translateY(6%) rotate(-11deg);
+  transform-origin: 50% 85%;
+}
+
+@keyframes nf-hover-kf {
+  from { transform: translate3d(0, 10px, 0); }
+  to   { transform: translate3d(0, -12px, 0); }
+}
+@keyframes nf-emblem-in-kf {
+  from { opacity: 0; scale: 0.9; }
+}
+@keyframes nf-flap-left-kf {
+  from { transform: rotate(5deg) scaleY(0.96); }
+  to   { transform: rotate(-9deg) scaleY(1.03); }
+}
+@keyframes nf-flap-right-kf {
+  from { transform: rotate(-5deg) scaleY(0.96); }
+  to   { transform: rotate(9deg) scaleY(1.03); }
+}
+@keyframes nf-drop-kf {
+  from { opacity: 0; transform: translate3d(0, -70%, 0); }
+}
+@keyframes nf-drop-zero-kf {
+  0%   { opacity: 0; transform: translate3d(0, -80%, 0) rotate(0deg); }
+  55%  { opacity: 1; transform: translateY(6%) rotate(-19deg); }
+  78%  { transform: translateY(6%) rotate(-7deg); }
+  100% { transform: translateY(6%) rotate(-11deg); }
+}
+@keyframes nf-sway-kf {
+  from { rotate: -2.5deg; }
+  to   { rotate: 2.5deg; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .nf-emblem {
+    animation:
+      nf-emblem-in-kf 1.1s cubic-bezier(0.16, 1, 0.3, 1) backwards,
+      nf-hover-kf 3.6s ease-in-out infinite alternate;
+  }
+  .nf-wing-left {
+    animation: nf-flap-left-kf 1.8s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate;
+  }
+  .nf-wing-right {
+    animation: nf-flap-right-kf 1.8s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate;
+  }
+  .nf-digit-1 {
+    animation: nf-drop-kf 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.15s backwards;
+  }
+  .nf-digit-3 {
+    animation: nf-drop-kf 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.27s backwards;
+  }
+  .nf-digit-2 {
+    animation:
+      nf-drop-zero-kf 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.45s backwards,
+      nf-sway-kf 2.8s ease-in-out 1.6s infinite alternate;
+  }
+}
+
+/* Méga-menu : l'aperçu du service survolé entre en fondu, puis son
+   illustration joue sa mise en place (classes .ill-*, plus haut). */
+@keyframes mega-preview-in-kf {
+  from { opacity: 0; transform: translate3d(0, 6px, 0) scale(0.985); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mega-preview {
+    animation: mega-preview-in-kf 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+}
+
+/* Invitation à découvrir KAYZ (ChatLauncher) — bulle qui monte depuis le
+   bouton, flèche tracée à la main qui se dessine puis le désigne, halo qui
+   pulse autour du bouton. Sans préférence de mouvement réduit uniquement :
+   sinon la bulle apparaît simplement, flèche déjà dessinée, rien ne bouge. */
+@keyframes kayz-nudge-in-kf {
+  from { opacity: 0; transform: translate3d(0, 10px, 0) scale(0.96); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes kayz-arrow-draw-kf {
+  from { stroke-dashoffset: 90; }
+  to   { stroke-dashoffset: 0; }
+}
+@keyframes kayz-arrow-point-kf {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50%      { transform: translate3d(3px, 4px, 0); }
+}
+@keyframes kayz-halo-kf {
+  0%   { opacity: 0.55; transform: scale(1); }
+  100% { opacity: 0;    transform: scale(1.75); }
+}
+.kayz-nudge { transform-origin: 100% 100%; }
+.kayz-arrow path { stroke-dasharray: 90; }
+.kayz-halo { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .kayz-nudge { animation: kayz-nudge-in-kf 0.45s cubic-bezier(0.16, 1, 0.3, 1) both; }
+  .kayz-arrow { animation: kayz-arrow-point-kf 1.6s ease-in-out 1.1s infinite; }
+  .kayz-arrow path { animation: kayz-arrow-draw-kf 0.7s cubic-bezier(0.65, 0, 0.35, 1) 0.35s both; }
+  .kayz-halo { animation: kayz-halo-kf 1.8s cubic-bezier(0.16, 1, 0.3, 1) 0.6s 3; }
+}

@@ -10,8 +10,7 @@
 
 ## Écosystème KAYZEN
 - [Studio AI](https://studio-ai.kayzen-lyon.com/) : Dix-huit outils photo et vidéo dopés à l'IA, gratuits et sans compte.
-- [Restomix](https://restomix-app.vercel.app/) : Le menu QR qui prend les commandes et encaisse à table.
-- [JURIS LIMEN](https://juris-limen.vercel.app/) : Le droit français à la source : jurisprudence, codes à la date des faits, doctrine en accès libre et références vérifiées sur Légifrance et Judilibre.
+- [JURIS LIMEN](https://juris.kayzen-lyon.com/) : Le droit français à la source : jurisprudence, codes à la date des faits, doctrine en accès libre et références vérifiées sur Légifrance et Judilibre.
 - [KAYZEN AI Radar](https://radar-ai.kayzen-lyon.com/) : Le média francophone de l'IA édité par KAYZEN : modèles, agents, MCP et open source.
 - [Omnillink](https://omnillink.kayzen-lyon.com/) : Une API REST qui lit une page web à votre place : métadonnées, capture d'écran, export PDF, extraction sur mesure et contenu en Markdown pour vos agents IA.
 - [DocuSûr](https://docusur.kayzen-lyon.com/) : Des outils gratuits pour vos PDF, images et fichiers Word, Excel et PowerPoint : fusionner, convertir, compresser, protéger.
@@ -22,9 +21,9 @@
 - [Nutriéa](https://nutriea.kayzen-lyon.com/) : Le portail francophone de la naturopathie et de la nutrithérapie édité par KAYZEN.
 - [Sésame](https://sesame.kayzen-lyon.com/) : Un coffre de mots de passe chiffré de bout en bout, open source et gratuit, avec synchronisation et partage familial.
 - [Sésame Éclair](https://eclair.kayzen-lyon.com/) : Partagez un mot de passe ou une clé API avec un lien à usage unique, chiffré dans votre navigateur.
-- [Kayzen Security](https://kayzen-security.vercel.app/) : Filtrage DNS, correctifs, antivirus et rapports de conformité réunis dans un seul agent et une seule console.
+- [Kayzen Security](https://www.kayzen-lyon.com/produits) : Filtrage DNS, correctifs, antivirus et rapports de conformité réunis dans un seul agent et une seule console.
 - [Sentinel](https://sentinel.kayzen-lyon.com/) : Des agents de sécurité testent réellement votre application et documentent les vulnérabilités exploitables avec des preuves rejouables.
-- Kayzen VPN (bientôt disponible) : Un VPN conçu à Lyon, avec des critères de confiance publiés et une offre gratuite prévue au lancement.
+- Kayzen VPN (bientôt disponible) : Un VPN conçu en France, avec des critères de confiance publiés et une offre gratuite prévue au lancement.
 
 ## Éditeur
-KAYZEN, Lyon — https://www.kayzen-lyon.com/
+KAYZEN (KAYZEN EI), éditeur de logiciels et de sites web, France et Europe : https://www.kayzen-lyon.com/

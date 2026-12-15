@@ -1,0 +1,521 @@
+/* Pages du site KAYZEN Flux : méta, contenu et données structurées.
+ * L'enveloppe (bandeau, en-tête, pied de page…) vient de gabarit.mjs ;
+ * scripts/generer-pages.mjs assemble le tout dans public/. */
+import { ic } from './icones.mjs';
+import { DATE_MAJ, DATE_MAJ_ISO, ENTREPRISE, HEBERGEUR, LIENS_WWW, REGISTRAR, SITE, VERSION, WWW } from './donnees.mjs';
+
+const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+const texte = (html) => html.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
+
+/* ── Boutons : mêmes classes que le héros de www ── */
+const BTN = 'group inline-flex h-12 items-center justify-center gap-2 rounded-full px-7 font-display text-sm font-bold transition-colors';
+export const btnPrincipal = (href, libelle, attrs = '') =>
+  `<a href="${href}" class="${BTN} bg-primary text-primary-foreground hover:bg-primary/90 aria-disabled:pointer-events-none aria-disabled:opacity-60"${attrs}>${libelle}${ic('arrow-right', 'h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5')}</a>`;
+export const btnSecondaire = (href, libelle, sombre = false) =>
+  `<a href="${href}" class="${BTN} border ${sombre ? 'border-white/35 text-white hover:border-white hover:bg-white/10' : 'border-border-strong hover:border-primary hover:text-primary'}">${libelle}</a>`;
+const PILULE = 'rv-pop inline-block py-1 px-3 rounded-full border border-primary/50 text-xs font-display font-bold uppercase tracking-widest text-primary mb-4';
+const H2 = 'rv-clip text-3xl md:text-5xl font-display font-bold tracking-tight text-balance max-w-2xl';
+const LEAD = 'rv-clip text-lg text-muted-foreground mt-4 max-w-2xl';
+
+/* ── Tête de page ── */
+function tete({ titre, description, chemin, ogImage = '/assets/capture-convertisseur.webp', jsonld = [], precharge = '' }) {
+  const url = `${SITE}${chemin}`;
+  const ld = jsonld.map((j) => `<script type="application/ld+json">${JSON.stringify(j)}</script>`).join('\n');
+  return `<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>${esc(titre)}</title>
+<meta name="description" content="${esc(description)}" />
+<link rel="canonical" href="${url}" />
+<link rel="alternate" hreflang="fr" href="${url}" />
+<link rel="alternate" hreflang="x-default" href="${url}" />
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1" />
+<meta name="theme-color" content="#ffffff" />
+<script src="/assets/theme-init.js"></script>
+<link rel="preload" href="/assets/outfit.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="/assets/jakarta.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="/assets/site.css" />
+<link rel="icon" href="/favicon.png" type="image/png" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<meta name="application-name" content="KAYZEN Flux" />
+<meta name="author" content="KAYZEN" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="KAYZEN Flux" />
+<meta property="og:locale" content="fr_FR" />
+<meta property="og:url" content="${url}" />
+<meta property="og:title" content="${esc(titre)}" />
+<meta property="og:description" content="${esc(description)}" />
+<meta property="og:image" content="${SITE}${ogImage}" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:site" content="@KayzenLyon" />
+${precharge}${ld}
+<script src="/assets/config.js" defer></script>
+<script src="/assets/site.js" defer></script>
+</head>`;
+}
+
+/* ── Données structurées ── */
+const EDITEUR = {
+  '@type': 'Organization',
+  '@id': `${WWW}/#org`,
+  name: 'KAYZEN',
+  url: WWW,
+  email: ENTREPRISE.mail,
+  telephone: ENTREPRISE.telIntl,
+  address: { '@type': 'PostalAddress', streetAddress: '6 rue de Bourgogne', postalCode: '69009', addressLocality: 'Lyon', addressCountry: 'FR' },
+  sameAs: [ENTREPRISE.linkedin, ENTREPRISE.x],
+};
+
+/* ── FAQ : une seule source pour le texte affiché et pour FAQPage ── */
+const FAQ = [
+  {
+    q: 'Est-ce légal ?',
+    a: 'KAYZEN Flux est un outil : vous êtes responsable de l\'usage que vous en faites. Utilisez-le pour des contenus que vous avez le droit de copier (vos propres vidéos, contenus sous licence libre comme Creative Commons, copie privée lorsqu\'elle s\'applique). Les contenus protégés par des mesures techniques (DRM) ne sont jamais pris en charge. Le téléchargement peut aussi être contraire aux conditions d\'utilisation de certaines plateformes : lisez-les avant d\'utiliser l\'outil.',
+  },
+  {
+    q: 'Sur quels appareils fonctionne KAYZEN Flux ?',
+    a: 'Sur Windows 10 et 11 (64 bits), macOS 12 ou plus récent (Apple Silicon et Intel), Linux x86_64 (AppImage ou paquet .deb) et Android (fichier APK). L\'extension fonctionne dans les navigateurs Chromium 111 ou plus récents (Chrome, Edge, Brave) et dans Firefox 128 ou plus récent.',
+  },
+  {
+    q: 'Pourquoi une application plutôt qu\'un site ?',
+    a: 'Parce que le traitement se fait sur votre ordinateur : pas de serveur intermédiaire qui verrait vos fichiers, pas de file d\'attente, pas de publicité pour payer des serveurs.',
+  },
+  {
+    q: 'Le FLAC donne-t-il une meilleure qualité ?',
+    a: 'Non. FLAC est un conteneur sans perte : il conserve exactement la qualité de la source, sans en ajouter. Il est utile pour les logiciels de montage ou de mixage. Pour l\'écoute, MP3, M4A ou Opus suffisent.',
+  },
+  {
+    q: 'C\'est vraiment gratuit ? Où est le piège ?',
+    a: 'Il n\'y en a pas : KAYZEN Flux est un logiciel libre sous licence MIT, sans version payante, sans publicité et sans collecte de données. Le code source est public sur <a href="https://github.com/kayzen-lyon/kayzenflux" class="text-primary underline underline-offset-2">GitHub</a>, chacun peut le vérifier.',
+  },
+  {
+    q: 'L\'extension collecte-t-elle mes données ?',
+    a: 'Non, elle ne transmet rien à KAYZEN. Pour sauter les segments sponsorisés, elle interroge la base communautaire SponsorBlock avec seulement 4 caractères d\'un hachage de l\'identifiant de la vidéo, ce qui ne permet pas de savoir ce que vous regardez.',
+  },
+  {
+    q: 'Pourquoi Windows affiche-t-il un avertissement à l\'installation ?',
+    a: 'L\'installeur Windows n\'est pas encore signé numériquement, et Windows SmartScreen peut afficher « Windows a protégé votre ordinateur ». Cliquez sur « Informations complémentaires », vérifiez le nom du fichier, puis sur « Exécuter quand même ». Les étapes détaillées sont dans le <a href="/installer-extension" class="text-primary underline underline-offset-2">guide d\'installation</a>.',
+  },
+];
+
+const faqHtml = FAQ.map(
+  (f) => `<details class="group rounded-2xl border border-border bg-card px-5 py-4 transition-colors open:border-border-strong"><summary class="flex min-h-11 cursor-pointer select-none items-center justify-between gap-4 font-display text-base font-semibold text-foreground">${f.q}${ic('chevron-down', 'h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200 group-open:rotate-180')}</summary><p class="mt-3 text-muted-foreground leading-relaxed">${f.a}</p></details>`,
+).join('\n        ');
+
+/* ── Accueil ── */
+const PUCES = ['Windows, macOS, Linux et Android', 'Extension Chrome, Edge et Firefox', 'Code source public', 'Sans compte, sans pistage'];
+const puces = PUCES.map(
+  (p) => `<li class="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3.5 py-1.5 text-sm text-foreground">${ic('check', 'h-4 w-4 text-primary')}${p}</li>`,
+).join('');
+
+const CHIFFRES = [
+  ['0 €', 'pour tous, sans version payante'],
+  ['0', 'donnée envoyée à KAYZEN, aucune télémétrie'],
+  ['5', 'formats : MP3, M4A, Opus, FLAC et MP4'],
+  ['4', 'systèmes : Windows, macOS, Linux et Android'],
+];
+const chiffres = CHIFFRES.map(
+  ([n, l]) => `<div class="rv-pop flex flex-col"><dt class="text-sm text-muted-foreground">${l}</dt><dd class="order-first font-display text-4xl font-extrabold tracking-tight text-navy md:text-5xl">${n}</dd></div>`,
+).join('');
+
+const ETAPES = [
+  ['Vous collez un lien', 'Dans l\'application, ou depuis l\'extension avec le bouton « Envoyer vers KAYZEN Flux ».'],
+  ['Votre ordinateur fait le travail', 'yt-dlp récupère le média, FFmpeg le convertit. Les deux tournent en local.'],
+  ['Le fichier arrive dans votre dossier', 'Avec titre, artiste et pochette, et il apparaît dans la bibliothèque.'],
+];
+const etapes = ETAPES.map(
+  ([t, d], i) => `<li class="rv-pop rounded-2xl border border-border bg-card p-6 shadow-e1"><span class="flex h-9 w-9 items-center justify-center rounded-full bg-primary/10 font-display text-sm font-bold text-primary" aria-hidden="true">${i + 1}</span><p class="mt-4 font-display text-lg font-bold text-foreground">${t}</p><p class="mt-2 text-muted-foreground">${d}</p></li>`,
+).join('');
+
+const IMG_CONVERTIR = 'Écran du convertisseur KAYZEN Flux : champ de lien, choix du format d\'export (MP3, M4A, Opus, FLAC, MP4) et options SponsorBlock, métadonnées et sous-titres';
+const IMG_BIBLIO = 'Bibliothèque KAYZEN Flux : liste des fichiers enregistrés, filtres, et lecteur vidéo intégré en bas de l\'écran';
+const IMG_ABOS = 'Écran Abonnements de KAYZEN Flux : formulaire de nouvel abonnement (adresse, format, fréquence de vérification) et liste des abonnements suivis';
+
+const carte = (id, image, alt, genre, titre, corps, liste = '') =>
+  `<article id="${id}" class="spot-card rv-pop group flex scroll-mt-[calc(var(--topbanner-h)+var(--header-h)+16px)] flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-e1 transition-shadow duration-300 hover:shadow-e3">
+        <div class="aspect-[16/10] overflow-hidden bg-muted"><img src="/assets/${image}.webp" alt="${esc(alt)}" width="1400" height="875" loading="lazy" decoding="async" class="h-full w-full object-cover object-left-top" /></div>
+        <div class="flex flex-1 flex-col p-6"><p class="text-xs font-display font-bold uppercase tracking-widest text-primary">${genre}</p><h3 class="mt-2 font-display text-xl font-bold tracking-tight text-foreground">${titre}</h3><p class="mt-2 text-muted-foreground">${corps}</p>${liste}</div>
+      </article>`;
+const coches = (items) =>
+  `<ul class="mt-4 space-y-2 text-sm text-foreground">${items.map((i) => `<li class="flex gap-2">${ic('check', 'mt-0.5 h-4 w-4 shrink-0 text-primary')}<span>${i}</span></li>`).join('')}</ul>`;
+
+const AVANTAGES = [
+  ['', 'Aucune publicité', 'Ni bannière, ni pop-up, ni redirection. Le logiciel est libre et gratuit, il n\'a rien à vous vendre.'],
+  ['', 'Rien ne sort de chez vous', 'Téléchargement et conversion se font sur votre ordinateur. Votre historique est un fichier local. Pas de compte, pas de cookie de suivi.'],
+  ['', 'Segments sponsorisés coupés', 'Activez SponsorBlock à l\'export : les passages sponsorisés signalés par la communauté sont retirés du fichier.'],
+  ['transcription', 'Transcription et résumé locaux', 'Un texte horodaté créé à partir des sous-titres, ou par reconnaissance vocale sur votre ordinateur (Whisper) quand il n\'y en a pas. Résumé local avec Ollama, s\'il est installé.'],
+];
+const avantages = AVANTAGES.map(
+  ([id, t, d]) => `<li${id ? ` id="${id}"` : ''} class="rv-pop scroll-mt-[calc(var(--topbanner-h)+var(--header-h)+16px)] rounded-2xl border border-border bg-card p-6"><h3 class="font-display text-lg font-bold text-foreground">${t}</h3><p class="mt-2 text-sm text-muted-foreground leading-relaxed">${d}</p></li>`,
+).join('');
+
+const POINTS_EXT = [
+  ['Lecture sans pub', 'Les publicités sont bloquées pendant la lecture.'],
+  ['SponsorBlock', 'Les segments sponsorisés sont sautés automatiquement.'],
+  ['Envoi direct', 'Le bouton « Envoyer vers KAYZEN Flux » ouvre l\'application avec le lien déjà rempli.'],
+];
+const pointsExt = POINTS_EXT.map(
+  ([t, d]) => `<li class="rv-pop flex gap-3">${ic('check', 'mt-1 h-5 w-5 shrink-0 text-gold-bright')}<span><strong class="block font-display text-base font-bold text-white">${t}</strong><span class="text-white/75">${d}</span></span></li>`,
+).join('');
+
+const COMPARATIF = [
+  ['Publicités, pop-ups', 'Fréquents', 'Aucune'],
+  ['Où le fichier est traité', 'Sur leurs serveurs', 'Sur votre ordinateur'],
+  ['Prix', 'Souvent gratuits, avec publicité', 'Gratuit et libre (licence MIT)'],
+  ['File d\'attente', 'Selon l\'affluence', 'Aucune'],
+  ['Playlists', 'Souvent limitées', 'Sans limite de taille'],
+  ['Bibliothèque et lecteur hors ligne', 'Non', 'Oui'],
+  ['Abonnements automatiques', 'Non', 'Oui'],
+  ['Transcription texte', 'Outil externe', 'Intégrée, sur votre ordinateur'],
+];
+const comparatif = COMPARATIF.map(
+  ([c, a, b]) => `<tr class="border-t border-border"><th scope="row" class="py-3 pr-4 text-start font-semibold text-foreground">${c}</th><td class="px-4 py-3 text-muted-foreground">${a}</td><td class="px-4 py-3 font-semibold text-foreground">${b}</td></tr>`,
+).join('');
+
+const LIBRE = [
+  ['Licence MIT', 'Utilisez, étudiez, modifiez et redistribuez le logiciel librement.'],
+  ['Code source public', 'Sur <a href="https://github.com/kayzen-lyon/kayzenflux" class="text-primary underline underline-offset-2">github.com/kayzen-lyon/kayzenflux</a> : chacun peut vérifier ce que fait l\'application.'],
+  ['Sans publicité', 'Ni bannière, ni pop-up, ni redirection.'],
+  ['Sans pistage', 'Aucune télémétrie, aucun cookie de suivi.'],
+  ['Sans compte', 'Installez et utilisez, rien à créer ni à activer.'],
+];
+const libre = LIBRE.map(
+  ([t, d]) => `<div class="rv-pop rounded-2xl border border-border bg-card p-5"><dt class="font-display text-base font-bold text-foreground">${t}</dt><dd class="mt-1 text-sm text-muted-foreground">${d}</dd></div>`,
+).join('');
+
+const lienTel = (cle, libelle, primaire = true) =>
+  `<a data-link="downloads.${cle}" href="#" class="inline-flex h-11 items-center justify-center gap-2 rounded-full px-5 font-display text-sm font-bold transition-colors ${primaire ? 'bg-primary text-primary-foreground hover:bg-primary/90' : 'border border-border-strong text-foreground hover:border-primary hover:text-primary'} aria-disabled:pointer-events-none aria-disabled:border-dashed aria-disabled:bg-transparent aria-disabled:text-muted-foreground aria-disabled:opacity-80">${libelle}</a>`;
+const ligneTel = (titre, req, info, fichiers, boutons) =>
+  `<li class="rv-pop grid gap-4 rounded-2xl border border-border bg-card p-6 md:grid-cols-[14rem_minmax(0,1fr)_auto] md:items-center">
+          <div><h3 class="font-display text-lg font-bold text-foreground">${titre}</h3><p class="text-sm text-muted-foreground">${req}</p></div>
+          <p class="text-sm text-muted-foreground">${info}<span class="mt-1 block break-all font-mono text-xs text-foreground/70">${fichiers}</span></p>
+          <div class="flex flex-wrap gap-2">${boutons}</div>
+        </li>`;
+const telechargements = [
+  ligneTel('Windows', 'Windows 10 et 11, 64 bits', 'Installeur classique.', 'kayzen-flux-1.0.0-win-x64.exe', lienTel('windows', 'Télécharger (.exe)')),
+  ligneTel('macOS', 'macOS 12 ou plus récent', 'Image disque pour Apple Silicon (M1 et suivants) ou Intel. Application non signée : au premier lancement, faites clic droit sur KAYZEN Flux puis « Ouvrir ».', 'kayzen-flux-1.0.0-mac-arm64.dmg, kayzen-flux-1.0.0-mac-x64.dmg', lienTel('macArm', 'Apple Silicon') + lienTel('macIntel', 'Intel', false)),
+  ligneTel('Linux', 'x86_64', 'AppImage pour toutes les distributions, paquet .deb pour Debian et Ubuntu.', 'kayzen-flux-1.0.0-linux-x86_64.AppImage, kayzen-flux-1.0.0-linux-amd64.deb', lienTel('linuxAppImage', 'AppImage') + lienTel('linuxDeb', '.deb', false)),
+  ligneTel('Android', 'Fichier APK', 'Installation hors Play Store, voir la note ci-dessous.', 'kayzen-flux-1.0.0-android.apk', lienTel('android', 'Télécharger (.apk)')),
+  ligneTel('Extension Chrome, Edge, Brave', 'Navigateurs Chromium 111 ou plus récents', 'Installation manuelle en mode développeur, en attendant la publication sur les boutiques.', 'kayzen-flux-extension-chromium-1.0.0.zip', lienTel('chromium', 'Télécharger (.zip)')),
+  ligneTel('Extension Firefox', 'Firefox 128 ou plus récent', 'Chargement manuel via about:debugging, en attendant la publication sur la boutique.', 'kayzen-flux-extension-firefox-1.0.0.zip', lienTel('firefox', 'Télécharger (.zip)')),
+].join('\n        ');
+
+const AIDE = [
+  ['Avertissement Windows', 'L\'installeur n\'est pas encore signé : Windows SmartScreen peut afficher « Windows a protégé votre ordinateur ». Cliquez sur « Informations complémentaires », puis « Exécuter quand même ».'],
+  ['APK Android', 'L\'application n\'est pas sur le Play Store. Android vous demandera d\'autoriser l\'installation d\'applications depuis votre navigateur ; vous pourrez retirer cette autorisation ensuite.'],
+  ['Extension', 'Les étapes pour Chrome, Edge et Firefox sont détaillées dans le <a href="/installer-extension" class="text-primary underline underline-offset-2">guide d\'installation de l\'extension</a>.'],
+];
+const aide = AIDE.map(([t, d]) => `<div class="rv-pop rounded-2xl border border-border bg-card p-5"><p class="font-display text-sm font-bold text-foreground">${t}</p><p class="mt-1 text-sm text-muted-foreground">${d}</p></div>`).join('');
+
+function accueil() {
+  const titre = 'KAYZEN Flux : télécharger et convertir vidéos et musiques';
+  const description = 'Application libre et gratuite pour télécharger et convertir vos vidéos et musiques en MP3, M4A, Opus, FLAC ou MP4 sur votre ordinateur, sans pub ni compte.';
+  const jsonld = [
+    {
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'SoftwareApplication',
+          '@id': `${SITE}/#app`,
+          name: 'KAYZEN Flux',
+          url: `${SITE}/`,
+          description,
+          operatingSystem: 'Windows 10, Windows 11, macOS 12, Linux, Android',
+          applicationCategory: 'MultimediaApplication',
+          softwareVersion: VERSION,
+          dateModified: DATE_MAJ_ISO,
+          inLanguage: 'fr',
+          offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
+          license: 'https://opensource.org/licenses/MIT',
+          isAccessibleForFree: true,
+          codeRepository: 'https://github.com/kayzen-lyon/kayzenflux',
+          image: `${SITE}/assets/capture-convertisseur.webp`,
+          publisher: EDITEUR,
+        },
+        {
+          '@type': 'FAQPage',
+          mainEntity: FAQ.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: texte(f.a) } })),
+        },
+      ],
+    },
+  ];
+  const precharge = `<link rel="preload" as="image" type="image/webp" href="/assets/capture-convertisseur.webp" fetchpriority="high" />\n`;
+  const main = `<main id="main-content" tabindex="-1" class="min-h-svh pt-[calc(var(--topbanner-h)+var(--header-h))] focus:outline-none">
+<section class="relative overflow-hidden" aria-labelledby="hero-title">
+  <div class="max-w-7xl mx-auto px-6 pt-12 pb-14 md:pt-16 md:pb-20 grid gap-12 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.1fr)] lg:items-center" data-reveal>
+    <div>
+      <div class="mb-6"><span class="${PILULE}">Gratuit · Libre · Sans compte</span><h1 id="hero-title" class="rv-clip text-4xl md:text-5xl font-display font-bold tracking-tight text-balance max-w-2xl">Téléchargez et convertissez vos vidéos et musiques <span class="text-primary">sur votre ordinateur</span></h1><p class="rv-clip text-lg text-muted-foreground mt-4 max-w-xl">KAYZEN Flux récupère le fichier à partir d'un lien et le convertit en MP3, M4A, Opus, FLAC ou MP4. Tout se passe chez vous : logiciel gratuit et libre (licence MIT), sans publicité, sans pistage, sans compte.</p></div>
+      <div class="rv-pop flex flex-col sm:flex-row gap-3">${btnPrincipal('/#telecharger', 'Télécharger gratuitement')}${btnSecondaire(LIENS_WWW.rdv, 'Réserver un échange de 30 min')}</div>
+      <ul class="rv-pop mt-8 flex flex-wrap gap-2">${puces}</ul>
+      <p class="rv-pop mt-4 max-w-xl text-sm text-muted-foreground">À utiliser pour les contenus que vous avez le droit de copier : voir <a href="/#faq" class="text-primary underline underline-offset-2">la question sur la légalité</a>.</p>
+    </div>
+    <figure class="rv-pop">
+      <div class="relative overflow-hidden rounded-2xl border border-border bg-card shadow-e4">
+        <div class="flex items-center gap-2 border-b border-border bg-muted/60 px-4 py-2.5" aria-hidden="true"><span class="h-2.5 w-2.5 rounded-full bg-primary/70"></span><span class="h-2.5 w-2.5 rounded-full bg-gold-bright"></span><span class="h-2.5 w-2.5 rounded-full bg-kayzen-green"></span><span class="ml-2 text-xs font-display font-semibold text-muted-foreground">KAYZEN Flux, écran Convertir</span></div>
+        <img src="/assets/capture-convertisseur.webp" alt="${esc(IMG_CONVERTIR)}" width="1400" height="875" fetchpriority="high" decoding="async" class="block w-full bg-card" />
+      </div>
+      <figcaption class="mt-3 text-sm text-muted-foreground">Capture de l'application réelle.</figcaption>
+    </figure>
+  </div>
+</section>
+<section aria-label="KAYZEN Flux en chiffres" class="border-y border-border surface-sunken" data-reveal>
+  <dl class="max-w-7xl mx-auto px-6 py-10 grid grid-cols-2 gap-8 md:grid-cols-4">${chiffres}</dl>
+</section>
+<section id="principe" class="section-y scroll-mt-[calc(var(--topbanner-h)+var(--header-h)+16px)]" aria-labelledby="principe-title" data-reveal>
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="mb-12"><span class="${PILULE}">Comment ça marche</span><h2 id="principe-title" class="${H2}">Le trajet d'un fichier s'arrête <span class="text-primary">sur votre ordinateur</span></h2><p class="${LEAD}">Les convertisseurs en ligne font passer vos fichiers par leurs serveurs et vivent souvent de la publicité. KAYZEN Flux est une application : tout le travail se fait chez vous.</p></div>
+    <ol class="grid gap-5 md:grid-cols-3">${etapes}</ol>
+    <p class="rv-pop mt-6 rounded-2xl border border-border bg-muted/40 p-5 text-sm text-muted-foreground"><strong class="text-foreground">Serveurs KAYZEN.</strong> Aucun média n'y transite, n'y est stocké ni mis en cache. Ce site ne télécharge rien : tout se fait dans l'application.</p>
+  </div>
+</section>
+<section id="fonctions" class="section-y surface-sunken scroll-mt-[calc(var(--topbanner-h)+var(--header-h)+16px)]" aria-labelledby="fonctions-title" data-reveal>
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="mb-12"><span class="${PILULE}">Fonctions</span><h2 id="fonctions-title" class="${H2}">Le geste simple d'un convertisseur, <span class="text-primary">sans ses défauts</span></h2><p class="${LEAD}">Toutes les fonctions sont gratuites, pour tout le monde. Une seule règle : vos médias ne quittent pas votre appareil.</p></div>
+    <div class="grid gap-5 md:grid-cols-3">
+      ${carte('convertir', 'capture-convertisseur', IMG_CONVERTIR, '01 · Convertir', 'Des formats propres', 'MP3, M4A, Opus, FLAC et MP4 jusqu\'en 4K. Titre, artiste, pochette et chapitres intégrés, volume normalisé si vous le souhaitez.')}
+      ${carte('bibliotheque', 'capture-bibliotheque', IMG_BIBLIO, '02 · Bibliothèque', 'Tout ce que vous avez récupéré, au même endroit', 'La bibliothèque est stockée sur cet ordinateur uniquement et se lit hors connexion.', coches(['Recherche, favoris, filtres audio ou vidéo', 'Lecteur intégré avec vitesse de lecture et mini-fenêtre', 'Export de l\'historique en un clic, suppression quand vous voulez']))}
+      ${carte('abonnements', 'capture-abonnements', IMG_ABOS, '03 · Abonnements', 'Playlists et abonnements', 'Playlists sans limite de taille. Suivez une chaîne ou un podcast : les nouveautés arrivent toutes seules dans votre dossier.')}
+    </div>
+    <ul class="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">${avantages}</ul>
+  </div>
+</section>
+<section id="extension" class="section-y bg-navy-deep text-white scroll-mt-[calc(var(--topbanner-h)+var(--header-h)+16px)]" aria-labelledby="extension-title" data-reveal>
+  <div class="max-w-7xl mx-auto px-6 grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] lg:items-center">
+    <div>
+      <span class="rv-pop inline-block py-1 px-3 rounded-full border border-gold-bright/60 text-xs font-display font-bold uppercase tracking-widest text-gold-bright mb-4">Extension navigateur</span>
+      <h2 id="extension-title" class="rv-clip text-3xl md:text-5xl font-display font-bold tracking-tight text-balance max-w-2xl text-white">Regardez sans publicité, envoyez en un clic</h2>
+      <p class="rv-clip mt-4 max-w-xl text-lg text-white/80">L'extension KAYZEN Flux accompagne l'application dans votre navigateur.</p>
+      <ul class="mt-8 space-y-5">${pointsExt}</ul>
+      <p class="rv-pop mt-6 text-sm text-white/75">L'extension ne télécharge rien elle-même et ne transmet aucune donnée à KAYZEN.</p>
+      <div class="rv-pop mt-8 flex flex-col sm:flex-row gap-3">${btnPrincipal('/#telecharger', 'Télécharger l\'extension')}${btnSecondaire('/installer-extension', 'Guide d\'installation', true)}</div>
+    </div>
+    <figure class="rv-pop mx-auto w-full max-w-[16rem] lg:max-w-none">
+      <img src="/assets/capture-extension.webp" alt="Fenêtre de l'extension KAYZEN Flux : réglages du blocage des publicités et de SponsorBlock" width="340" height="717" loading="lazy" decoding="async" class="mx-auto w-full rounded-2xl border border-white/15" />
+    </figure>
+  </div>
+</section>
+<section id="comparatif" class="section-y scroll-mt-[calc(var(--topbanner-h)+var(--header-h)+16px)]" aria-labelledby="comparatif-title" data-reveal>
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="mb-10"><h2 id="comparatif-title" class="${H2}">Ce qui change par rapport aux convertisseurs en ligne</h2></div>
+    <div class="overflow-x-auto rounded-2xl border border-border" role="region" aria-labelledby="comparatif-title" tabindex="0">
+      <table class="w-full min-w-[34rem] border-collapse text-sm md:text-base">
+        <thead><tr class="bg-muted/50"><th scope="col" class="px-4 py-3 text-start"><span class="sr-only">Critère</span></th><th scope="col" class="px-4 py-3 text-start font-display font-semibold text-muted-foreground">Convertisseurs en ligne habituels</th><th scope="col" class="px-4 py-3 text-start font-display font-bold text-primary">KAYZEN Flux</th></tr></thead>
+        <tbody class="px-4">${comparatif}</tbody>
+      </table>
+    </div>
+  </div>
+</section>
+<section id="libre" class="section-y surface-sunken scroll-mt-[calc(var(--topbanner-h)+var(--header-h)+16px)]" aria-labelledby="libre-title" data-reveal>
+  <div class="max-w-7xl mx-auto px-6 grid gap-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
+    <div>
+      <span class="${PILULE}">Logiciel libre</span>
+      <h2 id="libre-title" class="${H2}">Libre et gratuit</h2>
+      <p class="${LEAD}">KAYZEN Flux est un logiciel libre. Toutes les fonctions sont gratuites pour tout le monde, sans version payante.</p>
+      <div class="rv-pop mt-8 flex flex-col sm:flex-row gap-3">${btnPrincipal('https://github.com/kayzen-lyon/kayzenflux', 'Voir le code sur GitHub')}${btnSecondaire('/#telecharger', 'Télécharger')}</div>
+    </div>
+    <dl class="grid gap-4 sm:grid-cols-2">${libre}</dl>
+  </div>
+</section>
+<section id="telecharger" class="section-y scroll-mt-[calc(var(--topbanner-h)+var(--header-h)+16px)]" aria-labelledby="telecharger-title" data-reveal>
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="mb-10"><span class="${PILULE}">Télécharger</span><h2 id="telecharger-title" class="${H2}">Installer KAYZEN Flux</h2><p class="${LEAD}">Version ${VERSION}, page vérifiée le ${DATE_MAJ}. Les fichiers sont servis depuis telechargements.kayzen-lyon.com. Le téléchargement et la conversion de vos médias se font ensuite dans l'application.</p></div>
+    <ul class="space-y-4">
+        ${telechargements}
+    </ul>
+    <div class="mt-6 grid gap-4 md:grid-cols-3">${aide}</div>
+  </div>
+</section>
+<section id="faq" class="section-y surface-sunken scroll-mt-[calc(var(--topbanner-h)+var(--header-h)+16px)]" aria-labelledby="faq-title" data-reveal>
+  <div class="max-w-4xl mx-auto px-6">
+    <h2 id="faq-title" class="${H2}">Questions fréquentes</h2>
+    <div class="rv-pop mt-8 space-y-3">
+        ${faqHtml}
+    </div>
+  </div>
+</section>
+<section id="kayzen" class="section-y" aria-labelledby="kayzen-title" data-reveal>
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="rv-pop rounded-3xl bg-navy-deep p-8 text-white md:p-12">
+      <span class="inline-block py-1 px-3 rounded-full border border-gold-bright/60 text-xs font-display font-bold uppercase tracking-widest text-gold-bright mb-4">Édité par KAYZEN</span>
+      <h2 id="kayzen-title" class="text-3xl md:text-4xl font-display font-bold tracking-tight text-balance max-w-3xl text-white">Un logiciel ou un site sur mesure ? Parlons de votre projet.</h2>
+      <p class="mt-4 max-w-2xl text-lg text-white/80">KAYZEN Flux est conçu et maintenu par KAYZEN. L'équipe crée aussi des sites web, des applications et des logiciels sur mesure pour les entreprises, partout en France et en Europe, avec un seul interlocuteur.</p>
+      <div class="mt-8 flex flex-col sm:flex-row gap-3">${btnPrincipal(LIENS_WWW.rdv, 'Réserver un échange de 30 min')}${btnSecondaire(LIENS_WWW.devis, 'Obtenir mon devis', true)}</div>
+    </div>
+  </div>
+</section>
+</main>`;
+  return { chemin: '/', fichier: 'index.html', titre, description, tete: tete({ titre, description, chemin: '/', jsonld, precharge }), main };
+}
+
+/* ── Pages de texte (guide d'installation, pages légales) ── */
+const PROSE = 'prose prose-lg max-w-none prose-headings:font-display prose-headings:tracking-tight prose-h2:mt-10 prose-h2:text-2xl prose-a:text-primary prose-a:underline-offset-2 prose-code:rounded prose-code:bg-muted prose-code:px-1.5 prose-code:py-0.5 prose-code:text-[0.9em] prose-code:font-normal prose-code:before:content-none prose-code:after:content-none';
+function pageTexte({ fichier, chemin, titre, description, h1, intro, corps, commentaire = '' }) {
+  const main = `<main id="main-content" tabindex="-1" class="min-h-svh pt-[calc(var(--topbanner-h)+var(--header-h))] focus:outline-none">
+<article class="max-w-3xl mx-auto px-6 py-12 md:py-16">
+  ${commentaire}<h1 class="text-4xl md:text-5xl font-display font-bold tracking-tight text-balance">${h1}</h1>
+  <p class="mt-3 text-sm text-muted-foreground">${intro}</p>
+  <div class="${PROSE} mt-8">
+${corps}
+  </div>
+</article>
+</main>`;
+  return { chemin, fichier, titre, description, tete: tete({ titre, description, chemin }), main };
+}
+const dl = (lignes) =>
+  `<dl class="not-prose grid gap-x-6 gap-y-3 sm:grid-cols-[13rem_minmax(0,1fr)] text-base">${lignes.map(([t, d]) => `<dt class="font-semibold text-foreground">${t}</dt><dd class="text-muted-foreground">${d}</dd>`).join('')}</dl>`;
+const MODELE = '<!-- MODÈLE À FAIRE VALIDER PAR UN AVOCAT AVANT PUBLICATION (voir docs/MISE-EN-PRODUCTION.md). -->\n  ';
+
+function installerExtension() {
+  const lien = (cle, t) => `<p><a data-link="downloads.${cle}" href="#">${t}</a></p>`;
+  const corps = `<p>L'extension n'est pas encore publiée sur les boutiques des navigateurs. En attendant, elle s'installe à la main à partir du fichier .zip. Elle bloque les publicités pendant la lecture, saute les segments sponsorisés et ouvre KAYZEN Flux avec le lien de la page. Elle ne télécharge rien elle-même.</p>
+
+<h2 id="chrome">Chrome, Edge ou Brave</h2>
+${lien('chromium', 'Télécharger l\'extension pour Chrome, Edge et Brave (.zip)')}
+<ol>
+<li>Décompressez le fichier <code>kayzen-flux-extension-chromium-1.0.0.zip</code> dans un dossier que vous garderez (par exemple Documents). Ne supprimez pas ce dossier après l'installation : le navigateur en a besoin.</li>
+<li>Ouvrez la page des extensions : tapez <code>chrome://extensions</code> dans la barre d'adresse (<code>edge://extensions</code> dans Edge, <code>brave://extensions</code> dans Brave).</li>
+<li>Activez le <strong>Mode développeur</strong> (interrupteur en haut à droite dans Chrome, dans la colonne de gauche dans Edge).</li>
+<li>Cliquez sur <strong>Charger l'extension non empaquetée</strong> et choisissez le dossier décompressé, celui qui contient le fichier <code>manifest.json</code>.</li>
+<li>Épinglez l'extension depuis l'icône en forme de pièce de puzzle pour l'avoir sous la main.</li>
+</ol>
+<p>Au démarrage, le navigateur peut signaler qu'une extension en mode développeur est active : c'est normal pour une installation manuelle.</p>
+
+<h2 id="firefox">Firefox</h2>
+${lien('firefox', 'Télécharger l\'extension pour Firefox (.zip)')}
+<ol>
+<li>Tapez <code>about:debugging#/runtime/this-firefox</code> dans la barre d'adresse.</li>
+<li>Cliquez sur <strong>Charger un module complémentaire temporaire…</strong>.</li>
+<li>Sélectionnez directement le fichier <code>kayzen-flux-extension-firefox-1.0.0.zip</code> (inutile de le décompresser).</li>
+</ol>
+<p><strong>Limite de Firefox :</strong> un module chargé de cette façon est retiré à la fermeture du navigateur. Il faut refaire ces étapes à chaque redémarrage, jusqu'à la publication de l'extension sur la boutique de modules Firefox.</p>
+
+<h2 id="android">Application Android (APK)</h2>
+${lien('android', 'Télécharger l\'APK Android')}
+<p>KAYZEN Flux pour Android n'est pas distribué sur le Play Store. Pour l'installer :</p>
+<ol>
+<li>Téléchargez le fichier <code>kayzen-flux-1.0.0-android.apk</code> depuis votre téléphone, puis ouvrez-le.</li>
+<li>Android indique que votre navigateur n'est pas autorisé à installer des applications : touchez <strong>Paramètres</strong>, activez <strong>Autoriser cette source</strong>, puis revenez en arrière.</li>
+<li>Touchez <strong>Installer</strong>. Vous pouvez ensuite retirer l'autorisation donnée au navigateur.</li>
+</ol>
+<p>Les intitulés exacts varient selon la marque du téléphone et la version d'Android.</p>
+
+<h2 id="smartscreen">Avertissement Windows SmartScreen</h2>
+<p>L'installeur Windows n'est pas encore signé numériquement. Au lancement, Windows peut afficher « Windows a protégé votre ordinateur ».</p>
+<ol>
+<li>Cliquez sur <strong>Informations complémentaires</strong>.</li>
+<li>Vérifiez que l'éditeur et le nom du fichier correspondent à <code>kayzen-flux-1.0.0-win-x64.exe</code>, téléchargé depuis telechargements.kayzen-lyon.com.</li>
+<li>Cliquez sur <strong>Exécuter quand même</strong>.</li>
+</ol>
+
+<p>Une difficulté ? Écrivez à <a href="mailto:${ENTREPRISE.mail}">${ENTREPRISE.mail}</a>.</p>`;
+  return pageTexte({
+    fichier: 'installer-extension.html',
+    chemin: '/installer-extension',
+    titre: 'Installer l\'extension KAYZEN Flux et l\'application',
+    description: 'Installer à la main l\'extension KAYZEN Flux dans Chrome, Edge ou Firefox, l\'APK Android, et passer l\'avertissement Windows SmartScreen.',
+    h1: 'Installer l\'extension et l\'application',
+    intro: `Version ${VERSION}, page vérifiée le ${DATE_MAJ} : extension, APK Android et installeur Windows.`,
+    corps,
+  });
+}
+
+function mentionsLegales() {
+  const corps = `<h2>Éditeur</h2>
+${dl([
+  ['Éditeur', `Tarek BELHADJ EI, nom commercial ${ENTREPRISE.nom} (entreprise individuelle)`],
+  ['Siège', ENTREPRISE.siege],
+  ['Locaux', ENTREPRISE.locaux],
+  ['SIREN', ENTREPRISE.siren],
+  ['SIRET', ENTREPRISE.siret],
+  ['Code APE', '62.01Z — Programmation informatique'],
+  ['TVA', ENTREPRISE.tva],
+  ['Téléphone', `<a href="${ENTREPRISE.telHref}">${ENTREPRISE.telIntl}</a>`],
+  ['E-mail', `<a href="mailto:${ENTREPRISE.mail}">${ENTREPRISE.mail}</a>`],
+  ['Directeur de la publication', 'Tarek BELHADJ'],
+])}
+<h2>Hébergement</h2>
+${dl([
+  ['Site', `${HEBERGEUR.nom}, ${HEBERGEUR.adresse} — <a href="${HEBERGEUR.url}">cloudflare.com</a>`],
+  ['Installeurs', `Fichiers conservés chez ${REGISTRAR.nom}, ${REGISTRAR.adresse} (téléphone : <a href="${REGISTRAR.telHref}">${REGISTRAR.tel}</a>) et relayés par le site, à l'adresse telechargements.kayzen-lyon.com`],
+  ['Nom de domaine', `${REGISTRAR.nom}, ${REGISTRAR.adresse} — téléphone : <a href="${REGISTRAR.telHref}">${REGISTRAR.tel}</a>`],
+])}
+<h2>Données personnelles</h2>
+<p>Le traitement des données personnelles est décrit dans la <a href="/confidentialite">politique de confidentialité</a>. Le site ne dépose aucun cookie et n'utilise aucun outil de mesure d'audience.</p>
+<h2>Propriété intellectuelle</h2>
+<p>Le code source de l'application KAYZEN Flux est distribué sous licence MIT (<a href="https://github.com/kayzen-lyon/kayzenflux">github.com/kayzen-lyon/kayzenflux</a>) : vous pouvez le réutiliser dans les conditions de cette licence. Le nom et le logo KAYZEN Flux, ainsi que les textes et visuels du site, restent la propriété de l'éditeur. L'application s'appuie sur des logiciels libres (notamment yt-dlp, FFmpeg et Deno) distribués sous leurs propres licences, listées dans l'application (menu Aide &gt; Licences des composants).</p>
+<p>Les noms de plateformes ou de services éventuellement cités appartiennent à leurs propriétaires respectifs. KAYZEN Flux n'est affilié à aucune de ces plateformes, ni approuvé par elles.</p>
+<h2>Crédits</h2>
+<p>L'image affichée dans le lecteur de la capture « Bibliothèque » est extraite du film <cite>Big Buck Bunny</cite> : (c) copyright Blender Foundation | <a href="https://www.bigbuckbunny.org">www.bigbuckbunny.org</a>, sous licence <a href="https://creativecommons.org/licenses/by/3.0/deed.fr">Creative Commons Attribution 3.0</a>. Image redimensionnée et intégrée à la capture d'écran.</p>
+<h2>Signalement</h2>
+<p>Pour signaler un contenu ou un usage illicite lié au site ou à l'application : <a href="mailto:${ENTREPRISE.mail}?subject=Signalement">${ENTREPRISE.mail}</a>. Le site n'héberge aucun contenu audio ou vidéo de tiers, hormis l'image sous licence libre citée dans les crédits.</p>`;
+  return pageTexte({
+    fichier: 'mentions-legales.html',
+    chemin: '/mentions-legales',
+    titre: 'Mentions légales de KAYZEN Flux',
+    description: 'Éditeur, hébergeur, licence et crédits du site KAYZEN Flux : identité de KAYZEN EI, SIRET, hébergement du site et des installeurs.',
+    h1: 'Mentions légales',
+    intro: `Dernière mise à jour : ${DATE_MAJ}`,
+    corps,
+    commentaire: MODELE,
+  });
+}
+
+function confidentialite() {
+  const corps = `<p><strong>En résumé : l'application et l'extension ne collectent aucune donnée.</strong> KAYZEN Flux est gratuit : aucun achat, aucun compte, aucune adresse e-mail n'est demandé.</p>
+<h2>1. Responsable du traitement</h2>
+<p>Tarek BELHADJ EI, nom commercial KAYZEN, ${ENTREPRISE.locaux.replace(', France', '')} — <a href="mailto:${ENTREPRISE.mail}">${ENTREPRISE.mail}</a>.</p>
+<h2>2. Le site</h2>
+<p>Le site n'utilise ni cookie, ni outil de mesure d'audience, ni publicité. L'hébergeur (Cloudflare) conserve des journaux techniques (adresse IP, date, page demandée) pour la sécurité et le bon fonctionnement du service (base légale : intérêt légitime à assurer la sécurité du service, article 6.1.f du RGPD), pendant une durée limitée fixée par l'hébergeur. Les installeurs sont téléchargés depuis telechargements.kayzen-lyon.com, conservés chez IONOS SARL, qui conserve des journaux techniques du même type.</p>
+<h2>3. L'application de bureau</h2>
+<p>Les téléchargements, conversions, réglages, la bibliothèque et l'historique sont enregistrés uniquement sur votre ordinateur. Aucune télémétrie n'est envoyée à KAYZEN. L'application contacte directement les sites que vous lui demandez de traiter, la base communautaire SponsorBlock si l'option est activée, et GitHub lorsque vous demandez une mise à jour du moteur. Les vignettes d'aperçu sont chargées depuis le site d'origine de la vidéo.</p>
+<h2>4. L'extension navigateur</h2>
+<p>L'extension ne transmet aucune donnée à KAYZEN. Ses réglages et compteurs sont stockés dans votre navigateur. Pour sauter les segments sponsorisés, elle interroge SponsorBlock avec uniquement les 4 premiers caractères d'un hachage SHA-256 de l'identifiant de la vidéo.</p>
+<h2>5. Assistance et sous-traitants</h2>
+<p>KAYZEN Flux est gratuit et ne comporte aucun paiement : aucune donnée de paiement ni de facturation n'est traitée. Si vous écrivez à KAYZEN, votre adresse e-mail et votre message sont utilisés uniquement pour vous répondre (base légale : intérêt légitime), puis conservés au plus 3 ans après le dernier échange.</p>
+<p>Sous-traitants : Cloudflare, Inc. (hébergement du site), IONOS SARL (conservation des installeurs et nom de domaine). Cloudflare, Inc. étant établie aux États-Unis, des données peuvent être transférées hors de l'Union européenne ; garanties applicables : certification de Cloudflare au cadre de protection des données UE–États-Unis (Data Privacy Framework) et clauses contractuelles types de la Commission européenne prévues par son accord de traitement des données (<a href="https://www.cloudflare.com/cloudflare-customer-dpa/">cloudflare.com/cloudflare-customer-dpa</a>).</p>
+<h2>6. Vos droits</h2>
+<p>Vous disposez d'un droit d'accès, de rectification, d'effacement, de limitation, d'opposition et de portabilité. Écrivez à <a href="mailto:${ENTREPRISE.mail}">${ENTREPRISE.mail}</a>. Vous pouvez aussi saisir la CNIL (<a href="https://www.cnil.fr">www.cnil.fr</a>).</p>`;
+  return pageTexte({
+    fichier: 'confidentialite.html',
+    chemin: '/confidentialite',
+    titre: 'Politique de confidentialité de KAYZEN Flux',
+    description: 'KAYZEN Flux ne collecte aucune donnée : ni dans l\'application, ni dans l\'extension, ni sur le site. Hébergeurs, sous-traitants et vos droits.',
+    h1: 'Politique de confidentialité',
+    intro: `Dernière mise à jour : ${DATE_MAJ}`,
+    corps,
+    commentaire: MODELE,
+  });
+}
+
+function cgu() {
+  const corps = `<h2>1. Objet</h2>
+<p>Les présentes conditions encadrent l'utilisation de l'application KAYZEN Flux et de l'extension KAYZEN Flux (ensemble, « le Logiciel »), édités par Tarek BELHADJ EI, nom commercial KAYZEN.</p>
+<h2>2. Licence d'utilisation</h2>
+<p>Le Logiciel est gratuit et open source. Son code source est distribué sous licence MIT ; le texte complet de cette licence est fourni avec l'application et publié sur <a href="https://github.com/kayzen-lyon/kayzenflux">github.com/kayzen-lyon/kayzenflux</a>. Aucune fonction n'est payante et aucune activation n'est nécessaire.</p>
+<h2>3. Usage autorisé</h2>
+<p>Le Logiciel est un outil technique. Vous vous engagez à l'utiliser uniquement pour des contenus que vous avez le droit de reproduire : contenus dont vous êtes l'auteur ou l'ayant droit, contenus sous licence libre, ou copie strictement privée lorsque la loi l'autorise. Il vous appartient de respecter le droit d'auteur et les conditions d'utilisation des sites que vous consultez.</p>
+<p>Sont notamment interdits : la diffusion ou la revente de contenus copiés sans autorisation, et toute tentative de contourner une mesure technique de protection. Le Logiciel refuse les contenus protégés par DRM.</p>
+<h2>4. Fonctionnement</h2>
+<p>Le Logiciel dépend de sites tiers dont le fonctionnement peut changer à tout moment. L'éditeur s'efforce de publier rapidement les mises à jour du moteur, sans pouvoir garantir la compatibilité permanente avec un site donné.</p>
+<h2>5. Responsabilité</h2>
+<p>Conformément à la licence MIT, le Logiciel est fourni « tel quel », sans garantie d'aucune sorte, dans les limites permises par la loi. Vous êtes seul responsable des contenus que vous choisissez de traiter et de l'usage que vous en faites. La responsabilité de l'éditeur ne saurait être engagée pour un usage contraire aux présentes conditions ou à la loi.</p>
+<h2>6. Composants libres</h2>
+<p>Le Logiciel intègre des composants distribués sous licence libre (yt-dlp, FFmpeg, Deno…), dont les licences sont fournies avec l'application.</p>
+<h2>7. Droit applicable</h2>
+<p>Les présentes conditions sont soumises au droit français.</p>`;
+  return pageTexte({
+    fichier: 'cgu.html',
+    chemin: '/cgu',
+    titre: 'Conditions générales d\'utilisation de KAYZEN Flux',
+    description: 'Conditions d\'utilisation de KAYZEN Flux : logiciel gratuit sous licence MIT, usage limité aux contenus que vous avez le droit de copier.',
+    h1: 'Conditions générales d\'utilisation',
+    intro: `Dernière mise à jour : ${DATE_MAJ}`,
+    corps,
+    commentaire: MODELE,
+  });
+}
+
+export const pages = () => [accueil(), installerExtension(), mentionsLegales(), cgu(), confidentialite()];
+export { texte };

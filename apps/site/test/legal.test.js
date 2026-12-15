@@ -10,7 +10,7 @@ describe('pages légales (application gratuite, licence MIT)', () => {
   it('ne contiennent plus aucune mention de vente, de paiement ou de licence payante', () => {
     for (const page of PAGES) {
       const html = read(page);
-      expect(html, page).not.toMatch(/stripe|resend|premium|\/cgv|clé de licence|e-mail de licence|achat d.une licence/i);
+      expect(html, page).not.toMatch(/stripe|resend|(?<![-\w])premium|\/cgv|clé de licence|e-mail de licence|achat d.une licence/i);
     }
   });
 

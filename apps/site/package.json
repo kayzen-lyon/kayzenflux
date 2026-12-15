@@ -5,10 +5,12 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "echo \"Site statique : rien à compiler (dossier public/)\"",
+    "build": "node scripts/generer-pages.mjs",
+    "pages": "node scripts/generer-pages.mjs",
+    "css": "node scripts/generer-css.mjs",
+    "qr": "node scripts/generer-qr.mjs",
     "typecheck": "echo \"(JavaScript)\"",
-    "test": "vitest run",
-    "qr": "python3 scripts/generate-vcard-qr.py"
+    "test": "vitest run"
   },
   "devDependencies": {
     "vitest": "^5.1.0"
