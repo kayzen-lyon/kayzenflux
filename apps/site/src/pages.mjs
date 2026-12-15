@@ -299,7 +299,7 @@ function accueil() {
 <section id="comparatif" class="section-y scroll-mt-[calc(var(--topbanner-h)+var(--header-h)+16px)]" aria-labelledby="comparatif-title" data-reveal>
   <div class="max-w-7xl mx-auto px-6">
     <div class="mb-10"><h2 id="comparatif-title" class="${H2}">Ce qui change par rapport aux convertisseurs en ligne</h2></div>
-    <div class="overflow-x-auto rounded-2xl border border-border" role="region" aria-labelledby="comparatif-title" tabindex="0">
+    <div class="overflow-x-auto rounded-2xl border border-border" role="region" aria-label="Tableau comparatif, défilement horizontal possible" tabindex="0">
       <table class="w-full min-w-[34rem] border-collapse text-sm md:text-base">
         <thead><tr class="bg-muted/50"><th scope="col" class="px-4 py-3 text-start"><span class="sr-only">Critère</span></th><th scope="col" class="px-4 py-3 text-start font-display font-semibold text-muted-foreground">Convertisseurs en ligne habituels</th><th scope="col" class="px-4 py-3 text-start font-display font-bold text-primary">KAYZEN Flux</th></tr></thead>
         <tbody class="px-4">${comparatif}</tbody>
@@ -515,6 +515,24 @@ function cgu() {
     corps,
     commentaire: MODELE,
   });
+}
+
+/* Page 404 : servie par Cloudflare pour toute adresse inconnue (not_found_handling).
+ * Hors de pages() : non indexée, absente du sitemap. */
+export function page404() {
+  const base = pageTexte({
+    fichier: '404.html',
+    chemin: '/404',
+    titre: 'Page introuvable | KAYZEN Flux',
+    description: 'Cette page n\'existe pas ou a été déplacée. Retournez à l\'accueil de KAYZEN Flux.',
+    h1: 'Page introuvable',
+    intro: 'Erreur 404',
+    corps: '<p>L\'adresse demandée n\'existe pas ou a été déplacée.</p>\n<p><a href="/">Retourner à l\'accueil de KAYZEN Flux</a></p>',
+  });
+  const tete = base.tete
+    .replace(/<meta name="robots"[^>]*>/, '<meta name="robots" content="noindex,follow" />')
+    .replace(/<link rel="(canonical|alternate)"[^>]*>\n?/g, '');
+  return { ...base, tete };
 }
 
 export const pages = () => [accueil(), installerExtension(), mentionsLegales(), cgu(), confidentialite()];

@@ -227,7 +227,8 @@ export function piedDePage() {
 export function flottants() {
   const option = (cle, icone, libelle, extra = '') =>
     `<button type="button" data-a11y="${cle}" aria-pressed="false" class="a11y-opt w-full min-h-11 flex items-center gap-3 p-3 rounded-xl border border-border hover:bg-muted text-sm font-semibold transition-colors aria-pressed:border-primary aria-pressed:bg-primary/10 aria-pressed:text-primary">${ic(icone, 'h-4 w-4 shrink-0')}${libelle}${extra}</button>`;
-  return `<div class="fixed bottom-[calc(4.25rem+env(safe-area-inset-bottom,0px))] left-[max(0.5rem,env(safe-area-inset-left))] z-50 md:bottom-[calc(8rem+env(safe-area-inset-bottom,0px))] md:left-[max(1.5rem,env(safe-area-inset-left))]" data-a11y>
+  return `<aside aria-label="Outils de confort et raccourcis">
+<div class="fixed bottom-[calc(4.25rem+env(safe-area-inset-bottom,0px))] left-[max(0.5rem,env(safe-area-inset-left))] z-50 md:bottom-[calc(8rem+env(safe-area-inset-bottom,0px))] md:left-[max(1.5rem,env(safe-area-inset-left))]" data-a11y>
   <button type="button" data-a11y-btn class="w-11 h-11 rounded-full bg-accent text-accent-foreground shadow-e2 flex items-center justify-center hover:bg-accent/90 transition-colors" aria-label="Accessibilité" aria-expanded="false" aria-controls="a11y-panel">${ic('accessibility', 'h-5 w-5')}</button>
   <div id="a11y-panel" hidden role="group" aria-label="Accessibilité" class="absolute bottom-14 left-0 w-64 bg-card border border-border rounded-2xl shadow-e4 p-5 space-y-4 css-scale-in">
     <p class="font-display font-bold text-sm">Accessibilité</p>
@@ -251,5 +252,6 @@ export function flottants() {
 </button>
 <div data-sticky-cta class="fixed z-40 left-1/2 -translate-x-1/2 w-max max-w-[calc(100vw-8.5rem)] md:max-w-[calc(100vw-2rem)] text-center bottom-[max(1rem,env(safe-area-inset-bottom))] md:bottom-[max(1.5rem,env(safe-area-inset-bottom))] transition-[transform,opacity] duration-500 ease-apple opacity-0 translate-y-4 pointer-events-none" inert>
   <a href="/#telecharger" class="inline-flex items-center gap-2 px-5 py-3 md:px-6 md:py-3.5 rounded-full bg-primary text-primary-foreground font-display font-bold text-sm shadow-premium hover:shadow-glow transition-shadow">${ic('download')}Télécharger gratuitement${ic('arrow-right')}</a>
-</div>`;
+</div>
+</aside>`;
 }

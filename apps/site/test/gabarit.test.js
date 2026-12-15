@@ -5,7 +5,7 @@ import { join } from 'node:path';
 // Garde-fous du gabarit KAYZEN repris de www.kayzen-lyon.com (src/gabarit.mjs) et du contenu de l'accueil.
 const pub = join(import.meta.dirname, '..', 'public');
 const read = (f) => readFileSync(join(pub, f), 'utf8');
-const pages = readdirSync(pub).filter((f) => f.endsWith('.html'));
+const pages = readdirSync(pub).filter((f) => f.endsWith('.html') && f !== '404.html'); // la 404 n'a ni canonical ni hreflang (noindex)
 const css = read('assets/site.css');
 const js = read('assets/site.js');
 
@@ -99,5 +99,14 @@ describe('accueil : contenu du produit et avertissements de droits', () => {
       expect(h.match(/<title>([^<]*)<\/title>/)[1].length, p).toBeLessThanOrEqual(60);
       expect(h.match(/<meta name="description" content="([^"]*)"/)[1].length, p).toBeLessThanOrEqual(155);
     }
+  });
+});
+
+describe('page 404', () => {
+  it('est noindex, a un seul main et un viewport zoomable', () => {
+    const h = readFileSync(join(pub, '404.html'), 'utf8');
+    expect(h).toContain('noindex');
+    expect(h.match(/<main[ >]/g)).toHaveLength(1);
+    expect(h).not.toMatch(/maximum-scale|user-scalable/);
   });
 });

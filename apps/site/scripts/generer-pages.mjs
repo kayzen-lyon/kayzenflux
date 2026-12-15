@@ -4,7 +4,7 @@ import { writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { bandeau, carteContact, entete, flottants, menuMobile, piedDePage } from '../src/gabarit.mjs';
-import { pages } from '../src/pages.mjs';
+import { page404, pages } from '../src/pages.mjs';
 
 const racine = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
 
@@ -23,7 +23,7 @@ ${flottants()}
 </html>
 `;
 
-for (const p of pages()) {
+for (const p of [...pages(), page404()]) {
   writeFileSync(join(racine, p.fichier), enveloppe(p), 'utf8');
   console.log(`écrit : ${p.fichier}`);
 }
