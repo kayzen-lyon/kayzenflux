@@ -1,4 +1,17 @@
-# KAYZEN Flux 1.0
+<h1 align="center">KAYZEN Flux</h1>
+
+<p align="center"><b>Télécharger et convertir vidéos et musiques en MP3, M4A, Opus, FLAC ou MP4, sur votre ordinateur. Gratuit, libre, sans publicité ni compte. Une alternative à notube et aux convertisseurs en ligne.</b></p>
+
+<p align="center">
+  <a href="https://flux.kayzen-lyon.com"><img src="https://img.shields.io/badge/Site-flux.kayzen--lyon.com-B7481F" alt="Site : flux.kayzen-lyon.com"></a>
+  <a href="https://telechargements.kayzen-lyon.com/"><img src="https://img.shields.io/badge/T%C3%A9l%C3%A9charger-gratuit-B7481F" alt="Télécharger : gratuit"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/Licence-MIT-1F3B61" alt="Licence : MIT"></a>
+  <a href="https://flux.kayzen-lyon.com"><img src="https://img.shields.io/badge/Plateformes-Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-0BBE6D" alt="Plateformes : Windows · macOS · Linux"></a>
+</p>
+
+<p align="center">
+  <a href="https://flux.kayzen-lyon.com"><img src="docs/captures/apercu-site.png" alt="Capture d'écran du site KAYZEN Flux" width="860"></a>
+</p>
 
 Téléchargeur et convertisseur multimédia **local-first**, **gratuit et open source** (licence MIT),
 sans publicité ni pistage, propulsé par [yt-dlp](https://github.com/yt-dlp/yt-dlp).
@@ -86,3 +99,13 @@ Code source sous licence **MIT** — voir [`LICENSE`](LICENSE). © 2026 Tarek Be
 Les composants tiers (yt-dlp, FFmpeg, Deno, Electron, whisper.cpp…) restent soumis à leurs propres licences :
 voir [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md). Les données de segments SponsorBlock sont sous licence
 CC BY-NC-SA 4.0 (usage non commercial, attribution requise). Le nom et le logo KAYZEN Flux ne sont pas couverts par la licence MIT.
+
+---
+
+<!-- kayzen-ecosysteme -->
+## Écosystème KAYZEN
+
+Ce projet fait partie des outils publiés par [KAYZEN](https://www.kayzen-lyon.com), agence web et studio produit à Lyon (Tarek Belhadj).
+Autres outils : [Kleaner](https://kleaner.kayzen-lyon.com) (nettoyeur PC) · [KAYZEN Flux](https://flux.kayzen-lyon.com) (vidéos et musiques) · [DocuSûr](https://docusur.kayzen-lyon.com) (PDF locaux) · [Kreate](https://kreate.kayzen-lyon.com) (DESIGN.md) · [Konsent](https://konsent.kayzen-lyon.com) (audit RGPD) · [Kloud](https://kloud.kayzen-lyon.com) (Telegram en lecteur) · [Sillage](https://sillage.kayzen-lyon.com) (audience sans cookie) · [Nexus](https://nexus.kayzen-lyon.com) (SEO et IA) · [Sentinel](https://sentinel.kayzen-lyon.com) (pentest IA) · [Omnillink](https://omnillink.kayzen-lyon.com) (API de liens) · [Kosmos](https://kosmos.kayzen-lyon.com) (astronomie).
+
+Un site, une application ou un outil sur mesure ? [Parlons-en](https://www.kayzen-lyon.com/contact) · contact@kayzen-lyon.fr
