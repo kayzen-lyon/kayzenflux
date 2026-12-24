@@ -218,8 +218,7 @@
   const $ = (q) => document.querySelector(q);
   const promo = $('[data-promo]');
   if (promo && new Date() > new Date(promo.dataset.promo + 'T23:59:59')) {
-    const bandeau = promo.closest('aside');
-    if (bandeau) bandeau.hidden = true;
+    promo.remove();
   }
   const an = $('[data-year]');
   if (an) an.textContent = String(new Date().getFullYear());
