@@ -55,8 +55,10 @@ export const LIENS_WWW = {
 /** Offre en cours sur www (src/data/promo.ts) : le bandeau la rappelle jusqu'à sa fin. */
 export const PROMO = { pourcent: 30, fin: '2026-12-31', finAffichee: '31/12/2026' };
 
-/** Les six applications phares du pied de page de www (vignettes locales). */
+/** Les huit applications phares du pied de page de www (vignettes locales). */
 export const APPS = [
+  { nom: 'Em@il by KAYZEN', href: 'https://email.kayzen-lyon.com/?ref=kayzen-flux', img: 'email', icone: 'mail' },
+  { nom: 'UptoSell', href: 'https://uptosell.kayzen-lyon.com/?ref=kayzen-flux', img: 'uptosell', icone: 'target' },
   { nom: 'JURIS LIMEN', href: 'https://juris.kayzen-lyon.com/?ref=kayzen-flux', img: 'juris', icone: 'scale' },
   { nom: 'KAYZEN CRM', href: 'https://crm.kayzen-lyon.com/?ref=kayzen-flux', img: 'crm', icone: 'refresh-cw' },
   { nom: 'KAYZEN Inbox', href: `${WWW}/portfolio/kayzen-inbox?ref=kayzen-flux`, img: 'inbox', icone: 'mail' },
@@ -97,6 +99,8 @@ export const MENU = [
     icone: 'film',
     img: '/assets/apps/kloud.webp',
     items: [
+      { t: 'Em@il by KAYZEN', href: 'https://email.kayzen-lyon.com/?ref=kayzen-flux', d: 'Messagerie sécurisée pour Windows, version de test.', img: '/assets/apps/email.webp' },
+      { t: 'UptoSell', href: 'https://uptosell.kayzen-lyon.com/?ref=kayzen-flux', d: 'Prospection B2B, chaque message validé avant l\'envoi.', img: '/assets/apps/uptosell.webp' },
       { t: 'JURIS LIMEN', href: 'https://juris.kayzen-lyon.com/?ref=kayzen-flux', d: 'Recherche juridique gratuite, à partir des seules sources officielles.', img: '/assets/apps/juris.webp' },
       { t: 'Kayzen Kloud', href: 'https://kloud.kayzen-lyon.com/?ref=kayzen-flux', d: 'Un lecteur dans l\'Explorateur, rangé dans votre compte Telegram.', img: '/assets/apps/kloud.webp' },
       { t: 'Kleaner by KAYZEN', href: 'https://kleaner.kayzen-lyon.com/?ref=kayzen-flux', d: 'Nettoyage de PC gratuit, avec quarantaine de 7 jours pour tout annuler.', img: '/assets/apps/kleaner.webp' },

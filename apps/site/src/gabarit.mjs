@@ -190,7 +190,7 @@ export function piedDePage() {
         </div>
         <a href="${LIENS_WWW.produits}"${ONGLET} class="group inline-flex min-h-11 shrink-0 items-center gap-1.5 text-sm font-semibold text-gold-bright transition-colors hover:text-white"><span class="link-grow">Toutes les applications</span>${ic('arrow-right', 'w-3.5 h-3.5 transition-transform duration-300 ease-apple group-hover:translate-x-0.5')}<span class="sr-only"> (nouvel onglet)</span></a>
       </div>
-      <ul class="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">${vignettes}</ul>
+      <ul class="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4 xl:grid-cols-8">${vignettes}</ul>
     </nav>
     <div class="mt-12 grid grid-cols-1 gap-10 border-t border-white/10 pt-10 lg:grid-cols-12 lg:gap-8">
       <div class="rv-pop lg:col-span-4">
