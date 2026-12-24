@@ -168,7 +168,7 @@ export function piedDePage() {
     pied('EU Web Compliance', 'https://eu-web-compliance.kayzen-lyon.com/', true, MIT),
     pied('Kreate', 'https://kreate.kayzen-lyon.com/', true, MIT),
   ].join('');
-  const legal = [['Mentions légales', '/mentions-legales'], ['Confidentialité', '/confidentialite'], ['CGU', '/cgu']]
+  const legal = [['Mentions légales', '/mentions-legales'], ['Confidentialité', '/confidentialite'], ['CGU', '/cgu'], ['Accessibilité', '/accessibilite']]
     .map(([t, h]) => `<li><a href="${h}" class="inline-flex min-h-11 items-center text-xs text-white/75 transition-colors hover:text-white"><span class="link-grow">${t}</span></a></li>`)
     .join('');
   return `<footer class="below-fold-section bg-navy-deep text-white">

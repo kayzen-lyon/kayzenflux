@@ -462,6 +462,26 @@ ${dl([
   });
 }
 
+function accessibilite() {
+  const corps = `<h2>État de conformité</h2>
+<p>KAYZEN Flux n’a pas encore fait l’objet d’un audit complet selon le RGAA 4.1.2. Aucun taux de conformité ne peut donc être annoncé à ce jour.</p>
+<h2>Contrôles</h2>
+<p>La page d’accueil est contrôlée automatiquement avec Konforme, l’outil d’audit de KAYZEN. Un contrôle automatique ne couvre qu’une partie des critères : il ne remplace pas un audit humain.</p>
+<h2>Signaler un obstacle</h2>
+<p>Un contenu ou une fonction vous est inaccessible ? Écrivez-nous en indiquant la page et la difficulté rencontrée. Nous vous répondrons et chercherons une solution ou un autre moyen d’accès. Adresse électronique : <a href="mailto:${ENTREPRISE.mail}">${ENTREPRISE.mail}</a>.</p>
+<h2>Voies de recours</h2>
+<p>Si notre réponse ne vous convient pas, vous pouvez saisir le Défenseur des droits, en ligne ou par courrier : Défenseur des droits, Libre réponse 71120, 75342 Paris CEDEX 07. <a href="https://formulaire.defenseurdesdroits.fr/">Formulaire en ligne du Défenseur des droits</a>.</p>`;
+  return pageTexte({
+    fichier: 'accessibilite.html',
+    chemin: '/accessibilite',
+    titre: 'Déclaration d’accessibilité de KAYZEN Flux',
+    description: 'Accessibilité de KAYZEN Flux : état actuel, contrôles réalisés, contact pour signaler un obstacle et voies de recours.',
+    h1: 'Déclaration d’accessibilité',
+    intro: 'KAYZEN souhaite que KAYZEN Flux soit utilisable par toutes les personnes, y compris celles qui naviguent au clavier, avec un lecteur d’écran ou en agrandissant le texte. Cette déclaration est publiée par bonne pratique.',
+    corps,
+  });
+}
+
 function confidentialite() {
   const corps = `<p><strong>En résumé : l'application et l'extension ne collectent aucune donnée.</strong> KAYZEN Flux est gratuit : aucun achat, aucun compte, aucune adresse e-mail n'est demandé.</p>
 <h2>1. Responsable du traitement</h2>
@@ -535,5 +555,5 @@ export function page404() {
   return { ...base, tete };
 }
 
-export const pages = () => [accueil(), installerExtension(), mentionsLegales(), cgu(), confidentialite()];
+export const pages = () => [accueil(), installerExtension(), mentionsLegales(), cgu(), confidentialite(), accessibilite()];
 export { texte };
