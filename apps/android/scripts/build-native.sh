@@ -41,8 +41,8 @@ fi
 # Contrôle : aucun appel système interdit par Android au démarrage (si qemu-user est installé).
 if command -v qemu-aarch64-static >/dev/null; then
   for b in ffmpeg ffprobe; do
-    qemu-aarch64-static -strace "$W/ff-out/bin/$b" -version >"$W/$b.trace" 2>&1
-    grep -q "^$b version" "$W/$b.trace" || { echo "$b ne démarre pas" >&2; exit 1; }
+    qemu-aarch64-static -strace "$W/ff-out/bin/$b" -version 2>"$W/$b.trace" >"$W/$b.out"
+    grep -q "^$b version" "$W/$b.out" && [ -s "$W/$b.trace" ] || { echo "$b ne démarre pas" >&2; exit 1; }
     if grep -Eq 'rseq|set_robust_list|clone3' "$W/$b.trace"; then echo "$b : appel système refusé par Android" >&2; exit 1; fi
   done
 fi
