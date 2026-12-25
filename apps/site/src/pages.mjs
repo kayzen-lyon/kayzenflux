@@ -241,7 +241,8 @@ function accueil() {
       ],
     },
   ];
-  const precharge = `<link rel="preload" as="image" type="image/webp" href="/assets/capture-convertisseur.webp" fetchpriority="high" />\n`;
+  const precharge = '<link rel="stylesheet" href="/assets/onde.css" />\n<script src="/assets/onde.js" defer></script>\n';
+  const formats = ['MP3', 'M4A', 'Opus', 'FLAC', 'MP4'].map((f, i) => `<label><input type="radio" name="onde" value="${f.toLowerCase()}"${i ? '' : ' checked'} />${f}</label>`).join('');
   const main = `<main id="main-content" tabindex="-1" class="min-h-svh pt-[calc(var(--topbanner-h)+var(--header-h))] focus:outline-none">
 <section class="relative overflow-hidden" aria-labelledby="hero-title">
   <div class="max-w-7xl mx-auto px-6 pt-12 pb-14 md:pt-16 md:pb-20 grid gap-12 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.1fr)] lg:items-center" data-reveal>
@@ -251,13 +252,14 @@ function accueil() {
       <ul class="rv-pop mt-8 flex flex-wrap gap-2">${puces}</ul>
       <p class="rv-pop mt-4 max-w-xl text-sm text-muted-foreground">À utiliser pour les contenus que vous avez le droit de copier : voir <a href="/#faq" class="text-primary underline underline-offset-2">la question sur la légalité</a>.</p>
     </div>
-    <figure class="rv-pop">
-      <div class="relative overflow-hidden rounded-2xl border border-border bg-card shadow-e4">
-        <div class="flex items-center gap-2 border-b border-border bg-muted/60 px-4 py-2.5" aria-hidden="true"><span class="h-2.5 w-2.5 rounded-full bg-primary/70"></span><span class="h-2.5 w-2.5 rounded-full bg-gold-bright"></span><span class="h-2.5 w-2.5 rounded-full bg-kayzen-green"></span><span class="ml-2 text-xs font-display font-semibold text-muted-foreground">KAYZEN Flux, écran Convertir</span></div>
-        <img src="/assets/capture-convertisseur.webp" alt="${esc(IMG_CONVERTIR)}" width="1400" height="875" fetchpriority="high" decoding="async" class="block w-full bg-card" />
-      </div>
-      <figcaption class="mt-3 text-sm text-muted-foreground">Capture de l'application réelle.</figcaption>
-    </figure>
+    <noscript><img src="/assets/capture-convertisseur.webp" alt="${esc(IMG_CONVERTIR)}" width="1400" height="875" class="block w-full bg-card" /></noscript>
+    <div class="onde" data-onde>
+      <div class="onde-tetes"><span>Ce qui arrive</span><span>Ce qui sort : <strong data-onde-nom>MP3</strong></span></div>
+      <canvas aria-hidden="true"></canvas>
+      <div class="onde-axe" aria-hidden="true"><span>Graves</span><span>Aigus</span></div>
+      <fieldset><legend>Format de sortie</legend>${formats}</fieldset>
+      <div class="onde-pied"><p aria-live="polite"><span data-onde-texte>Lu presque partout. Le son est simplifié par blocs et les aigus les plus fins disparaissent.</span><small>Illustration animée : aucun son n’est joué.</small></p><button type="button" class="onde-pause" data-onde-pause>Mettre en pause</button></div>
+    </div>
   </div>
 </section>
 <section aria-label="KAYZEN Flux en chiffres" class="border-y border-border surface-sunken" data-reveal>

@@ -1,0 +1,31 @@
+/* Héros de l'accueil : l'onde qui traverse le convertisseur (dessin : onde.js). */
+.onde { min-width: 0; }
+.onde-tetes, .onde-axe { display: flex; justify-content: space-between; gap: 1rem; font-size: 0.875rem; line-height: 1.4; color: hsl(var(--muted-foreground)); }
+.onde-tetes strong { color: hsl(var(--primary)); }
+.onde canvas { display: block; width: 100%; aspect-ratio: 60 / 43; -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 93%, transparent); mask-image: linear-gradient(90deg, transparent, #000 9%, #000 93%, transparent); }
+.onde-axe { margin-top: 0.25rem; padding: 0 5%; }
+.onde fieldset { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.25rem; margin: 1.25rem 0 0; padding: 0.25rem; border: 1px solid hsl(var(--border-strong)); border-radius: 999px; }
+.onde legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.onde label { position: relative; display: grid; place-items: center; min-height: 2.75rem; border-radius: 999px; font: 700 0.9375rem/1 Outfit, system-ui, sans-serif; cursor: pointer; transition: background-color 0.2s, color 0.2s; }
+.onde label:hover { background: hsl(var(--muted)); }
+.onde input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.onde label:has(:checked) { background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); }
+.onde label:has(:focus-visible) { outline: 3px solid hsl(var(--ring)); outline-offset: 2px; }
+.onde-pied { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem 1.5rem; min-height: 5.25rem; margin-top: 1rem; }
+.onde-pied p { margin: 0; font-size: 1rem; line-height: 1.5; }
+.onde-pied small { display: block; margin-top: 0.25rem; font-size: 0.875rem; color: hsl(var(--muted-foreground)); }
+.onde-pause { flex: none; min-height: 2.75rem; padding: 0 1.125rem; border: 1px solid hsl(var(--border-strong)); border-radius: 999px; font: 600 0.875rem/1 Outfit, system-ui, sans-serif; }
+.onde-pause:hover { border-color: hsl(var(--primary)); color: hsl(var(--primary)); }
+@media (max-width: 640px) {
+  .onde canvas { aspect-ratio: 1 / 0.9; }
+  .onde label { font-size: 0.875rem; }
+  .onde-pied { flex-direction: column; justify-content: flex-start; min-height: 11.5rem; }
+}
+@media (scripting: none) {
+  .onde { display: none; }
+}
+/* Entre 1024 et 1400 px, la pastille d'accessibilité (fixe, à gauche) couvrirait les boutons du héros. */
+@media (min-width: 1024px) and (max-width: 1399.98px) {
+  :has(> .onde) { padding-left: 5.5rem; }
+  :has(> .onde) .rv-pop { flex-wrap: wrap; }
+}
