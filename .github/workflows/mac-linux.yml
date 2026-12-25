@@ -1,6 +1,7 @@
 # Fabrique et vérifie l'application Flutter pour macOS et Linux (apps/windows, code commun aux trois systèmes).
 #   linux        : analyse, essais avec le vrai moteur, AppImage et .deb (Ubuntu 22.04)
 #   linux-essai  : installation et ouverture réelle sur d'autres distributions, captures d'écran
+#   windows-essai: mêmes essais du moteur sous Windows
 #   mac          : essais avec le vrai moteur, une image disque par processeur, ouverture réelle
 #   publier      : brouillon de version GitHub mac-linux-vX, à relire puis publier
 name: mac-linux
@@ -124,6 +125,29 @@ jobs:
         if: '!cancelled()'
         with: { name: 'captures-${{ steps.nom.outputs.n }}', path: captures }
 
+  # Le code est commun : un changement pour macOS ou Linux ne doit rien casser sous Windows.
+  windows-essai:
+    runs-on: windows-2025
+    timeout-minutes: 30
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/cache@v4
+        with: { path: "C:\\flutter", key: 'flutter-${{ env.FLUTTER }}-win' }
+      - name: Flutter
+        run: |
+          [ -d /c/flutter/bin ] || git clone -q --depth 1 -b $FLUTTER https://github.com/flutter/flutter.git /c/flutter
+          echo 'C:\flutter\bin' >> "$GITHUB_PATH"
+      - name: Essais avec le vrai moteur
+        working-directory: apps/windows
+        run: |
+          flutter --disable-analytics && flutter pub get
+          node tool/fetch-tools.mjs win-x64
+          bash tool/essai-medias.sh "$PWD/packaging/tools/bin" "$RUNNER_TEMP/medias"
+          KAYZEN_MEDIA_DIR="$(cygpath -m "$RUNNER_TEMP/medias")" KAYZEN_BIN_DIR="$(cygpath -m "$PWD/packaging/tools/bin")" flutter test
+
   # Machines Intel : celles à processeur Apple manquent souvent. Le programme compilé vaut pour les deux.
   mac:
     runs-on: macos-15-intel
@@ -180,7 +204,7 @@ jobs:
 
   publier:
     if: github.event_name == 'workflow_dispatch' && inputs.draft_release
-    needs: [linux, linux-essai, mac, mac-apple]
+    needs: [linux, linux-essai, windows-essai, mac, mac-apple]
     runs-on: ubuntu-latest
     permissions:
       contents: write
