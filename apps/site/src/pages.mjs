@@ -2,7 +2,7 @@
  * L'enveloppe (bandeau, en-tête, pied de page…) vient de gabarit.mjs ;
  * scripts/generer-pages.mjs assemble le tout dans public/. */
 import { ic } from './icones.mjs';
-import { DATE_MAJ, DATE_MAJ_ISO, ENTREPRISE, HEBERGEUR, LIENS_WWW, REGISTRAR, SITE, VERSION, WWW } from './donnees.mjs';
+import { DATE_MAJ, DATE_MAJ_ISO, ENTREPRISE, GITHUB, HEBERGEUR, LIENS_WWW, REGISTRAR, SITE, VERSION, VERSION_WINDOWS, WWW } from './donnees.mjs';
 
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 const texte = (html) => html.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
@@ -79,6 +79,14 @@ const FAQ = [
     a: 'Sur Windows 10 et 11 (64 bits), macOS 12 ou plus récent (Apple Silicon et Intel), Linux x86_64 (AppImage ou paquet .deb) et Android (fichier APK). L\'extension fonctionne dans les navigateurs Chromium 111 ou plus récents (Chrome, Edge, Brave) et dans Firefox 128 ou plus récent.',
   },
   {
+    q: 'J\'ai la version 1.0 sous Windows : comment passer à la 2.0 ?',
+    a: 'Si vous avez accepté les mises à jour automatiques, l\'application vous la propose d\'elle-même. Sinon, téléchargez l\'installeur 2.0 et lancez-le : il remplace l\'ancienne version. Votre bibliothèque, vos réglages et vos abonnements sont repris, et une copie des anciens fichiers est conservée.',
+  },
+  {
+    q: 'Les nouveautés de la 2.0 existent-elles sur macOS, Linux et Android ?',
+    a: 'Pas encore. La version 2.0 est réservée à Windows. Les autres systèmes restent en version 1.0, avec le téléchargement, la conversion et la bibliothèque.',
+  },
+  {
     q: 'Pourquoi une application plutôt qu\'un site ?',
     a: 'Parce que le traitement se fait sur votre ordinateur : pas de serveur intermédiaire qui verrait vos fichiers, pas de file d\'attente, pas de publicité pour payer des serveurs.',
   },
@@ -129,9 +137,25 @@ const etapes = ETAPES.map(
   ([t, d], i) => `<li class="rv-pop rounded-2xl border border-border bg-card p-6 shadow-e1"><span class="flex h-9 w-9 items-center justify-center rounded-full bg-primary/10 font-display text-sm font-bold text-primary" aria-hidden="true">${i + 1}</span><p class="mt-4 font-display text-lg font-bold text-foreground">${t}</p><p class="mt-2 text-muted-foreground">${d}</p></li>`,
 ).join('');
 
-const IMG_CONVERTIR = 'Écran du convertisseur KAYZEN Flux : champ de lien, choix du format d\'export (MP3, M4A, Opus, FLAC, MP4) et options SponsorBlock, métadonnées et sous-titres';
-const IMG_BIBLIO = 'Bibliothèque KAYZEN Flux : liste des fichiers enregistrés, filtres, et lecteur vidéo intégré en bas de l\'écran';
-const IMG_ABOS = 'Écran Abonnements de KAYZEN Flux : formulaire de nouvel abonnement (adresse, format, fréquence de vérification) et liste des abonnements suivis';
+const IMG_CONVERTIR = 'Accueil de KAYZEN Flux sous Windows : un lien analysé, la vidéo trouvée avec son image et sa durée, et le choix entre 720p, 1080p et 4K';
+const IMG_BIBLIO = 'Bibliothèque de KAYZEN Flux sous Windows : courts-métrages enregistrés affichés avec leur image, filtres vidéo, audio et favoris, et lecteur en bas de l\'écran';
+const IMG_ABOS = 'Écran Abonnements de KAYZEN Flux sous Windows : les nouvelles vidéos d\'une chaîne suivie, chacune avec son bouton Télécharger';
+const IMG_TELE = 'Écran Téléchargements de KAYZEN Flux sous Windows : un téléchargement en cours avec sa progression, un bouton pause, et la liste des fichiers terminés';
+
+/* Nouveautés de la 2.0, propres à Windows : à étendre aux autres systèmes quand elles y seront. */
+const NOUVEAUTES = [
+  ['Pause et reprise', 'Un téléchargement interrompu repart au même endroit, même après un redémarrage.'],
+  ['Un extrait seulement', 'Indiquez un début et une fin : seul ce passage est récupéré.'],
+  ['Vos propres fichiers', 'Déposez une vidéo ou une musique pour la convertir en MP4, MKV, MP3, M4A, Opus, FLAC ou WAV.'],
+  ['Prêt pour le montage', 'Un MP4 H.264 à cadence constante, le format qu\'attendent les logiciels de montage.'],
+  ['Étiquettes et pochettes', 'Corrigez titre, artiste, album et image d\'un ou de plusieurs fichiers audio, sans toucher au son.'],
+  ['Directs', 'Enregistrez un direct et gardez ce qui est déjà reçu quand vous l\'arrêtez.'],
+  ['Débit maîtrisé', 'Limitez la vitesse, tout le temps ou à certaines heures.'],
+  ['Import d\'abonnements', 'Reprenez une liste existante : OPML, NewPipe ou Google Takeout.'],
+];
+const nouveautes = NOUVEAUTES.map(
+  ([t, d]) => `<div class="rv-pop rounded-2xl border border-border bg-card p-5"><dt class="font-display text-base font-bold text-foreground">${t}</dt><dd class="mt-1 text-sm text-muted-foreground">${d}</dd></div>`,
+).join('');
 
 const carte = (id, image, alt, genre, titre, corps, liste = '') =>
   `<article id="${id}" class="spot-card rv-pop group flex scroll-mt-[calc(var(--topbanner-h)+var(--header-h)+16px)] flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-e1 transition-shadow duration-300 hover:shadow-e3">
@@ -165,7 +189,7 @@ const COMPARATIF = [
   ['Où le fichier est traité', 'Sur leurs serveurs', 'Sur votre ordinateur'],
   ['Prix', 'Souvent gratuits, avec publicité', 'Gratuit et libre (licence MIT)'],
   ['File d\'attente', 'Selon l\'affluence', 'Aucune'],
-  ['Playlists', 'Souvent limitées', 'Sans limite de taille'],
+  ['Playlists', 'Souvent limitées', 'Jusqu\'à 5 000 éléments'],
   ['Bibliothèque et lecteur hors ligne', 'Non', 'Oui'],
   ['Abonnements automatiques', 'Non', 'Oui'],
   ['Transcription texte', 'Outil externe', 'Intégrée, sur votre ordinateur'],
@@ -194,7 +218,7 @@ const ligneTel = (titre, req, info, fichiers, boutons) =>
           <div class="flex flex-wrap gap-2">${boutons}</div>
         </li>`;
 const telechargements = [
-  ligneTel('Windows', 'Windows 10 et 11, 64 bits', 'Installeur classique.', 'kayzen-flux-1.0.0-win-x64.exe', lienTel('windows', 'Télécharger (.exe)')),
+  ligneTel('Windows', 'Windows 10 et 11, 64 bits', `Version ${VERSION_WINDOWS}, 151 Mo. S'installe aussi par-dessus la version 1.0, en gardant vos données. <a href="${GITHUB.versions}" class="text-primary underline underline-offset-2">Nouveautés et empreinte du fichier</a>.`, `kayzen-flux-${VERSION_WINDOWS}-win-x64.exe`, lienTel('windows', 'Télécharger (.exe)')),
   ligneTel('macOS', 'macOS 12 ou plus récent', 'Image disque pour Apple Silicon (M1 et suivants) ou Intel. Application non signée : au premier lancement, faites clic droit sur KAYZEN Flux puis « Ouvrir ».', 'kayzen-flux-1.0.0-mac-arm64.dmg, kayzen-flux-1.0.0-mac-x64.dmg', lienTel('macArm', 'Apple Silicon') + lienTel('macIntel', 'Intel', false)),
   ligneTel('Linux', 'x86_64', 'AppImage pour toutes les distributions, paquet .deb pour Debian et Ubuntu.', 'kayzen-flux-1.0.0-linux-x86_64.AppImage, kayzen-flux-1.0.0-linux-amd64.deb', lienTel('linuxAppImage', 'AppImage') + lienTel('linuxDeb', '.deb', false)),
   ligneTel('Android', 'Fichier APK', 'Installation hors Play Store, voir la note ci-dessous.', 'kayzen-flux-1.0.0-android.apk', lienTel('android', 'Télécharger (.apk)')),
@@ -224,7 +248,7 @@ function accueil() {
           description,
           operatingSystem: 'Windows 10, Windows 11, macOS 12, Linux, Android',
           applicationCategory: 'MultimediaApplication',
-          softwareVersion: VERSION,
+          softwareVersion: VERSION_WINDOWS,
           dateModified: DATE_MAJ_ISO,
           inLanguage: 'fr',
           offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
@@ -276,11 +300,23 @@ function accueil() {
   <div class="max-w-7xl mx-auto px-6">
     <div class="mb-12"><span class="${PILULE}">Fonctions</span><h2 id="fonctions-title" class="${H2}">Le geste simple d'un convertisseur, <span class="text-primary">sans ses défauts</span></h2><p class="${LEAD}">Toutes les fonctions sont gratuites, pour tout le monde. Une seule règle : vos médias ne quittent pas votre appareil.</p></div>
     <div class="grid gap-5 md:grid-cols-3">
-      ${carte('convertir', 'capture-convertisseur', IMG_CONVERTIR, '01 · Convertir', 'Des formats propres', 'MP3, M4A, Opus, FLAC et MP4 jusqu\'en 4K. Titre, artiste, pochette et chapitres intégrés, volume normalisé si vous le souhaitez.')}
+      ${carte('convertir', 'capture-convertisseur', IMG_CONVERTIR, '01 · Convertir', 'Des formats propres', 'MP3, M4A, Opus, FLAC et MP4 jusqu\'en 4K, et WAV sous Windows. Titre, artiste, pochette et chapitres intégrés, volume normalisé si vous le souhaitez.')}
       ${carte('bibliotheque', 'capture-bibliotheque', IMG_BIBLIO, '02 · Bibliothèque', 'Tout ce que vous avez récupéré, au même endroit', 'La bibliothèque est stockée sur cet ordinateur uniquement et se lit hors connexion.', coches(['Recherche, favoris, filtres audio ou vidéo', 'Lecteur intégré avec vitesse de lecture et mini-fenêtre', 'Export de l\'historique en un clic, suppression quand vous voulez']))}
-      ${carte('abonnements', 'capture-abonnements', IMG_ABOS, '03 · Abonnements', 'Playlists et abonnements', 'Playlists sans limite de taille. Suivez une chaîne ou un podcast : les nouveautés arrivent toutes seules dans votre dossier.')}
+      ${carte('abonnements', 'capture-abonnements', IMG_ABOS, '03 · Abonnements', 'Playlists et abonnements', 'Playlists jusqu\'à 5 000 éléments. Suivez une chaîne ou un podcast : les nouveautés arrivent toutes seules dans votre dossier, tant que l\'application est ouverte.')}
     </div>
     <ul class="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">${avantages}</ul>
+  </div>
+</section>
+<section id="windows" class="section-y scroll-mt-[calc(var(--topbanner-h)+var(--header-h)+16px)]" aria-labelledby="windows-title" data-reveal>
+  <div class="max-w-7xl mx-auto px-6 grid gap-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
+    <div>
+      <span class="${PILULE}">Version Windows ${VERSION_WINDOWS}</span>
+      <h2 id="windows-title" class="${H2}">L'application Windows, <span class="text-primary">entièrement réécrite</span></h2>
+      <p class="${LEAD}">Un installeur presque deux fois plus léger, une interface refaite et des fonctions qui n'existent, pour l'instant, que sous Windows. Vos données de la version 1.0 sont reprises.</p>
+      <div class="rv-pop mt-8 flex flex-col sm:flex-row gap-3">${btnPrincipal('/#telecharger', 'Télécharger pour Windows')}</div>
+      <img src="/assets/capture-telechargements.webp" alt="${esc(IMG_TELE)}" width="1400" height="875" loading="lazy" decoding="async" class="rv-pop mt-8 w-full rounded-2xl border border-border" />
+    </div>
+    <dl class="grid gap-4 sm:grid-cols-2">${nouveautes}</dl>
   </div>
 </section>
 <section id="extension" class="section-y bg-navy-deep text-white scroll-mt-[calc(var(--topbanner-h)+var(--header-h)+16px)]" aria-labelledby="extension-title" data-reveal>
@@ -322,7 +358,7 @@ function accueil() {
 </section>
 <section id="telecharger" class="section-y scroll-mt-[calc(var(--topbanner-h)+var(--header-h)+16px)]" aria-labelledby="telecharger-title" data-reveal>
   <div class="max-w-7xl mx-auto px-6">
-    <div class="mb-10"><span class="${PILULE}">Télécharger</span><h2 id="telecharger-title" class="${H2}">Installer KAYZEN Flux</h2><p class="${LEAD}">Version ${VERSION}, page vérifiée le ${DATE_MAJ}. Les fichiers sont servis depuis telechargements.kayzen-lyon.com. Le téléchargement et la conversion de vos médias se font ensuite dans l'application.</p></div>
+    <div class="mb-10"><span class="${PILULE}">Télécharger</span><h2 id="telecharger-title" class="${H2}">Installer KAYZEN Flux</h2><p class="${LEAD}">Windows : version ${VERSION_WINDOWS}. Autres systèmes et extension : version ${VERSION}. Page vérifiée le ${DATE_MAJ}. Tous les fichiers se téléchargent depuis ce site. Le téléchargement et la conversion de vos médias se font ensuite dans l'application.</p></div>
     <ul class="space-y-4">
         ${telechargements}
     </ul>
@@ -407,7 +443,7 @@ ${lien('android', 'Télécharger l\'APK Android')}
 <p>L'installeur Windows n'est pas encore signé numériquement. Au lancement, Windows peut afficher « Windows a protégé votre ordinateur ».</p>
 <ol>
 <li>Cliquez sur <strong>Informations complémentaires</strong>.</li>
-<li>Vérifiez que l'éditeur et le nom du fichier correspondent à <code>kayzen-flux-1.0.0-win-x64.exe</code>, téléchargé depuis telechargements.kayzen-lyon.com.</li>
+<li>Vérifiez que l'éditeur et le nom du fichier correspondent à <code>kayzen-flux-${VERSION_WINDOWS}-win-x64.exe</code>, téléchargé depuis flux.kayzen-lyon.com.</li>
 <li>Cliquez sur <strong>Exécuter quand même</strong>.</li>
 </ol>
 
@@ -418,7 +454,7 @@ ${lien('android', 'Télécharger l\'APK Android')}
     titre: 'Installer l\'extension KAYZEN Flux et l\'application',
     description: 'Installer à la main l\'extension KAYZEN Flux dans Chrome, Edge ou Firefox, l\'APK Android, et passer l\'avertissement Windows SmartScreen.',
     h1: 'Installer l\'extension et l\'application',
-    intro: `Version ${VERSION}, page vérifiée le ${DATE_MAJ} : extension, APK Android et installeur Windows.`,
+    intro: `Extension et APK en version ${VERSION}, Windows en version ${VERSION_WINDOWS}, page vérifiée le ${DATE_MAJ} : extension, APK Android et installeur Windows.`,
     corps,
   });
 }
@@ -439,18 +475,19 @@ ${dl([
 <h2>Hébergement</h2>
 ${dl([
   ['Site', `${HEBERGEUR.nom}, ${HEBERGEUR.adresse} — <a href="${HEBERGEUR.url}">cloudflare.com</a>`],
-  ['Installeurs', `Fichiers conservés chez ${REGISTRAR.nom}, ${REGISTRAR.adresse} (téléphone : <a href="${REGISTRAR.telHref}">${REGISTRAR.tel}</a>) et relayés par le site, à l'adresse telechargements.kayzen-lyon.com`],
+  ['Installeur Windows', `Fichier conservé chez ${GITHUB.nom}, ${GITHUB.adresse} — <a href="${GITHUB.url}">github.com</a>, et relayé par le site`],
+  ['Autres installeurs', `Fichiers conservés chez ${REGISTRAR.nom}, ${REGISTRAR.adresse} (téléphone : <a href="${REGISTRAR.telHref}">${REGISTRAR.tel}</a>) et relayés par le site, à l'adresse telechargements.kayzen-lyon.com`],
   ['Nom de domaine', `${REGISTRAR.nom}, ${REGISTRAR.adresse} — téléphone : <a href="${REGISTRAR.telHref}">${REGISTRAR.tel}</a>`],
 ])}
 <h2>Données personnelles</h2>
 <p>Le traitement des données personnelles est décrit dans la <a href="/confidentialite">politique de confidentialité</a>. Le site ne dépose aucun cookie et n'utilise aucun outil de mesure d'audience.</p>
 <h2>Propriété intellectuelle</h2>
-<p>Le code source de l'application KAYZEN Flux est distribué sous licence MIT (<a href="https://github.com/kayzen-lyon/kayzenflux">github.com/kayzen-lyon/kayzenflux</a>) : vous pouvez le réutiliser dans les conditions de cette licence. Le nom et le logo KAYZEN Flux, ainsi que les textes et visuels du site, restent la propriété de l'éditeur. L'application s'appuie sur des logiciels libres (notamment yt-dlp, FFmpeg et Deno) distribués sous leurs propres licences, listées dans l'application (menu Aide &gt; Licences des composants).</p>
+<p>Le code source de l'application KAYZEN Flux est distribué sous licence MIT (<a href="https://github.com/kayzen-lyon/kayzenflux">github.com/kayzen-lyon/kayzenflux</a>) : vous pouvez le réutiliser dans les conditions de cette licence. Le nom et le logo KAYZEN Flux, ainsi que les textes et visuels du site, restent la propriété de l'éditeur. L'application s'appuie sur des logiciels libres (notamment yt-dlp, FFmpeg, Deno, Flutter et mpv) distribués sous leurs propres licences, listées dans l'application (menu Aide &gt; Licences des composants).</p>
 <p>Les noms de plateformes ou de services éventuellement cités appartiennent à leurs propriétaires respectifs. KAYZEN Flux n'est affilié à aucune de ces plateformes, ni approuvé par elles.</p>
 <h2>Crédits</h2>
-<p>L'image affichée dans le lecteur de la capture « Bibliothèque » est extraite du film <cite>Big Buck Bunny</cite> : (c) copyright Blender Foundation | <a href="https://www.bigbuckbunny.org">www.bigbuckbunny.org</a>, sous licence <a href="https://creativecommons.org/licenses/by/3.0/deed.fr">Creative Commons Attribution 3.0</a>. Image redimensionnée et intégrée à la capture d'écran.</p>
+<p>Les images de films visibles dans les captures d'écran viennent de courts-métrages de la Blender Foundation : <cite>Big Buck Bunny</cite>, (c) copyright Blender Foundation | <a href="https://www.bigbuckbunny.org">www.bigbuckbunny.org</a>, <cite>Spring</cite>, <cite>Caminandes 3: Llamigos</cite>, <cite>Glass Half</cite>, <cite>The Daily Dweebs</cite> et <cite>HERO</cite>, publiés sur <a href="https://video.blender.org">video.blender.org</a> sous licence <a href="https://creativecommons.org/licenses/by/4.0/deed.fr">Creative Commons Attribution</a>. Images redimensionnées et intégrées aux captures d'écran.</p>
 <h2>Signalement</h2>
-<p>Pour signaler un contenu ou un usage illicite lié au site ou à l'application : <a href="mailto:${ENTREPRISE.mail}?subject=Signalement">${ENTREPRISE.mail}</a>. Le site n'héberge aucun contenu audio ou vidéo de tiers, hormis l'image sous licence libre citée dans les crédits.</p>`;
+<p>Pour signaler un contenu ou un usage illicite lié au site ou à l'application : <a href="mailto:${ENTREPRISE.mail}?subject=Signalement">${ENTREPRISE.mail}</a>. Le site n'héberge aucun contenu audio ou vidéo de tiers, hormis les images sous licence libre citées dans les crédits.</p>`;
   return pageTexte({
     fichier: 'mentions-legales.html',
     chemin: '/mentions-legales',
@@ -488,14 +525,14 @@ function confidentialite() {
 <h2>1. Responsable du traitement</h2>
 <p>KAYZEN EI, entreprise individuelle, ${ENTREPRISE.siege.replace(', France', '')} — <a href="mailto:${ENTREPRISE.mail}">${ENTREPRISE.mail}</a>.</p>
 <h2>2. Le site</h2>
-<p>Le site n'utilise ni cookie, ni outil de mesure d'audience, ni publicité. L'hébergeur (Cloudflare) conserve des journaux techniques (adresse IP, date, page demandée) pour la sécurité et le bon fonctionnement du service (base légale : intérêt légitime à assurer la sécurité du service, article 6.1.f du RGPD), pendant une durée limitée fixée par l'hébergeur. Les installeurs sont téléchargés depuis telechargements.kayzen-lyon.com, conservés chez IONOS SARL, qui conserve des journaux techniques du même type.</p>
+<p>Le site n'utilise ni cookie, ni outil de mesure d'audience, ni publicité. L'hébergeur (Cloudflare) conserve des journaux techniques (adresse IP, date, page demandée) pour la sécurité et le bon fonctionnement du service (base légale : intérêt légitime à assurer la sécurité du service, article 6.1.f du RGPD), pendant une durée limitée fixée par l'hébergeur. Les installeurs passent par le site : Cloudflare va chercher le fichier chez GitHub (Windows) ou chez IONOS SARL (autres systèmes) et vous le transmet, sans leur communiquer votre adresse IP.</p>
 <h2>3. L'application de bureau</h2>
-<p>Les téléchargements, conversions, réglages, la bibliothèque et l'historique sont enregistrés uniquement sur votre ordinateur. Aucune télémétrie n'est envoyée à KAYZEN. L'application contacte directement les sites que vous lui demandez de traiter, la base communautaire SponsorBlock si l'option est activée, et GitHub lorsque vous demandez une mise à jour du moteur. Les vignettes d'aperçu sont chargées depuis le site d'origine de la vidéo.</p>
+<p>Les téléchargements, conversions, réglages, la bibliothèque et l'historique sont enregistrés uniquement sur votre ordinateur. Aucune télémétrie n'est envoyée à KAYZEN. L'application contacte directement les sites que vous lui demandez de traiter, la base communautaire SponsorBlock si l'option est activée, et GitHub lorsque vous demandez une mise à jour du moteur. Si vous acceptez les mises à jour automatiques, elle demande à flux.kayzen-lyon.com, au démarrage puis toutes les 6 heures, si une version plus récente existe, sans envoyer d'identifiant. Si vous installez la transcription, le modèle vocal est téléchargé depuis Hugging Face et GitHub, puis tout se passe hors connexion ; le résumé s'adresse au logiciel Ollama de votre propre ordinateur. Les vignettes d'aperçu sont chargées depuis le site d'origine de la vidéo.</p>
 <h2>4. L'extension navigateur</h2>
 <p>L'extension ne transmet aucune donnée à KAYZEN. Ses réglages et compteurs sont stockés dans votre navigateur. Pour sauter les segments sponsorisés, elle interroge SponsorBlock avec uniquement les 4 premiers caractères d'un hachage SHA-256 de l'identifiant de la vidéo.</p>
 <h2>5. Assistance et sous-traitants</h2>
 <p>KAYZEN Flux est gratuit et ne comporte aucun paiement : aucune donnée de paiement ni de facturation n'est traitée. Si vous écrivez à KAYZEN, votre adresse e-mail et votre message sont utilisés uniquement pour vous répondre (base légale : intérêt légitime), puis conservés au plus 3 ans après le dernier échange.</p>
-<p>Sous-traitants : Cloudflare, Inc. (hébergement du site), IONOS SARL (conservation des installeurs et nom de domaine). Cloudflare, Inc. étant établie aux États-Unis, des données peuvent être transférées hors de l'Union européenne ; garanties applicables : certification de Cloudflare au cadre de protection des données UE–États-Unis (Data Privacy Framework) et clauses contractuelles types de la Commission européenne prévues par son accord de traitement des données (<a href="https://www.cloudflare.com/cloudflare-customer-dpa/">cloudflare.com/cloudflare-customer-dpa</a>).</p>
+<p>Sous-traitants : Cloudflare, Inc. (hébergement du site), IONOS SARL (conservation des installeurs macOS, Linux, Android et de l'extension, nom de domaine), GitHub, Inc. (conservation de l'installeur Windows, sans donnée de visiteur). Cloudflare, Inc. étant établie aux États-Unis, des données peuvent être transférées hors de l'Union européenne ; garanties applicables : certification de Cloudflare au cadre de protection des données UE–États-Unis (Data Privacy Framework) et clauses contractuelles types de la Commission européenne prévues par son accord de traitement des données (<a href="https://www.cloudflare.com/cloudflare-customer-dpa/">cloudflare.com/cloudflare-customer-dpa</a>).</p>
 <h2>6. Vos droits</h2>
 <p>Vous disposez d'un droit d'accès, de rectification, d'effacement, de limitation, d'opposition et de portabilité. Écrivez à <a href="mailto:${ENTREPRISE.mail}">${ENTREPRISE.mail}</a>. Vous pouvez aussi saisir la CNIL (<a href="https://www.cnil.fr">www.cnil.fr</a>).</p>`;
   return pageTexte({

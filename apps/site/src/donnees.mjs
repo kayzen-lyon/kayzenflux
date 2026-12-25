@@ -4,9 +4,12 @@
 
 export const WWW = 'https://www.kayzen-lyon.com';
 export const SITE = 'https://flux.kayzen-lyon.com';
-export const DATE_MAJ = '15 décembre 2026';
-export const DATE_MAJ_ISO = '2026-12-15';
+export const DATE_MAJ = '25 décembre 2026';
+export const DATE_MAJ_ISO = '2026-12-25';
+/** macOS, Linux, Android et extension. */
 export const VERSION = '1.0.0';
+/** Windows, réécrite et publiée à part (voir relais.js). */
+export const VERSION_WINDOWS = '2.0.0';
 
 export const ENTREPRISE = {
   nom: 'KAYZEN',
@@ -38,6 +41,13 @@ export const REGISTRAR = {
   adresse: '7 place de la Gare, 57200 Sarreguemines, France',
   tel: '09 70 80 89 11',
   telHref: 'tel:+33970808911',
+};
+/** Conserve l'installeur Windows, relayé par le site. */
+export const GITHUB = {
+  nom: 'GitHub, Inc.',
+  adresse: '88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis',
+  url: 'https://github.com',
+  versions: 'https://github.com/kayzen-lyon/kayzenflux/releases',
 };
 
 export const LIENS_WWW = {
@@ -77,6 +87,7 @@ export const MENU = [
       { t: 'Convertir en MP3, M4A, Opus, FLAC ou MP4', href: '/#fonctions', d: 'Titre, artiste, pochette et chapitres intégrés au fichier.', img: '/assets/capture-convertisseur.webp' },
       { t: 'Bibliothèque et lecteur', href: '/#bibliotheque', d: 'Tout ce que vous avez récupéré, lisible hors connexion.', img: '/assets/capture-bibliotheque.webp' },
       { t: 'Playlists et abonnements', href: '/#abonnements', d: 'Suivez une chaîne ou un podcast : les nouveautés arrivent seules.', img: '/assets/capture-abonnements.webp' },
+      { t: 'Nouveautés de la version Windows 2.0', href: '/#windows', d: 'Pause et reprise, extraits, conversion de vos fichiers, étiquettes.', img: '/assets/capture-telechargements.webp' },
       { t: 'Transcription sur votre ordinateur', href: '/#transcription', d: 'Un texte horodaté, créé localement.', img: '/assets/capture-convertisseur.webp' },
     ],
   },
