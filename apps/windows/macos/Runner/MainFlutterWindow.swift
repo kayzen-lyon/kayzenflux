@@ -25,6 +25,7 @@ class MainFlutterWindow: NSWindow {
   /// La fenêtre n'apparaît qu'une fois placée par l'application, sans cadre vide au démarrage.
   override func order(_ place: NSWindow.OrderingMode, relativeTo otherWin: Int) {
     super.order(place, relativeTo: otherWin)
-    if shell?.placed != true { setIsVisible(false) }
+    // Masquer repasse par ici avec « out » : sans ce contrôle, l'appel se répéterait sans fin.
+    if place != .out, shell?.placed != true { setIsVisible(false) }
   }
 }

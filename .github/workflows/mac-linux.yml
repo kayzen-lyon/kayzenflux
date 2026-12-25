@@ -89,9 +89,9 @@ jobs:
           if command -v apt-get; then
             export DEBIAN_FRONTEND=noninteractive; apt-get update -q
             apt-get install -yq --no-install-recommends ca-certificates curl git xvfb openbox xdotool imagemagick python3 libgl1-mesa-dri fonts-dejavu-core dbus >/dev/null
-            [ ${{ matrix.format }} = deb ] || apt-get install -yq --no-install-recommends libgtk-3-0 libegl1 libgl1 libasound2 >/dev/null
+            [ ${{ matrix.format }} = deb ] || apt-get install -yq --no-install-recommends libgtk-3-0 libegl1 libgles2 libgl1 libasound2 >/dev/null
           else
-            dnf install -yq git curl xorg-x11-server-Xvfb openbox xdotool ImageMagick python3 gtk3 mesa-dri-drivers mesa-libEGL mesa-libGL alsa-lib procps-ng dejavu-sans-fonts >/dev/null
+            dnf install -yq git curl xorg-x11-server-Xvfb openbox xdotool ImageMagick python3 gtk3 mesa-dri-drivers mesa-libEGL mesa-libGL libglvnd-gles alsa-lib procps-ng dejavu-sans-fonts >/dev/null
           fi
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4

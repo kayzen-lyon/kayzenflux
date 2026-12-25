@@ -57,6 +57,8 @@ desktop /opt/kayzen-flux/kayzen-flux > "$deb/usr/share/applications/kayzen-flux.
 # Paquets du système dont dépendent les bibliothèques laissées de côté.
 ldd "$stage/kayzen-flux" "$stage"/lib/*.so* | awk '/=> \//{print $3}' | sort -u | grep -v "^$stage" > "$work/system-libs"
 depends=$(while read -r lib; do dpkg -S "$(readlink -f "$lib")" 2>/dev/null || dpkg -S "$lib" 2>/dev/null; done < "$work/system-libs" | cut -d: -f1 | sort -u | grep -v '^gcc-\|^libgcc\|^libc6$' | paste -sd, | sed 's/,/, /g')
+# Chargées pendant l'exécution par Flutter : ldd ne les voit pas.
+depends="$depends, libgles2, libegl1, libgl1"
 echo "Dépendances du .deb : $depends"
 cat > "$deb/DEBIAN/control" <<D
 Package: kayzen-flux
