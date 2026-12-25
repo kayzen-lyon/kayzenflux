@@ -14,15 +14,14 @@ cp "$repo/LICENSE" "$stage/resources/LICENSE.txt"; cp "$repo/THIRD_PARTY_LICENSE
 
 # libmpv et ses dépendances, sauf ce que tout bureau GTK fournit déjà (pilotes, X11, GTK, son).
 # D'après https://github.com/AppImageCommunity/pkg2appimage/blob/master/excludelist, plus GTK et GLib.
-system='^(ld-linux.*|lib(c|m|dl|rt|pthread|resolv|util|stdc\+\+|gcc_s|z|expat|uuid|com_err|gpg-error|drm|gbm|asound|jack|pipewire-.*|usb-.*|selinux|mount|blkid|bsd|md|systemd|dbus-1|udev|cap)'
-system+='|libGL.*|libEGL.*|libOpenGL.*|libX.*|libxcb.*|libwayland.*|libxkbcommon.*|libxshmfence.*|libvulkan.*|libfontconfig|libfreetype|libharfbuzz.*|libfribidi|libgtk-3|libgdk.*|libpango.*|libcairo.*|libatk.*|libatspi|libepoxy|libglib-.*|libgobject-.*|libgio-.*|libgmodule-.*|libgthread-.*|libthai|libdatrie|libgraphite2|libpixman-.*)\.so'
+system='^(ld-linux.*|lib(c|m|dl|rt|pthread|resolv|util|stdc\+\+|gcc_s|z|expat|uuid|com_err|gpg-error|drm|gbm|asound|selinux|mount|blkid|systemd|dbus-1|udev)'
+system+='|libGL.*|libEGL.*|libOpenGL.*|libX(11|11-xcb|au|dmcp|ext|render|fixes|i|cursor|randr|inerama|composite|damage|tst|au)|libxcb.*|libwayland.*|libxkbcommon.*|libfontconfig|libfreetype|libharfbuzz.*|libfribidi|libgtk-3|libgdk.*|libpango.*|libcairo.*|libatk.*|libatspi|libepoxy|libglib-.*|libgobject-.*|libgio-.*|libgmodule-.*|libgthread-.*|libthai|libdatrie|libgraphite2|libpixman-.*)\.so'
 mpv=$(ldconfig -p | awk '/libmpv\.so\.1 .*x86-64/{print $NF; exit}')
 copy() { cp -L "$1" "$stage/lib/$(basename "$1")"; chmod 644 "$stage/lib/$(basename "$1")"; }
 copy "$mpv"
-declare -A kept
 while read -r name _ path _; do
   [ -f "$path" ] || continue
-  if [[ "$name" =~ $system ]]; then kept["$path"]=1; else copy "$path"; fi
+  if [[ "$name" =~ $system ]]; then echo "  du système : $name"; else copy "$path"; fi
 done < <(ldd "$mpv" | grep '=>')
 for f in "$stage"/lib/*.so*; do case "$(basename "$f")" in libapp.so|libflutter*) ;; *) patchelf --set-rpath '$ORIGIN' "$f" ;; esac; done
 if ldd "$stage"/lib/libmpv.so.1 "$stage"/lib/*plugin*.so | grep 'not found'; then exit 1; fi
@@ -54,11 +53,9 @@ deb="$work/deb"; mkdir -p "$deb/DEBIAN" "$deb/opt" "$deb/usr/share/applications"
 cp -a "$stage" "$deb/opt/kayzen-flux"; cp "$icon" "$deb/usr/share/icons/hicolor/512x512/apps/"
 cp "$repo/LICENSE" "$deb/usr/share/doc/kayzen-flux/copyright"
 desktop /opt/kayzen-flux/kayzen-flux > "$deb/usr/share/applications/kayzen-flux.desktop"
-# Paquets du système dont dépendent les bibliothèques laissées de côté.
-ldd "$stage/kayzen-flux" "$stage"/lib/*.so* | awk '/=> \//{print $3}' | sort -u | grep -v "^$stage" > "$work/system-libs"
-depends=$(while read -r lib; do dpkg -S "$(readlink -f "$lib")" 2>/dev/null || dpkg -S "$lib" 2>/dev/null; done < "$work/system-libs" | cut -d: -f1 | sort -u | grep -v '^gcc-\|^libgcc\|^libc6$' | paste -sd, | sed 's/,/, /g')
-# Chargées pendant l'exécution par Flutter : ldd ne les voit pas.
-depends="$depends, libgles2, libegl1, libgl1"
+# Noms valables sous Debian comme sous Ubuntu ; « t64 » d'abord, sinon Ubuntu 24.04 choisit un remplaçant
+# incomplet de libasound2. L'essai sur chaque distribution vérifie qu'aucune bibliothèque ne manque.
+depends='libgtk-3-0t64 | libgtk-3-0, libasound2t64 | libasound2, libgles2, libegl1, libgl1, libgbm1, libdrm2, libstdc++6, zlib1g, libuuid1, libexpat1, libcom-err2, libgpg-error0, libsystemd0, libdbus-1-3, libudev1, libx11-6, libx11-xcb1, libxext6, libxrandr2, libxinerama1, libxi6, libxcursor1, libxfixes3, libxcomposite1, libxdamage1, libxtst6, libxkbcommon0, libwayland-client0, libwayland-cursor0, libwayland-egl1, libxcb-shm0, libxcb-render0, libxcb-shape0, libxcb-xfixes0, libxcb-dri3-0, libharfbuzz-icu0'
 echo "Dépendances du .deb : $depends"
 cat > "$deb/DEBIAN/control" <<D
 Package: kayzen-flux

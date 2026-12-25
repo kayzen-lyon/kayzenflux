@@ -11,7 +11,7 @@ trap 'kill $xvfb $web ${pid:-} 2>/dev/null' EXIT
 shot() { sleep "$2"; import -window root "$shots/$1.png" || echo "capture $1 impossible"; }
 "$exe" "kayzenflux://add?url=http%3A%2F%2F127.0.0.1%3A8765%2Fcourt.mp4" > "$shots/sortie.txt" 2>&1 & pid=$!
 for _ in $(seq 40); do xdotool search --name 'KAYZEN Flux' >/dev/null 2>&1 && break; sleep 0.5; done
-shot 1-analyse 14
+shot 1-analyse 25
 win=$(xdotool search --name 'KAYZEN Flux' | tail -1); xdotool windowfocus "$win" 2>/dev/null
 for step in ${KAYZEN_ETAPES:-}; do
   case "$step" in

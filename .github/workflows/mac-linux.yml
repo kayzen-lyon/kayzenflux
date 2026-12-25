@@ -111,6 +111,7 @@ jobs:
             apt-get install -yq --no-install-recommends ./fichiers/*.deb | tail -2
             ls -l /usr/bin/kayzen-flux; readlink -e /usr/bin/kayzen-flux
             exe=/usr/bin/kayzen-flux
+            if LD_LIBRARY_PATH=/opt/kayzen-flux/lib ldd /opt/kayzen-flux/kayzen-flux /opt/kayzen-flux/lib/*.so* | grep 'not found' | sort -u; then exit 1; fi
           else
             chmod +x fichiers/*.AppImage; export APPIMAGE_EXTRACT_AND_RUN=1; exe=$(ls "$PWD"/fichiers/*.AppImage)
           fi
