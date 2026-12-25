@@ -19,15 +19,21 @@ KAYZEN Flux est un logiciel libre et gratuit, distribué sous **licence MIT** (f
 | Outfit, Plus Jakarta Sans (Fontsource) | Polices auto-hébergées | SIL OFL 1.1 | Embarqué |
 | zod | Validation | MIT | Embarqué |
 
-## Application Windows 2 (`apps/windows`, `packages/flux_core`)
+## Application 2 pour Windows, macOS et Linux (`apps/windows`, `packages/flux_core`)
 
-L'application Windows n'utilise plus Electron ni React : elle est écrite en Dart avec Flutter. yt-dlp, FFmpeg, Deno, whisper.cpp, SponsorBlock et Ollama y sont employés comme indiqué ci-dessus.
+L'application n'utilise plus Electron ni React : elle est écrite en Dart avec Flutter. yt-dlp, FFmpeg, Deno, whisper.cpp, SponsorBlock et Ollama y sont employés comme indiqué ci-dessus.
 
 | Composant | Usage | Licence | Distribution |
 | --- | --- | --- | --- |
 | Flutter 3.50.4 et moteur Dart | Interface et exécution | BSD-3-Clause (moteur : textes complets dans l'application, *À propos > Licences*) | Embarqué |
 | mpv (`libmpv-2.dll`) | Lecture audio et vidéo | **LGPL-2.1 ou ultérieure** (construction LGPL du projet [media-kit/libmpv-win32-video-cmake](https://github.com/media-kit/libmpv-win32-video-cmake), FFmpeg inclus en configuration LGPL) | Embarqué, **non modifié**, en bibliothèque séparée que l'utilisateur peut remplacer dans le dossier d'installation. Sources : dépôt ci-contre, https://github.com/mpv-player/mpv et https://ffmpeg.org ; copie sur demande à contact@kayzen-lyon.fr pendant 3 ans. |
-| media_kit, media_kit_video, media_kit_libs_windows_video | Lien entre Flutter et mpv | MIT | Embarqué |
+| mpv sous macOS (`Mpv.framework` et bibliothèques associées) | Lecture audio et vidéo | **LGPL-2.1 ou ultérieure** (construction du projet [media-kit/libmpv-darwin-build](https://github.com/media-kit/libmpv-darwin-build)) | Embarqué, non modifié, en bibliothèques séparées. Sources : dépôt ci-contre ; copie sur demande à contact@kayzen-lyon.fr pendant 3 ans. |
+| mpv sous Linux (`libmpv.so.1`) et ses dépendances, dont FFmpeg | Lecture audio et vidéo | **GPL-2.0 ou ultérieure** (paquets Ubuntu 22.04) ; autres bibliothèques : licence de chaque paquet | Embarqués, seul le chemin de recherche des bibliothèques est ajusté. Textes et versions exactes dans `resources/licences-lib` ; sources : https://launchpad.net/ubuntu, copie sur demande à contact@kayzen-lyon.fr pendant 3 ans. |
+| ffmpeg-static 6.1.1 (macOS) | Fusion et conversion | **GPL v3** ([ffmpeg-static](https://github.com/eugeneware/ffmpeg-static)) | Programme séparé, non modifié |
+| whisper.cpp b5454 (macOS) | Reconnaissance vocale | MIT | Compilé depuis la source officielle, sans modification |
+| mimalloc (Linux) | Gestion de la mémoire | MIT | Embarqué (demandé par media_kit) |
+| appimagetool, type2-runtime, dmgbuild | Fabrication des paquets | MIT | Outils de fabrication (le lanceur type2-runtime est inclus dans l'AppImage) |
+| media_kit, media_kit_video, media_kit_libs_windows_video, media_kit_libs_macos_video, media_kit_libs_linux | Lien entre Flutter et mpv | MIT | Embarqué |
 | riverpod, flutter_riverpod, state_notifier | Gestion d'état | MIT | Embarqué |
 | material_ui, cupertino_ui, listen | Composants d'interface | BSD-3-Clause | Embarqué |
 | lucide_icons_flutter (icônes Lucide) | Icônes | MIT (paquet), ISC (icônes) | Embarqué |

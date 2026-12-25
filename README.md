@@ -21,8 +21,8 @@ Applications pour ordinateur et Android, extension navigateur de lecture sans pu
 | --- | --- | --- |
 | Windows 10 et 11 (64 bits) | **2.0.1** ([nouveautés](docs/versions/2.0.1.md)) | installeur `.exe` |
 | Android 8 ou plus récent (ARM 64 bits) | **1.0.1** ([nouveautés](docs/versions/android-1.0.1.md)) | `.apk`, hors Play Store |
-| macOS 12 ou plus récent | 1.0.0 | `.dmg` |
-| Linux x86_64 | 1.0.0 | `.AppImage`, `.deb` |
+| macOS 12 ou plus récent (Apple Silicon, Intel) | **2.0.1** ([nouveautés](docs/versions/mac-linux-2.0.1.md)) | `.dmg` |
+| Linux x86_64 (glibc 2.35 ou plus récente) | **2.0.1** ([nouveautés](docs/versions/mac-linux-2.0.1.md)) | `.AppImage`, `.deb` |
 | Extension Chrome, Edge, Firefox | 1.0.0 | installation manuelle |
 
 Dépôt : https://github.com/kayzen-lyon/kayzenflux · Installeurs : https://flux.kayzen-lyon.com/#telecharger
@@ -33,12 +33,12 @@ Dépôt : https://github.com/kayzen-lyon/kayzenflux · Installeurs : https://flu
 
 | Dossier | Rôle | Tests |
 | --- | --- | --- |
-| `apps/windows` | **Application Windows 2** (Flutter, Dart) : interface, file de téléchargements, bibliothèque, lecteur, installeur | essais réels du moteur + mise à jour depuis la 1.0 |
-| `packages/flux_core` | Cœur en Dart de l'application Windows (mêmes règles que `packages/core`, cas de test communs) | oui |
-| `packages/core` | Cœur en TypeScript (macOS, Linux) : URL, formats, arguments yt-dlp, progression, DRM, erreurs, transcription, flux | couverture ≥ 80 % exigée |
+| `apps/windows` | **Application 2 pour Windows, macOS et Linux** (Flutter, Dart ; le dossier garde son nom d'origine) : interface, file de téléchargements, bibliothèque, lecteur, installeurs | essais réels du moteur + mise à jour depuis la 1.0 |
+| `packages/flux_core` | Cœur en Dart de l'application 2 (mêmes règles que `packages/core`, cas de test communs) | oui |
+| `packages/core` | Cœur en TypeScript (application 1.x, extension) : URL, formats, arguments yt-dlp, progression, DRM, erreurs, transcription, flux | couverture ≥ 80 % exigée |
 | `apps/daemon` | Moteur local (127.0.0.1) : file de tâches, temps réel, bibliothèque, abonnements, transcription | dont téléchargements réels |
 | `apps/ui` | Interface React + Tailwind (maquette Stitch Kayzen, clair/sombre) | — (vérifiée par captures) |
-| `apps/desktop` | Application Electron 1.x (macOS et Linux) : moteur intégré, binaires embarqués vérifiés, lien `kayzenflux://` | oui |
+| `apps/desktop` | Ancienne application Electron 1.x, conservée pour les postes restés en 1.0 : moteur intégré, binaires embarqués vérifiés, lien `kayzenflux://` | oui |
 | `apps/android` | Application Android (Java, sans Gradle) : yt-dlp et FFmpeg sur le téléphone ([détails](apps/android/README.md)) | JUnit + essai sur téléphone |
 | `apps/extension` | Extension MV3 Chrome/Edge/Firefox : lecture sans pub, SponsorBlock, « Envoyer vers » | oui + test dans Chrome |
 | `apps/site` | Site statique et pages légales. Un Worker Cloudflare relaie les installeurs (`relais.js`) ; il ne voit jamais les vidéos ni leurs liens | gabarit, pages, relais |
@@ -53,11 +53,11 @@ un fichier par chapitre · volume normalisé (EBU R128) · transcription Markdow
 reconnaissance vocale locale whisper.cpp) · résumé local via Ollama · bibliothèque, recherche, favoris, export ·
 lecteur audio/vidéo hors connexion · modèles de nom de fichier · raccourcis clavier · mode sombre.
 
-**En plus sous Windows (2.x)** : recherche des vidéos et des sons publics dans une page web que yt-dlp ne connaît pas ·
+**Nouveau dans la 2.x (Windows, macOS, Linux)** : recherche des vidéos et des sons publics dans une page web que yt-dlp ne connaît pas ·
  pause et reprise, même après un redémarrage · extrait précis · conversion de fichiers personnels
 (MP4, MKV, MP3, M4A, Opus, FLAC, WAV) · préréglage « Montage » (H.264 à cadence constante) · éditeur d'étiquettes et de pochettes ·
 enregistrement de directs · limite de débit et horaires · page des nouveautés d'abonnements, import OPML, NewPipe et Google Takeout ·
-icône près de l'horloge · onglet « À propos » avec recherche de mise à jour.
+icône près de l'horloge (Windows) ou dans la barre des menus (macOS) · onglet « À propos » avec recherche de mise à jour.
 
 **Android** : coller un lien ou le partager depuis une autre application, MP3, M4A, Opus, FLAC (conteneur), MP4 720p ou 1080p,
 enregistrement dans Téléchargements › KAYZEN Flux, mise à jour de yt-dlp en un bouton.
@@ -95,7 +95,14 @@ flutter run -d windows             # développement
 flutter build windows --release && node tool/package.mjs    # installeur dans packaging/release
 ```
 
-L'installeur Windows officiel est fabriqué par GitHub Actions (`.github/workflows/release.yml`), qui essaie aussi la mise à jour
+Sous macOS (Xcode) et Linux (Ubuntu 22.04 : `clang cmake ninja-build libgtk-3-dev libmpv-dev patchelf`), dans `apps/windows` :
+
+```bash
+node tool/fetch-tools.mjs mac-arm64 && flutter build macos --release && tool/package-mac.sh arm64    # ou mac-x64 / x64
+node tool/fetch-tools.mjs linux-x64 && flutter build linux --release && tool/package-linux.sh
+```
+
+Les fichiers macOS et Linux officiels sont fabriqués et essayés par `.github/workflows/mac-linux.yml`. L'installeur Windows officiel est fabriqué par GitHub Actions (`.github/workflows/release.yml`), qui essaie aussi la mise à jour
 depuis la 1.0 et depuis la dernière version publiée. Application Android : voir [`apps/android/README.md`](apps/android/README.md).
 Publication pas à pas : [`docs/MISE-EN-PRODUCTION.md`](docs/MISE-EN-PRODUCTION.md).
 
@@ -126,7 +133,7 @@ Les contributions sont bienvenues (rapports de bogue, corrections, traductions).
 - Les sites vidéo changent souvent : prévoir des mises à jour régulières du moteur (un clic dans l'app) et de l'extension.
 - La recherche dans une page web ne marche pas partout : certains sites chargent leur lecteur après coup ou refusent les programmes de téléchargement, et les médias réservés aux abonnés sont ignorés.
 - Android : sans moteur JavaScript, certains sites proposent moins de formats ou échouent ; le téléchargement s'arrête si l'application est fermée.
-- Les nouveautés de la 2.0 n'existent que sous Windows ; macOS et Linux restent en 1.0, Android en 1.0.1.
+- macOS et paquet `.deb` : l'application annonce une nouvelle version, à télécharger sur le site ; Windows et l'AppImage se mettent à jour seuls. Android reste en 1.0.1, sans les nouveautés de la 2.0.
 
 ## Licence
 

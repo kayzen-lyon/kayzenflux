@@ -23,7 +23,18 @@ Les étapes ci-dessous engagent ton nom ou des comptes à ton nom : c'est à toi
 
 Attention à l'ordre : un envoi sur `main` redéploie aussi le site. Ne changer les numéros du site (étape 4) qu'une fois la version GitHub publiée.
 
-Le site (Cloudflare Worker) relaie `latest.yml`, l'installeur Windows et l'APK Android depuis GitHub, le reste depuis IONOS. Rien n'est à déposer chez IONOS pour Windows ni pour Android.
+Le site (Cloudflare Worker) relaie les applications et leurs annonces de version depuis GitHub, l'extension et les fichiers 1.0 depuis IONOS. Rien n'est à déposer chez IONOS pour les applications.
+
+## Publier l'application macOS et Linux (2.x)
+
+Même code que Windows (`apps/windows`), même numéro de version, mais une version GitHub à part.
+
+1. Changer la version comme pour Windows et écrire `docs/versions/mac-linux-X.Y.Z.md`.
+2. Fusionner dans `main`, puis *Actions > mac-linux > Run workflow* avec `draft_release`. La chaîne analyse, essaie le vrai moteur sur les deux systèmes, fabrique `.dmg`, `.AppImage` et `.deb`, installe le `.deb` par-dessus la 1.0 publiée, ouvre l'application sur plusieurs distributions et sur Mac Intel et Apple, et garde des captures d'écran **à regarder avant de publier**.
+3. Publier le brouillon `mac-linux-vX.Y.Z` **sans le marquer comme dernière version** (« dernière version » désigne Windows).
+4. Mettre `MAC_LINUX_RELEASE` à `X.Y.Z` dans `apps/site/relais.js`, `VERSION_MAC_LINUX` dans `apps/site/src/donnees.mjs` et les quatre liens de `apps/site/public/assets/config.js`, puis régénérer les pages et envoyer sur `main`.
+
+Mises à jour : l'AppImage (1.0 comprise) lit `latest-linux.yml` et se remplace seule ; Mac et `.deb` annoncent la version et renvoient au site. `latest-mac.yml` reste celui de la 1.0 : sans signature Apple, une 1.0 ne peut pas installer seule une nouvelle version.
 
 ## Publier l'application Android
 
@@ -33,7 +44,7 @@ Le site (Cloudflare Worker) relaie `latest.yml`, l'installeur Windows et l'APK A
 4. Publier la version GitHub `android-vX.Y.Z` avec l'APK, **sans la marquer comme dernière version** : `gh release create android-vX.Y.Z --latest=false …` (« dernière version » désigne Windows).
 5. Mettre `ANDROID_RELEASE` à `X.Y.Z` dans `apps/site/relais.js`, `VERSION_ANDROID` dans `apps/site/src/donnees.mjs` et le lien de `apps/site/public/assets/config.js`, puis régénérer les pages et `npx wrangler deploy`.
 
-## 1. Dépôt GitHub et installeurs (application 1.x : macOS, Linux, extension)
+## 1. Dépôt GitHub et installeurs (ancienne application 1.x et extension)
 
 - Dépôt **public** : https://github.com/kayzen-lyon/kayzenflux, licence MIT (fichier `LICENSE`). L'ancien dépôt kayzenlyon-ai n'est plus utilisé.
 - Avec l'option « other_systems », la chaîne GitHub Actions (`.github/workflows/release.yml`) fabrique aussi macOS Apple Silicon et Intel (.dmg), Linux (.AppImage, .deb) et l'extension, disponibles en artefacts de l'exécution.
@@ -43,9 +54,9 @@ Le site (Cloudflare Worker) relaie `latest.yml`, l'installeur Windows et l'APK A
 - **Signature Windows gratuite** : la [SignPath Foundation](https://signpath.org) signe gratuitement les projets open source (licence reconnue par l'OSI, comme MIT). Candidater sur https://signpath.org avec le dépôt public ; une fois accepté, la signature se fait depuis GitHub Actions via leur action officielle (requête de signature sur l'artefact Windows produit par la CI), à ajouter au job `desktop` de `release.yml`. Conditions à vérifier au moment de la demande (projet actif, construction reproductible sur la CI, aucun composant propriétaire).
 - **Microsoft Store** : l'inscription est gratuite pour les développeurs individuels (compte Partner Center). Le Store signe lui-même les paquets qu'il distribue, ce qui supprime l'avertissement SmartScreen pour les utilisateurs qui passent par lui. Fiche et règles : voir `docs/STORES.md`.
 
-## 2. Hébergement des installeurs macOS, Linux et extension (IONOS)
+## 2. Hébergement de l'extension et des installeurs 1.0 (IONOS)
 
-- Les installeurs publics autres que Windows 2.x et Android 1.0.1 sont hébergés chez **IONOS** et servis sur **https://telechargements.kayzen-lyon.com/**.
+- Les installeurs publics 1.0 et l'extension sont hébergés chez **IONOS** et servis sur **https://telechargements.kayzen-lyon.com/**.
 - **HTTPS (depuis le 25/12/2026)** : il est assuré par **Cloudflare**, qui gère le DNS de `kayzen-lyon.com`. IONOS n'a pas de certificat pour ce sous-domaine : le trajet visiteur → Cloudflare est chiffré, le trajet Cloudflare → IONOS reste en HTTP. Réglages à conserver dans Cloudflare :
   - DNS : enregistrements `telechargements` en mode **proxy** (en « DNS seulement », l'erreur de certificat revient) ;
   - règle de configuration : SSL **Flexible** pour `telechargements.kayzen-lyon.com` seulement (le reste de la zone est en « Full ») ;
@@ -56,7 +67,7 @@ Le site (Cloudflare Worker) relaie `latest.yml`, l'installeur Windows et l'APK A
 - Renseigner ensuite les liens publics dans `apps/site/public/assets/config.js` (rubrique `downloads`).
 - Limiter la conservation des journaux d'accès IONOS (adresse IP) au strict nécessaire : la politique de confidentialité mentionne cet hébergement.
 
-## 2 bis. Mises à jour automatiques de l'application
+## 2 bis. Mises à jour automatiques de l'ancienne application 1.x
 
 L'application demande l'accord de l'utilisateur au premier lancement (rien n'est vérifié sans réponse), puis vérifie au démarrage et toutes les 6 h, télécharge en arrière-plan et propose « Redémarrer pour installer » (jamais imposé ; sinon installation à la fermeture). Bouton « Rechercher maintenant » dans *Moteur & Paramètres*.
 
@@ -64,7 +75,7 @@ L'application demande l'accord de l'utilisateur au premier lancement (rien n'est
 - **Fichiers à déposer** dans ce dossier, pour chaque version, depuis `apps/desktop/release/` (ils sont dans les artefacts de la CI) :
   - Windows : rien, voir « Publier l'application Windows » ;
   - macOS : `latest-mac.yml`, les `.zip` (arm64 et x64) et leurs `.blockmap` (le `.zip` est indispensable, le `.dmg` ne sert qu'à la première installation) ;
-  - Linux : `latest-linux.yml` et l'`.AppImage`. Le paquet `.deb` ne se met **pas** à jour seul : l'application renvoie vers la page de téléchargement.
+  - Linux : rien, `latest-linux.yml` vient de la version GitHub macOS et Linux. Le paquet `.deb` ne se met **pas** à jour seul : l'application renvoie vers la page de téléchargement.
   - Déposer les installeurs **avant** les `latest*.yml` (sinon les clients voient une version introuvable).
 - **Hébergement** : déposer ces fichiers à la racine de l'espace IONOS de `telechargements.kayzen-lyon.com` (pas de sous-dossier `updates/`). Le Worker du site les relaie sous `https://flux.kayzen-lyon.com/updates/` (`apps/site/relais.js`).
 - **Sécurité** : electron-updater vérifie l'empreinte **sha512** annoncée dans `latest*.yml` avant d'installer. Cela détecte un fichier corrompu, mais pas un serveur compromis (qui changerait aussi le `.yml`) : seule la **signature de code** (Windows, et macOS où elle est obligatoire pour la mise à jour) garantit l'origine. Signer les versions avant d'ouvrir les mises à jour au public.

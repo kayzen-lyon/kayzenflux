@@ -15,11 +15,11 @@ Tu es l'ingénieur principal de KAYZEN Flux, téléchargeur et convertisseur mul
 Si une demande viole une règle : t'arrêter et l'expliquer.
 
 ## Conventions du dépôt
-- Tout appel à yt-dlp passe par `packages/core` (TypeScript) ou `packages/flux_core` (Dart, Windows) (`buildDownloadArgs`, `buildInfoArgs`) : arguments en tableau, `--ignore-config`, URL validée et placée après `--`.
+- Tout appel à yt-dlp passe par `packages/core` (TypeScript) ou `packages/flux_core` (Dart, application 2.x) (`buildDownloadArgs`, `buildInfoArgs`) : arguments en tableau, `--ignore-config`, URL validée et placée après `--`.
 - Le démon n'écoute que sur 127.0.0.1, vérifie l'en-tête Host et le jeton de session ; toute nouvelle route API reste sous `/api/` (donc protégée).
 - TypeScript strict, pas de `any` hors tests, erreurs typées, messages utilisateur en français.
 - Couverture ≥ 80 % sur `packages/core` ; tout correctif de bug ajoute un test.
-- Windows (`apps/windows`) : Dart et Flutter 3.50.4, `material_ui` à la place de `package:flutter/material.dart` ; les règles communes aux deux cœurs sont vérifiées par des cas de test partagés. Contrôles : `dart test` dans `packages/flux_core`, `flutter analyze` dans `apps/windows`.
+- Windows, macOS et Linux (`apps/windows`) : Dart et Flutter 3.50.4, `material_ui` à la place de `package:flutter/material.dart` ; les règles communes aux deux cœurs sont vérifiées par des cas de test partagés. Contrôles : `dart test` dans `packages/flux_core`, `flutter analyze` dans `apps/windows`.
 - Android (`apps/android`) : `./build.sh` (SDK Android, d8) ; exécutables natifs liés à musl, jamais à glibc ; essai sur un vrai téléphone avant toute publication.
 - Avant de conclure : `pnpm typecheck && pnpm test && pnpm build`, puis capture d'écran des écrans modifiés.
 
@@ -27,5 +27,5 @@ Si une demande viole une règle : t'arrêter et l'expliquer.
 Pour chaque tâche : objectif et critères d'acceptation → fichiers touchés → tests d'abord → implémentation → vérifications → résumé (fait, reste, incertitudes). Ne jamais déclarer « terminé » avec un test en échec. Distinguer vérifié et supposé.
 
 ## État
-Windows : version 2.0.1 en Flutter (`apps/windows`, `packages/flux_core`), publiée dans une version GitHub et relayée par le site (`apps/site/relais.js`). macOS et Linux : version 1.0 Electron (démon intégré). Android 1.0.1 (`apps/android`, Java, publiée dans la version GitHub `android-v1.0.1`), extension MV3 1.0, site statique. Application ENTIÈREMENT GRATUITE et open source sous licence MIT (dépôt public github.com/kayzen-lyon/kayzenflux) : plus de licence Premium, plus de vente ni de paiement ; toutes les fonctions (4K, FLAC, chapitres, volume normalisé, transcription, résumé local, abonnements) sont disponibles pour tous, avec des limites techniques communes (`LIMITS` dans packages/core : 5 000 éléments de playlist, 6 téléchargements en parallèle). Installeurs macOS, Linux et extension hébergés chez IONOS (telechargements.kayzen-lyon.com).
-Mise en production : docs/MISE-EN-PRODUCTION.md. Pistes suivantes : signature des installeurs, application Flutter pour macOS et Linux, build ffmpeg minimal.
+Windows : version 2.0.1 en Flutter (`apps/windows`, `packages/flux_core`), publiée dans une version GitHub et relayée par le site (`apps/site/relais.js`). macOS et Linux : même application Flutter 2.0.1, publiée dans la version GitHub `mac-linux-v2.0.1` (`.github/workflows/mac-linux.yml`) ; l'ancienne application Electron 1.0 (`apps/desktop`) reste au dépôt. Android 1.0.1 (`apps/android`, Java, publiée dans la version GitHub `android-v1.0.1`), extension MV3 1.0, site statique. Application ENTIÈREMENT GRATUITE et open source sous licence MIT (dépôt public github.com/kayzen-lyon/kayzenflux) : plus de licence Premium, plus de vente ni de paiement ; toutes les fonctions (4K, FLAC, chapitres, volume normalisé, transcription, résumé local, abonnements) sont disponibles pour tous, avec des limites techniques communes (`LIMITS` dans packages/core : 5 000 éléments de playlist, 6 téléchargements en parallèle). Extension et anciens installeurs 1.0 hébergés chez IONOS (telechargements.kayzen-lyon.com).
+Mise en production : docs/MISE-EN-PRODUCTION.md. Pistes suivantes : signature des installeurs, build ffmpeg minimal.
