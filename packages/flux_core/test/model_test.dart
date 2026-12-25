@@ -55,11 +55,11 @@ void main() {
       expect(DownloadSpec.fromJson(3), isNull);
     });
     test('définition réelle du fichier', () {
-      expect(actualLabel('MP4 · 1080p', 720), 'MP4 · 720p');
-      expect(actualLabel('MP4 · 1080p', 1072), 'MP4 · 1080p');
-      expect(actualLabel('MP4 · 4K · AV1', 1080), 'MP4 · 1080p · AV1');
-      expect(actualLabel('MP4 · 4K', 2160), 'MP4 · 4K');
-      expect([actualLabel('MP3', 720), actualLabel('MP4 · 720p', null)], ['MP3', 'MP4 · 720p']);
+      expect(actualLabel('MP4 · 1080p', 1280, 720), 'MP4 · 720p');
+      expect(actualLabel('MP4 · 1080p', 1920, 804), 'MP4 · 1080p');
+      expect(actualLabel('MP4 · 4K · AV1', 1080, 1920), 'MP4 · 1080p · AV1');
+      expect(actualLabel('MP4 · 4K', 3840, 1600), 'MP4 · 4K');
+      expect([actualLabel('MP3', 1280, 720), actualLabel('MP4 · 720p', null, null)], ['MP3', 'MP4 · 720p']);
     });
     test('libellés', () {
       const s = DownloadSpec(url: 'u', preset: Preset.mp42160, codec: VideoCodec.av1, sponsorMode: SponsorMode.remove, subtitles: true, transcript: true, splitChapters: true);

@@ -68,10 +68,12 @@ abstract final class Limits {
 }
 
 /// Libellé d'un fichier vidéo avec sa définition réelle : « MP4 · 1080p » devient « MP4 · 720p »
-/// quand la source ne va pas plus haut.
-String actualLabel(String label, int? height) {
+/// quand la source ne va pas plus haut. Un film au format cinéma (1920 × 804) reste en 1080p.
+String actualLabel(String label, int? width, int? height) {
   final m = RegExp(r'\b(4K|\d{3,4}p)\b').firstMatch(label);
-  if (m == null || height == null || height <= 0) return label;
+  if (m == null || width == null || height == null || width <= 0 || height <= 0) return label;
+  final short = width < height ? width : height, long = width < height ? height : width;
+  final wide = (long * 9 / 16).round(), definition = wide > short ? wide : short;
   final wanted = m[1] == '4K' ? 2160 : int.parse(m[1]!.substring(0, m[1]!.length - 1));
-  return height >= wanted * 0.95 ? label : label.replaceRange(m.start, m.end, '${height}p');
+  return definition >= wanted * 0.95 ? label : label.replaceRange(m.start, m.end, '${definition}p');
 }

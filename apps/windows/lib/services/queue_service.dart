@@ -618,24 +618,24 @@ final class QueueService {
       thumbnail: many ? local.picture : j.thumbnail ?? local.picture,
       sourceUrl: publicUrl(spec?.url ?? ''),
       // La source s'arrête parfois sous la définition demandée : on affiche celle du fichier.
-      profile: actualLabel(j.formatLabel, local.height),
+      profile: actualLabel(j.formatLabel, local.width, local.height),
     ));
     _set(id, (j) => j.copyWith(files: [...j.files, path], libraryIds: [...j.libraryIds, item.id]), persist: true);
   }
 
   /// Durée et image tirées du fichier quand le site n'en donne pas. Jamais bloquant.
-  Future<({double? duration, int? height, String? picture})> _describe(String path, String itemId, {required bool picture}) async {
+  Future<({double? duration, int? width, int? height, String? picture})> _describe(String path, String itemId, {required bool picture}) async {
     try {
       final probe = await engine.probe(path);
-      final height = probe.hasVideo ? probe.height : null;
-      if (!picture) return (duration: probe.durationSec, height: height, picture: null);
+      final (width, height) = probe.hasVideo ? (probe.width, probe.height) : (null, null);
+      if (!picture) return (duration: probe.durationSec, width: width, height: height, picture: null);
       final out = p.join(engine.paths.thumbs, '$itemId.jpg');
       await Directory(engine.paths.thumbs).create(recursive: true);
       final at = probe.hasVideo ? ((probe.durationSec ?? 0) * 0.2).clamp(0, 15).toStringAsFixed(2) : '0';
       final error = await runFfmpeg(engine.paths.ffmpeg, ['-hide_banner', '-nostdin', '-v', 'error', '-y', '-ss', at, '-i', path, '-map', '0:v:0', '-frames:v', '1', '-vf', 'scale=640:-2', '-q:v', '4', out]);
-      return (duration: probe.durationSec, height: height, picture: error == null && await File(out).exists() ? out : null);
+      return (duration: probe.durationSec, width: width, height: height, picture: error == null && await File(out).exists() ? out : null);
     } catch (_) {
-      return (duration: null, height: null, picture: null);
+      return (duration: null, width: null, height: null, picture: null);
     }
   }
 

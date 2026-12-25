@@ -227,7 +227,7 @@ List<MenuEntry> itemMenu(BuildContext context, FluxApp app, LibraryItem item, {V
     if (onSelect != null) MenuAction('Sélectionner', LucideIcons.squareCheck, onSelect, shortcut: 'Ctrl + clic'),
     if (seen) MenuAction('Oublier la position de lecture', LucideIcons.history, () => app.playback.forget(item.id)),
     const MenuSeparator(),
-    MenuAction('Modifier les étiquettes…', LucideIcons.tags, canEditTags(item.filePath) ? () => unawaited(editTags(context, app, [item.filePath])) : null),
+    if (canEditTags(item.filePath)) MenuAction('Modifier les étiquettes…', LucideIcons.tags, () => unawaited(editTags(context, app, [item.filePath]))),
     MenuAction('Convertir…', LucideIcons.arrowLeftRight, () {
       app.go(AppPage.convert);
       unawaited(app.convert.add([item.filePath]));
