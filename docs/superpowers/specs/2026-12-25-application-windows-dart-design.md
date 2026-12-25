@@ -241,6 +241,14 @@ Critère de sortie avant tout remplacement :
 - Animations courtes et utiles : changement de page (180 ms), carte qui passe de l'accueil à la file, progression lissée, réorganisation des listes. Elles sont coupées si Windows demande de réduire les animations.
 - Accessibilité : tout au clavier, focus visible, contrastes AA, étiquettes lues par le Narrateur et NVDA, texte agrandi à 200 % sans perte. Fenêtre utilisable dès 380 × 600.
 
+### Finitions attendues (demande de Tarek du 25/12/2026)
+
+- **Fenêtre** : barre de titre dessinée par l'application, aux couleurs de la charte. Boutons réduire, agrandir et fermer redessinés, avec survol, infobulle et état « restaurer ». Glisser pour déplacer, double-clic pour agrandir, ombre et redimensionnement natifs conservés.
+- **Clic droit partout où il est utile** : barre de titre, onglets de navigation, téléchargements, bibliothèque, abonnements, nouveautés, champs de texte. Menus maison : icône, libellé lisible, raccourci aligné à droite, séparateurs, action dangereuse en rouge, flèches, Entrée et Échap.
+- **Icône près de l'horloge** : menu complet en français.
+- **Détails** : infobulles, survols et focus visibles, états vides, squelettes de chargement, fenêtres de confirmation maison (jamais de boîte grise de Windows), messages discrets empilés avec « Annuler » quand l'action est réversible, défilement fin, texte sélectionnable, position et taille de fenêtre mémorisées.
+- **Bibliothèques** : composants gratuits et de licence compatible seulement, ajoutés à `THIRD_PARTY_LICENSES.md`.
+
 ## 10. Installeur et mise à jour
 
 - L'installeur NSIS reste produit par electron-builder, avec le même identifiant (`fr.kayzen.flux`), à partir du dossier compilé par Flutter (`--prepackaged`). Electron n'est pas embarqué. But : la 2.0 remplace la 1.0 au même endroit, avec le même désinstalleur **[à tester, J0]**.
@@ -304,3 +312,12 @@ Chaque jalon laisse l'application Electron intacte et utilisable.
 ## 15. Laissé au développeur
 
 Découpage fin des composants, noms internes, organisation des fournisseurs Riverpod, durées exactes des animations, textes d'aide, versions correctives des paquets.
+
+## 16. Résultats du jalon 0 (25/12/2026)
+
+- **Mise à jour 1.0 → 2.0 [vérifié]** : six essais réussis dans GitHub Actions (run 51733672352), sous Windows Server 2022 et 2025, en mode silencieux, en mode « Redémarrer pour installer » et avec un dossier d'installation personnalisé. Une seule entrée de désinstallation, même dossier, ancien Electron retiré, données et lien `kayzenflux://` intacts, désinstallation propre.
+- **Correction trouvée grâce à l'essai** : avec `--updated`, l'installeur d'electron-builder attendait un clic sur sa dernière page. Un fichier `installer.nsh` rend maintenant toute mise à jour silencieuse ; l'application est relancée si `--force-run` est présent.
+- **Taille [vérifié]** : installeur d'essai de 147 Mo, contre 277 Mo pour la 1.0.
+- **Processus [vérifié]** : le Job Object arrête tous les enfants, à l'arrêt demandé comme au plantage ; le fichier `.part` est repris.
+- **Lecteur [vérifié]** : VP9, H.264 et Opus lus ; libmpv de novembre 2026, sous LGPL.
+- **Non vérifié** : Windows 11 sur un vrai PC, Premiere, DaVinci Resolve.
