@@ -310,7 +310,7 @@ class _WhisperSettings extends ConsumerWidget {
   Future<void> _install(BuildContext context, String target, String label, WhisperAsset asset) async {
     final ok = await confirm(
       context,
-      title: 'Télécharger $label ?',
+      title: 'Télécharger « $label » ?',
       text: '${asset.exactSize ? '' : 'Environ '}${bytes(asset.bytes)}, depuis ${Uri.parse(asset.url).host}. L’empreinte SHA-256 est vérifiée, puis le fichier reste sur cet ordinateur.',
       yes: 'Télécharger',
       icon: LucideIcons.download,
