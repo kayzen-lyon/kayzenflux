@@ -3,6 +3,7 @@
 #   windows    : application Flutter (apps/windows), puis essai de mise à jour depuis la 1.0 publiée
 #   maj        : la 1.0 installée passe à cette version sans perte (l'installeur testé est celui publié)
 #   autres     : macOS, Linux (application Electron 1.x) et extension, seulement si demandé
+#   en-ligne   : après publication, une 1.0 installée se met à jour toute seule depuis le site
 #   publier    : brouillon de version GitHub, à relire puis publier
 #
 # Secrets facultatifs (Settings > Secrets and variables > Actions) :
@@ -23,12 +24,17 @@ on:
         description: Fabriquer aussi macOS, Linux et l'extension (application 1.x)
         type: boolean
         default: false
+      check_online:
+        description: Seulement vérifier qu'une 1.0 installée se met à jour depuis le site en ligne (après publication)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 jobs:
   tests:
+    if: ${{ !inputs.check_online }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -41,6 +47,7 @@ jobs:
       - run: pnpm test
 
   windows:
+    if: ${{ !inputs.check_online }}
     runs-on: windows-2025
     timeout-minutes: 40
     steps:
@@ -157,8 +164,18 @@ jobs:
             apps/extension/release/*.zip
           if-no-files-found: error
 
+  en-ligne:
+    if: inputs.check_online
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - shell: pwsh
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: ./apps/windows/tool/essai-en-ligne.ps1
+
   publier:
-    if: inputs.draft_release
+    if: inputs.draft_release && !inputs.check_online
     needs: [tests, maj]
     runs-on: ubuntu-latest
     permissions:
