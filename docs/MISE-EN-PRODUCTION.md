@@ -34,7 +34,7 @@ Même code que Windows (`apps/windows`), même numéro de version, mais une vers
 3. Publier le brouillon `mac-linux-vX.Y.Z` **sans le marquer comme dernière version** (« dernière version » désigne Windows).
 4. Mettre `MAC_LINUX_RELEASE` à `X.Y.Z` dans `apps/site/relais.js`, `VERSION_MAC_LINUX` dans `apps/site/src/donnees.mjs` et les quatre liens de `apps/site/public/assets/config.js`, puis régénérer les pages et envoyer sur `main`.
 
-Mises à jour : l'AppImage (1.0 comprise) lit `latest-linux.yml` et se remplace seule ; Mac et `.deb` annoncent la version et renvoient au site. `latest-mac.yml` reste celui de la 1.0 : sans signature Apple, une 1.0 ne peut pas installer seule une nouvelle version.
+Mises à jour : l'AppImage lit `latest-linux.yml` et se remplace seule (ce fichier reste celui de la 1.0 tant que la 2.0.1 n'a pas été essayée, voir `relais.js`) ; Mac et `.deb` annoncent la version et renvoient au site. `latest-mac.yml` reste celui de la 1.0 : sans signature Apple, une 1.0 ne peut pas installer seule une nouvelle version.
 
 ## Publier l'application Android
 

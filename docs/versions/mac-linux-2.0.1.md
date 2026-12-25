@@ -26,6 +26,8 @@ Bibliothèque, réglages et abonnements de la version 1.0 sont repris. Les empre
 
 ## À savoir
 
+- Première version de cette application sur Mac et Linux : elle n'a pas encore été essayée sur toutes les machines. Si elle ne s'ouvre pas, écrivez à contact@kayzen-lyon.fr et gardez la [version 1.0](https://github.com/kayzen-lyon/kayzenflux/releases/tag/v1.0.0).
+
 - Les médias payants, réservés aux abonnés ou protégés (DRM) sont signalés et jamais téléchargés.
 - Mac et paquet `.deb` : l'application prévient d'une nouvelle version, à télécharger sur le site. L'AppImage se met à jour seule.
 - FFmpeg (GPL) est fourni comme programme séparé et non modifié. Sous Linux, mpv et ses bibliothèques viennent d'Ubuntu 22.04 : licences et versions des sources dans le dossier `resources/licences-lib`. Toutes les licences sont dans l'application (À propos > Licences).
