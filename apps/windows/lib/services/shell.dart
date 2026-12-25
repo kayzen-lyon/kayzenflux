@@ -1,12 +1,16 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
+import 'system.dart';
+
 typedef TrayEntry = ({int id, String label, bool enabled, void Function()? onTap});
 
-/// Fenêtre Windows, icône près de l'horloge, barre des tâches et liens reçus.
-final class WindowsShell {
+/// Fenêtre, icône d'arrière-plan, progression et liens reçus. Chaque système a son code natif
+/// (windows/runner, macos/Runner, linux/runner) derrière le même canal.
+final class AppShell {
   static const _channel = MethodChannel('flux/shell');
 
   final ValueNotifier<bool> maximized = ValueNotifier(false);
@@ -16,10 +20,18 @@ final class WindowsShell {
   String downloads = '';
 
   void Function()? onCloseRequested;
+
+  /// « Quitter » du menu de macOS, ou fermeture de la session.
+  void Function()? onQuitRequested;
+  /// « Paramètres… » et « À propos » de la barre des menus de macOS.
+  void Function(String page)? onMenu;
   void Function()? onMoved;
   void Function()? onClipboard;
   void Function()? onNotificationClick;
   void Function(List<String> args)? onArguments;
+
+  /// Liens reçus avant que l'application soit prête.
+  final List<String> early = [];
   List<TrayEntry> _tray = const [];
 
   Future<void> start() async {
@@ -33,6 +45,11 @@ final class WindowsShell {
           onMoved?.call();
         case 'closeRequested':
           onCloseRequested?.call();
+        case 'menu':
+          hidden = false;
+          onMenu?.call(call.arguments as String);
+        case 'quitRequested':
+          onQuitRequested?.call();
         case 'clipboard':
           onClipboard?.call();
         case 'notificationClick':
@@ -44,7 +61,8 @@ final class WindowsShell {
           _tray.where((t) => t.id == call.arguments).firstOrNull?.onTap?.call();
         case 'arguments':
           hidden = false;
-          onArguments?.call([for (final a in (call.arguments as String).split('\n')) if (a.isNotEmpty) a]);
+          final args = [for (final a in (call.arguments as String).split('\n')) if (a.isNotEmpty) a];
+          onArguments == null ? early.addAll(args) : onArguments!(args);
       }
     });
     final info = await _channel.invokeMapMethod<String, Object?>('info') ?? const {};
@@ -66,6 +84,20 @@ final class WindowsShell {
     return _do('hide');
   }
 
+  /// Laisse les tâches continuer sans la fenêtre. Linux n'offre pas partout une icône pour la
+  /// retrouver : elle y est seulement réduite.
+  Future<void> background() => Sys.linux ? minimize() : hide();
+
+  /// Montre un fichier dans le gestionnaire de fichiers.
+  Future<void> reveal(String path) async {
+    if (Sys.windows) {
+      // explorer n'accepte /select que collé au chemin, dans un seul argument.
+      await Process.start('explorer.exe', ['/select,', path], mode: ProcessStartMode.detached);
+    } else {
+      await _do('reveal', path);
+    }
+  }
+
   Future<void> show() {
     hidden = false;
     return _do('show');
@@ -74,9 +106,10 @@ final class WindowsShell {
   Future<List<double>?> placement() async => (await _channel.invokeListMethod<int>('getPlacement'))?.map((v) => v.toDouble()).toList();
   Future<void> setPlacement(List<double>? p) => _do('setPlacement', p?.length == 5 ? [for (final v in p!) v.round()] : null);
 
-  Future<void> setTray(String tooltip, List<TrayEntry> entries) {
+  Future<void> setTray(String tooltip, List<TrayEntry> entries) async {
+    if (Sys.linux) return;
     _tray = entries;
-    return _do('setTray', {
+    await _do('setTray', {
       'tooltip': tooltip,
       'items': [for (final e in entries) {'id': e.id, 'label': e.label, 'enabled': e.enabled}],
     });
@@ -89,6 +122,6 @@ final class WindowsShell {
 
   Future<void> watchClipboard(bool on) => _do('watchClipboard', on);
 
-  /// Ouvre un fichier, un dossier ou une adresse avec le programme choisi dans Windows.
+  /// Ouvre un fichier, un dossier ou une adresse avec le programme habituel du système.
   Future<bool> open(String target) async => await _channel.invokeMethod<bool>('open', target) ?? false;
 }

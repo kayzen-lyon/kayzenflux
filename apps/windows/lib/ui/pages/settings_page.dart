@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flux_core/flux_core.dart';
 
 import '../../services/engine_service.dart';
+import '../../services/system.dart';
 import '../../state/app.dart';
 import '../dialogs/help.dart';
 import '../format.dart';
@@ -21,7 +22,7 @@ enum _Section {
   speed('Débit et file', LucideIcons.gauge),
   subtitles('Sous-titres', LucideIcons.captions),
   sponsor('SponsorBlock', LucideIcons.scissors),
-  behaviour('Windows', LucideIcons.appWindow),
+  behaviour('Comportement', LucideIcons.appWindow),
   transcription('Transcription', LucideIcons.fileText),
   engine('Moteur', LucideIcons.cpu),
   updates('Mises à jour', LucideIcons.refreshCw),
@@ -206,11 +207,11 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
               ]),
               top: 0,
             ),
-            _note('« Continuer en arrière-plan » garde KAYZEN Flux près de l’horloge à chaque fermeture.'),
+            _note('« Continuer en arrière-plan » garde KAYZEN Flux ${Sys.background} à chaque fermeture.'),
             _line,
             _toggle('notifyDone', s.notifyDone, 'Notification quand c’est terminé', 'Seulement si la fenêtre n’est pas au premier plan. Les fins rapprochées sont regroupées.'),
             _toggle('notifyError', s.notifyError, 'Notification en cas d’échec'),
-            _toggle('taskbarProgress', s.taskbarProgress, 'Progression dans la barre des tâches'),
+            _toggle('taskbarProgress', s.taskbarProgress, Sys.windows ? 'Progression dans la barre des tâches' : Sys.mac ? 'Progression sur l’icône du Dock' : 'Progression dans le lanceur (GNOME, KDE)'),
             _toggle('watchClipboard', s.watchClipboard, 'Proposer d’analyser les liens copiés', 'Lit le presse-papiers sur cet ordinateur uniquement. Rien n’est lancé sans votre clic.'),
           ],
         _Section.transcription => [_WhisperSettings(app: app)],
@@ -327,10 +328,10 @@ class _WhisperSettings extends ConsumerWidget {
           ]),
         );
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Padding(padding: const EdgeInsets.symmetric(horizontal: 10), child: Text('whisper.cpp transforme la parole en texte sur cet ordinateur. Rien n’est envoyé. Installez le moteur et un modèle.', style: context.t.small)),
+      Padding(padding: const EdgeInsets.symmetric(horizontal: 10), child: Text('whisper.cpp transforme la parole en texte sur cet ordinateur. Rien n’est envoyé. ${app.whisper.shipped ? 'Le moteur est livré avec l’application : installez un modèle.' : 'Installez le moteur et un modèle.'}', style: context.t.small)),
       const SizedBox(height: 6),
       if (w.error != null) Padding(padding: const EdgeInsets.all(10), child: Notice(w.error!, danger: true, icon: LucideIcons.triangleAlert)),
-      row('engine', 'Moteur whisper.cpp', 'Programme officiel, licence MIT.', whisperEngine, w.engine),
+      if (app.whisper.engineAsset case final asset? when !app.whisper.shipped) row('engine', 'Moteur whisper.cpp', 'Programme officiel, licence MIT.', asset, w.engine),
       for (final m in WhisperModel.values) row(m.name, 'Modèle ${m.label}', m.hint, m.asset, w.models.contains(m)),
       const SizedBox(height: 10),
       Padding(

@@ -75,7 +75,7 @@ final class TagService {
       try {
         await replaceFile(tmp, file.path);
       } on FileSystemException {
-        throw const FluxException('tags', 'Windows refuse de remplacer ce fichier. Arrêtez sa lecture, puis réessayez.');
+        throw const FluxException('tags', 'Le système refuse de remplacer ce fichier. Arrêtez sa lecture, puis réessayez.');
       }
     } finally {
       if (await tmp.exists()) await tmp.delete();

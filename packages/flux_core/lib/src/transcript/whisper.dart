@@ -19,13 +19,23 @@ final class WhisperAsset {
   final bool exactSize;
 }
 
-const whisperEngine = WhisperAsset(
-  file: 'whisper-bin-x64.zip',
-  url: 'https://github.com/ggml-org/whisper.cpp/releases/download/$whisperRelease/whisper-bin-x64.zip',
-  sha256: '6ba69e3482d7826214f90a6a9c84ca07782aec1e1d0c6a7c30c994fd5d816ccb',
-  bytes: 8520000,
-  exactSize: false,
-);
+/// Moteur officiel par système et processeur. macOS n'en a pas : il est livré avec l'application.
+const whisperEngines = {
+  'windows-x64': WhisperAsset(
+    file: 'whisper-bin-x64.zip',
+    url: 'https://github.com/ggml-org/whisper.cpp/releases/download/$whisperRelease/whisper-bin-x64.zip',
+    sha256: '6ba69e3482d7826214f90a6a9c84ca07782aec1e1d0c6a7c30c994fd5d816ccb',
+    bytes: 8520000,
+    exactSize: false,
+  ),
+  'linux-x64': WhisperAsset(
+    file: 'whisper-bin-ubuntu-x64.tar.gz',
+    url: 'https://github.com/ggml-org/whisper.cpp/releases/download/$whisperRelease/whisper-bin-ubuntu-x64.tar.gz',
+    sha256: 'a72becf15d7917f990f6313867a52638b82b7f9ef237fb0c980dac56a135781c',
+    bytes: 9880000,
+    exactSize: false,
+  ),
+};
 
 enum WhisperModel {
   base('Base (multilingue)', 'Rapide, précision correcte. Recommandé pour la plupart des ordinateurs.',

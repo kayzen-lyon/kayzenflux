@@ -3,7 +3,8 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flux_core/flux_core.dart';
 
-import '../../services/native/kernel32.dart';
+import '../../services/native/native.dart';
+import '../../services/system.dart';
 import '../../state/app.dart';
 import '../../state/home_controller.dart';
 import '../format.dart';
@@ -330,7 +331,7 @@ class _LiveOptions extends StatelessWidget {
     final upcoming = home.info!.isUpcoming;
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       if (upcoming)
-        ToggleRow(label: 'Attendre le début', hint: 'KAYZEN Flux doit rester ouvert ; il peut patienter près de l’horloge.', value: home.waitForLive, onChanged: (v) => home.edit(() => home.waitForLive = v)),
+        ToggleRow(label: 'Attendre le début', hint: 'KAYZEN Flux doit rester ouvert ; il peut patienter ${Sys.background}.', value: home.waitForLive, onChanged: (v) => home.edit(() => home.waitForLive = v)),
       Segmented<bool>(label: 'Début de l’enregistrement', value: home.liveFromStart, options: const [(false, 'À partir de maintenant', null), (true, 'Depuis le début (expérimental)', null)], onChanged: (v) => home.edit(() => home.liveFromStart = v)),
       const SizedBox(height: 12),
       SizedBox(width: 240, child: FluxField(controller: home.maxMinutes, label: 'Durée maximale (minutes)', placeholder: 'Sans limite', keyboard: TextInputType.number, onChanged: (_) => home.edit(() {}))),

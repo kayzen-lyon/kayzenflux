@@ -5,7 +5,7 @@ import '../engine/errors.dart';
 const updateFeedUrl = 'https://flux.kayzen-lyon.com/updates/';
 const updateInterval = Duration(hours: 6);
 
-enum UpdateStatus { unavailable, idle, checking, upToDate, downloading, downloaded, error }
+enum UpdateStatus { unavailable, idle, checking, upToDate, available, downloading, downloaded, error }
 
 final class UpdateState {
   const UpdateState({this.status = UpdateStatus.idle, required this.currentVersion, this.version, this.percent, this.lastCheck, this.message});
@@ -41,8 +41,8 @@ final class UpdateManifest {
 
 final _version = RegExp(r'^(\d+)\.(\d+)\.(\d+)(-[\w.]+)?$');
 
-/// Lit `latest.yml`. Tout écart (version, https, hôte, empreinte) fait échouer la mise à jour.
-UpdateManifest parseManifest(String text, {String base = updateFeedUrl}) {
+/// Lit `latest.yml` (Windows), `macos.yml` ou `latest-linux.yml`. Tout écart (version, https, hôte, empreinte) fait échouer la mise à jour.
+UpdateManifest parseManifest(String text, {String base = updateFeedUrl, String extension = '.exe'}) {
   Never bad() => throw const FluxException('update', 'Fichier de mise à jour invalide.');
   final Object? doc;
   try {
@@ -59,7 +59,7 @@ UpdateManifest parseManifest(String text, {String base = updateFeedUrl}) {
   final root = Uri.parse(base), url = Uri.tryParse(path);
   if (url == null) bad();
   final full = root.resolveUri(url);
-  if (!full.isScheme('https') || full.host != root.host || full.userInfo.isNotEmpty || !full.path.toLowerCase().endsWith('.exe')) bad();
+  if (!full.isScheme('https') || full.host != root.host || full.userInfo.isNotEmpty || !full.path.toLowerCase().endsWith(extension.toLowerCase())) bad();
   return UpdateManifest(version: version, url: full, sha512: sha, size: size is int && size > 0 ? size : null);
 }
 

@@ -16,6 +16,7 @@ import 'package:kayzen_flux/services/paths.dart';
 import 'package:kayzen_flux/services/queue_service.dart';
 import 'package:kayzen_flux/services/settings_service.dart';
 import 'package:kayzen_flux/services/subscription_service.dart';
+import 'package:kayzen_flux/services/system.dart';
 import 'package:kayzen_flux/services/tag_service.dart';
 import 'package:kayzen_flux/services/update_service.dart';
 import 'package:kayzen_flux/services/whisper_service.dart';
@@ -333,7 +334,7 @@ void main() {
     for (final f in Directory(w.out).listSync(recursive: true).whereType<File>()) {
       f.deleteSync();
     }
-    await Process.run(p.join(_bin!, 'ffmpeg.exe'), ['-v', 'error', '-i', p.join(_media!, 'court.mp4'), '-c', 'copy', '-f', 'mpegts', p.join(temp.path, 'direct.mp4.part')]);
+    await Process.run(p.join(_bin!, Sys.exe('ffmpeg')), ['-v', 'error', '-i', p.join(_media!, 'court.mp4'), '-c', 'copy', '-f', 'mpegts', p.join(temp.path, 'direct.mp4.part')]);
     File(p.join(w.paths.dataDir, 'jobs.json')).writeAsStringSync(jsonEncode([j.copyWith(phase: JobPhase.downloading).toJson()]));
     final again = World();
     await again.open(reuse: w.root);
@@ -396,7 +397,7 @@ void main() {
 
   test('étiquettes et pochette : son identique dans les quatre formats', () async {
     final tags = TagService(w.engine, p.join(w.paths.dataDir, 'tmp'));
-    Future<String> audio(String f) async => (await Process.run(p.join(_bin!, 'ffmpeg.exe'), ['-v', 'error', '-i', f, '-map', '0:a', '-c', 'copy', '-f', 'md5', '-'])).stdout as String;
+    Future<String> audio(String f) async => (await Process.run(p.join(_bin!, Sys.exe('ffmpeg')), ['-v', 'error', '-i', f, '-map', '0:a', '-c', 'copy', '-f', 'md5', '-'])).stdout as String;
     for (final ext in ['mp3', 'm4a', 'flac', 'opus']) {
       final f = await File(p.join(_media!, 'ton.$ext')).copy(p.join(w.root.path, 'été $ext.$ext'));
       final before = await audio(f.path);

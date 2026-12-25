@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flux_core/flux_core.dart';
 
+import '../../services/system.dart';
 import '../../state/app.dart';
 import '../dialogs/tag_editor.dart';
 import '../dialogs/transcript.dart';
@@ -56,6 +57,8 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
       bindings: {
         const SingleActivator(LogicalKeyboardKey.escape): () => setState(_selected.clear),
         if (picked.isNotEmpty) const SingleActivator(LogicalKeyboardKey.delete): () => unawaited(app.removeItems(picked)),
+        // Les claviers de Mac n'ont souvent que cette touche.
+        if (Sys.mac && picked.isNotEmpty) const SingleActivator(LogicalKeyboardKey.backspace): () => unawaited(app.removeItems(picked)),
       },
       child: Stack(children: [
         PageBody(
@@ -148,7 +151,7 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
                         selecting: _selected.isNotEmpty,
                         onOpen: () {
                           final keys = HardwareKeyboard.instance;
-                          if (keys.isControlPressed || _selected.isNotEmpty) return _toggle(items[i]);
+                          if ((Sys.mac ? keys.isMetaPressed : keys.isControlPressed) || _selected.isNotEmpty) return _toggle(items[i]);
                           final list = items[i].isAudio ? [for (final x in items) if (x.isAudio) x] : [items[i]];
                           app.play(items[i], list: list);
                         },
@@ -241,7 +244,7 @@ List<MenuEntry> itemMenu(BuildContext context, FluxApp app, LibraryItem item, {V
     else if (item.transcriptPath != null)
       MenuAction('Résumer…', LucideIcons.sparkles, () => unawaited(openTranscript(context, app, item))),
     const MenuSeparator(),
-    MenuAction('Ouvrir avec Windows', LucideIcons.externalLink, () => unawaited(app.openFile(item.filePath))),
+    MenuAction('Ouvrir avec le lecteur habituel', LucideIcons.externalLink, () => unawaited(app.openFile(item.filePath))),
     MenuAction('Ouvrir le dossier', LucideIcons.folderOpen, () => unawaited(app.reveal(item.filePath))),
     if (item.sourceUrl.startsWith('http')) MenuAction('Copier l’adresse d’origine', LucideIcons.link, () => unawaited(app.copy(item.sourceUrl, 'Adresse copiée.'))),
     const MenuSeparator(),

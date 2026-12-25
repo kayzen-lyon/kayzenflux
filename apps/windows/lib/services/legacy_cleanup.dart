@@ -4,7 +4,7 @@ import 'package:path/path.dart' as p;
 
 /// Restes de l'ancienne application : programmes désormais livrés à côté de l'exécutable et caches
 /// du navigateur intégré. La liste est fermée ; les données de l'utilisateur n'y figurent pas.
-const legacyFiles = ['bin/ffmpeg.exe', 'bin/ffprobe.exe', 'bin/deno.exe', 'Local State', 'Preferences', 'DevToolsActivePort', 'DIPS', 'DIPS-wal', 'SharedStorage', 'SharedStorage-wal', 'Trust Tokens', 'Trust Tokens-journal'];
+const legacyFiles = ['bin/ffmpeg.exe', 'bin/ffprobe.exe', 'bin/deno.exe', 'bin/ffmpeg', 'bin/ffprobe', 'bin/deno', 'SingletonLock', 'SingletonCookie', 'SingletonSocket', 'Cookies', 'Cookies-journal', 'Local State', 'Preferences', 'DevToolsActivePort', 'DIPS', 'DIPS-wal', 'SharedStorage', 'SharedStorage-wal', 'Trust Tokens', 'Trust Tokens-journal'];
 const legacyDirs = [
   'Cache', 'Code Cache', 'GPUCache', 'DawnCache', 'DawnGraphiteCache', 'DawnWebGPUCache', 'blob_storage', 'Session Storage', 'Shared Dictionary', 'Network', 'Crashpad', 'Local Storage',
 ];

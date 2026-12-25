@@ -18,6 +18,7 @@ class UpdatePanel extends ConsumerWidget {
       UpdateStatus.idle => 'Aucune vérification pour l’instant.',
       UpdateStatus.checking => 'Recherche en cours…',
       UpdateStatus.upToDate => 'KAYZEN Flux est à jour.',
+      UpdateStatus.available => 'Version ${u.version ?? ''} disponible sur la page de téléchargement.',
       UpdateStatus.downloading => 'Téléchargement de la version ${u.version ?? ''}${u.percent == null ? '…' : ' : ${u.percent} %'}',
       UpdateStatus.downloaded => 'Version ${u.version ?? ''} prête à installer.',
       UpdateStatus.error => u.message ?? 'La recherche de mise à jour a échoué.',

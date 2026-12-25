@@ -51,6 +51,16 @@ class _UpdateBannerState extends ConsumerState<UpdateBanner> {
           FluxButton.primary('Redémarrer et installer', small: true, onPressed: () => unawaited(app.installUpdate())),
         ],
       );
+    } else if (u.status == UpdateStatus.available && !_later) {
+      content = _Line(
+        icon: LucideIcons.gift,
+        title: 'La version ${u.version ?? ''} est disponible',
+        text: 'Téléchargez-la, puis installez-la par-dessus celle-ci : vos réglages et vos listes sont gardés.',
+        actions: [
+          FluxButton.ghost('Plus tard', small: true, onPressed: () => setState(() => _later = true)),
+          FluxButton.primary('Télécharger', small: true, onPressed: () => unawaited(app.shell.open('$siteUrl/#telecharger'))),
+        ],
+      );
     } else if (consent == null && u.status != UpdateStatus.unavailable) {
       content = _Line(
         icon: LucideIcons.refreshCw,

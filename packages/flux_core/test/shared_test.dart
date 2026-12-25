@@ -101,7 +101,7 @@ final _functions = <String, Object? Function(dynamic)>{
       modelPath: i['modelPath'] as String, wavPath: i['wavPath'] as String, outputBase: i['outputBase'] as String, language: i['language'] as String, threads: i['threads'] as int),
   'whisperNote': (i) => whisperNote(WhisperModel.tryParse(i)!),
   'whisperAssets': (_) => {
-        'engine': {'url': whisperEngine.url, 'sha256': whisperEngine.sha256},
+        'engine': {'url': whisperEngines['windows-x64']!.url, 'sha256': whisperEngines['windows-x64']!.sha256},
         'models': {for (final m in WhisperModel.values) m.name: {'url': m.asset.url, 'sha256': m.asset.sha256, 'label': m.label}},
         'languages': [for (final e in whisperLanguages.entries) {'id': e.key, 'label': e.value}],
       },

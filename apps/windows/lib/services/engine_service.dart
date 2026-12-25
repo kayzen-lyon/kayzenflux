@@ -8,6 +8,7 @@ import 'package:flux_core/flux_core.dart';
 import 'package:path/path.dart' as p;
 
 import 'json_files.dart';
+import 'system.dart';
 import 'paths.dart';
 import 'process_runner.dart';
 
@@ -76,13 +77,13 @@ final class EngineService {
       status.value = status.value.copyWith(state: EngineState.modified);
       return;
     }
-    final shipped = File(p.join(dir, 'yt-dlp.exe')), mine = File(paths.ytdlp);
+    final shipped = File(p.join(dir, Sys.exe('yt-dlp'))), mine = File(paths.ytdlp);
     var version = await mine.exists() ? await _version() : null;
     final shippedVersion = data['ytdlpVersion'] as String?;
     if (version == null || (shippedVersion != null && shippedVersion.compareTo(version) > 0)) {
       try {
         await mine.parent.create(recursive: true);
-        final tmp = await insist(() => shipped.copy('${mine.path}.tmp'));
+        final tmp = await insist(() => _copyProgram(shipped, '${mine.path}.tmp'));
         await insist(() => tmp.rename(mine.path));
         version = await _version();
       } on FileSystemException {
@@ -91,6 +92,14 @@ final class EngineService {
       }
     }
     status.value = EngineStatus(state: version == null ? EngineState.modified : EngineState.ready, ytdlp: version, ffmpeg: data['ffmpegVersion'] as String?);
+  }
+
+  /// Hors de Windows, seul le contenu est copié, puis le droit d'exécution est donné.
+  Future<File> _copyProgram(File from, String to) async {
+    if (Sys.windows) return from.copy(to);
+    await from.openRead().pipe(File(to).openWrite());
+    if ((await Process.run('/bin/chmod', ['755', to])).exitCode != 0) throw FileSystemException('chmod', to);
+    return File(to);
   }
 
   Future<String?> _version() async {

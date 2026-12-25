@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:ffi' show Abi;
 import 'dart:io';
 
 import 'package:crypto/crypto.dart';
@@ -9,6 +10,7 @@ import 'package:path/path.dart' as p;
 
 import 'json_files.dart';
 import 'process_runner.dart';
+import 'system.dart';
 
 /// Annulation partagée entre les étapes d'une tâche locale.
 final class Cancellation {
@@ -41,12 +43,19 @@ final class WhisperStatus {
 /// Transcription sur cet ordinateur avec whisper.cpp. Le moteur et les modèles viennent de leurs
 /// sources officielles, à la demande, et leur empreinte SHA-256 est contrôlée.
 final class WhisperService {
-  WhisperService({required String dataDir, required this.ffmpeg, this.engineAsset = whisperEngine}) : root = p.join(dataDir, 'whisper');
+  WhisperService({required String dataDir, required this.ffmpeg, WhisperAsset? engineAsset, this.shippedEngine}) : engineAsset = engineAsset ?? whisperEngines[_platform], root = p.join(dataDir, 'whisper');
 
+  static final _platform = '${Platform.operatingSystem}-${Abi.current().toString().split('_').last}';
   static const engineTarget = 'engine';
   final String root;
   final String ffmpeg;
-  final WhisperAsset engineAsset;
+
+  /// Moteur à télécharger, ou null si ce système n'en a pas d'officiel.
+  final WhisperAsset? engineAsset;
+
+  /// Moteur livré avec l'application.
+  final String? shippedEngine;
+  late final bool shipped = shippedEngine != null && File(shippedEngine!).existsSync();
   final ValueNotifier<WhisperStatus> status = ValueNotifier(const WhisperStatus());
   Map<String, Object?> _state = const {};
   Cancellation? _install;
@@ -65,11 +74,15 @@ final class WhisperService {
     await _refresh();
   }
 
+  /// Sous Linux, le moteur officiel cherche ses bibliothèques à côté de lui.
+  static Map<String, String> _libraries(String binary) => Sys.linux ? {'LD_LIBRARY_PATH': p.dirname(binary)} : const {};
+
   String _modelPath(WhisperModel m) => p.join(root, 'models', m.asset.file);
 
   String? get _binary {
-    final e = _state['engine'];
-    if (e is! Map || e['sha256'] != engineAsset.sha256 || e['binary'] is! String) return null;
+    if (shipped) return shippedEngine;
+    final e = _state['engine'], engineAsset = this.engineAsset;
+    if (engineAsset == null || e is! Map || e['sha256'] != engineAsset.sha256 || e['binary'] is! String) return null;
     final path = p.normalize(p.join(root, 'engine', e['binary'] as String));
     return p.isWithin(p.join(root, 'engine'), path) && File(path).existsSync() ? path : null;
   }
@@ -174,6 +187,8 @@ final class WhisperService {
   }
 
   Future<void> _installEngine(Cancellation cancel) async {
+    final engineAsset = this.engineAsset;
+    if (engineAsset == null || shipped) throw transcriptionError('not_installed');
     _progress(engineTarget, 'Téléchargement', 0, engineAsset.bytes);
     final work = Directory(p.join(root, '.engine-${newId()}')), out = Directory(p.join(work.path, 'x'));
     await out.create(recursive: true);
@@ -181,11 +196,11 @@ final class WhisperService {
       final zip = File(p.join(work.path, engineAsset.file));
       await _download(engineTarget, engineAsset, zip, cancel);
       _progress(engineTarget, 'Installation', engineAsset.bytes, engineAsset.bytes);
-      final tar = p.join(Platform.environment['SystemRoot'] ?? r'C:\Windows', 'System32', 'tar.exe');
+      final tar = !Sys.windows ? 'tar' : p.join(Platform.environment['SystemRoot'] ?? r'C:\Windows', 'System32', 'tar.exe');
       if ((await capture(tar, ['-xf', zip.path, '-C', out.path], timeout: const Duration(minutes: 2))).code != 0) throw transcriptionError('extract_failed');
-      final binary = await out.list(recursive: true).where((f) => p.basename(f.path) == 'whisper-cli.exe').firstOrNull;
+      final binary = await out.list(recursive: true).where((f) => p.basename(f.path) == Sys.exe('whisper-cli')).firstOrNull;
       if (binary == null) throw transcriptionError('extract_failed');
-      final check = await capture(binary.path, ['--help']);
+      final check = await capture(binary.path, ['--help'], environment: _libraries(binary.path));
       if (check.code != 0 && !'${check.out}${check.err}'.toLowerCase().contains('usage')) throw transcriptionError('engine_broken');
       final target = Directory(p.join(root, 'engine'));
       if (await target.exists()) await target.delete(recursive: true);
@@ -238,6 +253,7 @@ final class WhisperService {
           detected = parseWhisperLanguage(l) ?? detected;
         },
         workingDirectory: p.dirname(binary),
+        environment: _libraries(binary),
       );
       cancel.onCancel(h.cancel);
       final r = await h.done;

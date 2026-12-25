@@ -10,7 +10,7 @@ import 'package:path/path.dart' as p;
 import 'engine_service.dart';
 import 'json_files.dart';
 import 'library_service.dart';
-import 'native/kernel32.dart';
+import 'native/native.dart';
 import 'ollama_client.dart';
 import 'process_runner.dart';
 import 'settings_service.dart';
@@ -356,7 +356,7 @@ final class QueueService {
       _finish(job.id, JobPhase.error, 'Échec',
           failure: full
               ? classifyEngineError('disk full')
-              : const FriendlyError(EngineErrorCode.unknown, 'Windows a refusé une opération sur un fichier. Vérifiez le dossier de téléchargement, puis réessayez.', ErrorAction.retry));
+              : const FriendlyError(EngineErrorCode.unknown, 'Le système a refusé une opération sur un fichier. Vérifiez le dossier de téléchargement, puis réessayez.', ErrorAction.retry));
     } finally {
       _note.remove(job.id);
       _running.remove(job.id);

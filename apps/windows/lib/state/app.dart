@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flux_core/flux_core.dart';
 import 'package:path/path.dart' as p;
 
+import '../services/appimage.dart';
 import '../services/engine_service.dart';
 import '../services/json_files.dart';
 import '../services/legacy_cleanup.dart';
@@ -18,6 +19,7 @@ import '../services/queue_service.dart';
 import '../services/settings_service.dart';
 import '../services/shell.dart';
 import '../services/subscription_service.dart';
+import '../services/system.dart';
 import '../services/tag_service.dart';
 import '../services/update_service.dart';
 import '../services/whisper_service.dart';
@@ -48,7 +50,7 @@ enum AppPage {
   final String label;
 }
 
-/// Assemble les services et relie l'application à Windows.
+/// Assemble les services et relie l'application au système.
 final class FluxApp {
   FluxApp(this.shell, this.paths) {
     log = FluxLog(paths.log);
@@ -57,7 +59,7 @@ final class FluxApp {
     engine = EngineService(paths, log: log.call);
     library = LibraryService(files);
     playback = PlaybackService(files);
-    whisper = WhisperService(dataDir: paths.dataDir, ffmpeg: paths.ffmpeg);
+    whisper = WhisperService(dataDir: paths.dataDir, ffmpeg: paths.ffmpeg, shippedEngine: paths.whisper);
     queue = QueueService(files: files, engine: engine, settings: settings, library: library, whisper: whisper, ollama: ollama, log: log);
     subscriptions = SubscriptionService(files, engine, settings, onNew: _enqueueNew);
     updates = UpdateService(paths);
@@ -67,7 +69,7 @@ final class FluxApp {
     convert = ConvertController(engine, queue);
   }
 
-  final WindowsShell shell;
+  final AppShell shell;
   final AppPaths paths;
   late final FluxLog log;
   late final JsonFiles files;
@@ -98,6 +100,7 @@ final class FluxApp {
   final _done = <Job>[];
   Timer? _notify;
   Timer? _progress;
+  Timer? _placement;
   String _taskbar = '';
   String _trayKey = '';
   String? _lastClip;
@@ -115,8 +118,10 @@ final class FluxApp {
   Future<void> start(List<String> args) async {
     shell
       ..onCloseRequested = (() => unawaited(requestClose()))
+      ..onQuitRequested = (() => unawaited(quit()))
+      ..onMenu = ((name) => go(AppPage.values.byName(name)))
       ..onArguments = _arguments
-      ..onMoved = (() => unawaited(_savePlacement()))
+      ..onMoved = _moved
       ..onNotificationClick = (() => page.value = AppPage.downloads)
       ..onClipboard = (() => unawaited(_clipboard()));
     shell.maximized.addListener(() => unawaited(_savePlacement()));
@@ -125,7 +130,7 @@ final class FluxApp {
     settings.state.addListener(_settingsChanged);
     _settingsChanged();
     _jobsChanged();
-    _arguments(args);
+    _arguments([...args, ...shell.early]);
     if (files.damaged.value.isNotEmpty) damagedFiles.value = files.damaged.value;
     await startEngine();
   }
@@ -138,6 +143,7 @@ final class FluxApp {
     _started = true;
     queue.start();
     subscriptions.start();
+    unawaited(registerAppImage(appVersion).catchError(log.call));
     unawaited(cleanUpElectron(paths.dataDir).catchError(log.call));
   }
 
@@ -253,8 +259,7 @@ final class FluxApp {
 
   Future<void> reveal(String path) => guard(() async {
         if (await File(path).exists()) {
-          // explorer n'accepte /select que collé au chemin, dans un seul argument.
-          await Process.start('explorer.exe', ['/select,', path], mode: ProcessStartMode.detached);
+          await shell.reveal(path);
         } else {
           throw const FluxException('missing_file', 'Fichier introuvable : il a été déplacé ou supprimé.');
         }
@@ -293,7 +298,7 @@ final class FluxApp {
     final errors = [for (final j in queue.jobs.value) if (j.phase == JobPhase.error) '- ${j.kind.name} · ${j.formatLabel} · ${(j.errorCode ?? EngineErrorCode.unknown).name}'];
     return [
       'KAYZEN Flux $appVersion',
-      'Système : ${redact(Platform.operatingSystemVersion)}',
+      'Système : ${Sys.name} · ${redact(Platform.operatingSystemVersion)}',
       'yt-dlp : ${e.ytdlp ?? 'absent'} · ffmpeg : ${e.ffmpeg ?? 'absent'} · moteur : ${e.state.name}',
       'Transcription : ${whisper.status.value.ready ? 'installée' : 'non installée'}',
       errors.isEmpty ? 'Aucune erreur dans la file.' : 'Erreurs récentes :',
@@ -301,7 +306,7 @@ final class FluxApp {
     ].join('\n');
   }
 
-  // ---------- Windows ----------
+  // ---------- Système ----------
 
   void _settingsChanged() {
     final s = settings.value;
@@ -394,6 +399,12 @@ final class FluxApp {
     ));
   }
 
+  /// macOS et Linux signalent chaque étape d'un déplacement : on attend la fin.
+  void _moved() {
+    _placement?.cancel();
+    _placement = Timer(const Duration(milliseconds: 500), () => unawaited(_savePlacement()));
+  }
+
   Future<void> _savePlacement() async {
     if (player.fullscreen.value || _quitting) return;
     final w = await shell.placement();
@@ -412,7 +423,7 @@ final class FluxApp {
     if (action == CloseAction.background) {
       await player.pause();
       await player.setFullscreen(false);
-      await shell.hide();
+      await shell.background();
     } else {
       await quit();
     }

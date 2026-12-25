@@ -5,7 +5,7 @@ import 'dart:typed_data';
 
 import 'package:flux_core/flux_core.dart';
 
-import 'native/kernel32.dart';
+import 'native/native.dart';
 
 typedef RunResult = ({int code, bool cancelled});
 
@@ -25,12 +25,12 @@ final class RunHandle {
 const _env = {'PYTHONIOENCODING': 'utf-8', 'PYTHONUTF8': '1'};
 
 /// Lance un programme sans interpréteur de commandes et remonte chaque ligne de ses deux sorties.
-RunHandle runProcess(String exe, List<String> args, void Function(String line) onLine, {String? workingDirectory, String missing = 'Programme introuvable'}) {
+RunHandle runProcess(String exe, List<String> args, void Function(String line) onLine, {String? workingDirectory, Map<String, String> environment = const {}, String missing = 'Programme introuvable'}) {
   final handle = RunHandle._();
   Future<RunResult> run() async {
     final Process p;
     try {
-      p = await Process.start(exe, args, environment: _env, workingDirectory: workingDirectory);
+      p = await Process.start(exe, args, environment: {..._env, ...environment}, workingDirectory: workingDirectory);
     } on ProcessException {
       onLine('ERROR: $missing');
       return (code: -1, cancelled: handle._cancelled);
@@ -56,10 +56,10 @@ RunHandle runProcess(String exe, List<String> args, void Function(String line) o
 typedef Captured = ({int code, String out, String err});
 
 /// Commande courte dont on lit toute la sortie. Le délai et la taille sont bornés.
-Future<Captured> capture(String exe, List<String> args, {Duration timeout = const Duration(seconds: 30), int maxBytes = 64 * 1024 * 1024}) async {
+Future<Captured> capture(String exe, List<String> args, {Map<String, String> environment = const {}, Duration timeout = const Duration(seconds: 30), int maxBytes = 64 * 1024 * 1024}) async {
   final Process p;
   try {
-    p = await Process.start(exe, args, environment: _env);
+    p = await Process.start(exe, args, environment: {..._env, ...environment});
   } on ProcessException {
     return (code: -1, out: '', err: 'ERROR: Programme introuvable');
   }

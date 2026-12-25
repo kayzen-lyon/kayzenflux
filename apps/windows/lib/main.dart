@@ -14,7 +14,7 @@ import 'ui/startup_problem.dart';
 
 Future<void> main(List<String> args) async {
   WidgetsFlutterBinding.ensureInitialized();
-  final shell = WindowsShell();
+  final shell = AppShell();
   await shell.start();
   final app = FluxApp(shell, AppPaths.detect(version: appVersion, downloadsFolder: shell.downloads));
   final standard = FlutterError.onError;
@@ -36,7 +36,7 @@ Future<void> main(List<String> args) async {
   WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(app.start(args)));
 }
 
-/// Lit les données. Si Windows refuse (fichier retenu, disque débranché), l'application l'explique
+/// Lit les données. Si le système refuse (fichier retenu, disque débranché), l'application l'explique
 /// et propose de réessayer : elle ne doit ni rester invisible, ni repartir d'une liste vide.
 Future<void> _loadOrExplain(FluxApp app) async {
   while (true) {

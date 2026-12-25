@@ -1,6 +1,7 @@
 import 'package:flutter/gestures.dart';
 
 import '../services/shell.dart';
+import '../services/system.dart';
 import 'kit/controls.dart';
 import 'kit/menu.dart';
 import 'kit/theme.dart';
@@ -10,7 +11,7 @@ const titleBarHeight = 44.0;
 /// Barre de titre dessinée : déplacement, double-clic, menu et boutons de fenêtre.
 class TitleBar extends StatelessWidget {
   const TitleBar({super.key, required this.shell, this.leading, this.actions = const [], this.dark = false});
-  final WindowsShell shell;
+  final AppShell shell;
   final Widget? leading;
   final List<Widget> actions;
   final bool dark;
@@ -22,7 +23,8 @@ class TitleBar extends StatelessWidget {
           Expanded(child: WindowDragArea(shell: shell, child: Align(alignment: Alignment.centerLeft, child: leading ?? const SizedBox.expand()))),
           ...actions,
           const SizedBox(width: 4),
-          WindowButtons(shell: shell, dark: dark),
+          // macOS garde ses propres boutons, à gauche.
+          if (!Sys.mac) WindowButtons(shell: shell, dark: dark),
           const SizedBox(width: 7),
         ]),
       );
@@ -30,7 +32,7 @@ class TitleBar extends StatelessWidget {
 
 class WindowDragArea extends StatelessWidget {
   const WindowDragArea({super.key, required this.shell, required this.child});
-  final WindowsShell shell;
+  final AppShell shell;
   final Widget child;
 
   List<MenuEntry> _menu() => [
@@ -56,7 +58,7 @@ class WindowDragArea extends StatelessWidget {
 /// Bandes invisibles du bord haut : la barre dessinée recouvre la zone de redimensionnement de Windows.
 class TopResizeEdge extends StatelessWidget {
   const TopResizeEdge({super.key, required this.shell});
-  final WindowsShell shell;
+  final AppShell shell;
   @override
   Widget build(BuildContext context) => ValueListenableBuilder(
         valueListenable: shell.maximized,
@@ -71,7 +73,7 @@ class TopResizeEdge extends StatelessWidget {
 
 class WindowButtons extends StatelessWidget {
   const WindowButtons({super.key, required this.shell, this.dark = false});
-  final WindowsShell shell;
+  final AppShell shell;
   final bool dark;
 
   @override

@@ -2,6 +2,8 @@ import 'dart:ffi';
 
 import 'package:ffi/ffi.dart';
 
+import 'native.dart';
+
 final _k = DynamicLibrary.open('kernel32.dll');
 final _createJob = _k.lookupFunction<IntPtr Function(Pointer, Pointer), int Function(Pointer, Pointer)>('CreateJobObjectW');
 final _setInfo = _k.lookupFunction<Int32 Function(IntPtr, Int32, Pointer, Uint32), int Function(int, int, Pointer, int)>('SetInformationJobObject');
@@ -15,11 +17,11 @@ final _setAttributes = _k.lookupFunction<Int32 Function(Pointer<Utf16>, Uint32),
 
 /// Groupe de processus Windows. yt-dlp lance d'autres programmes : fermer le groupe les arrête
 /// tous, y compris si l'application plante (le système referme alors le groupe lui-même).
-final class ProcessGroup {
-  ProcessGroup._(this._job);
+final class JobGroup implements ProcessGroup {
+  JobGroup._(this._job);
 
   /// Rattache un programme qui vient d'être lancé ; null si Windows refuse (programme déjà terminé).
-  static ProcessGroup? attach(int pid) {
+  static JobGroup? attach(int pid) {
     final job = _createJob(nullptr, nullptr);
     if (job == 0) return null;
     // JOBOBJECT_EXTENDED_LIMIT_INFORMATION (64 bits) : 144 octets, LimitFlags au 16e.
@@ -30,17 +32,19 @@ final class ProcessGroup {
     final process = _openProcess(0x0101, 0, pid); // PROCESS_SET_QUOTA | PROCESS_TERMINATE
     final assigned = configured && process != 0 && _assign(job, process) != 0;
     if (process != 0) _close(process);
-    if (assigned) return ProcessGroup._(job);
+    if (assigned) return JobGroup._(job);
     _close(job);
     return null;
   }
 
   int _job;
 
+  @override
   void kill() {
     if (_job != 0) _terminate(_job, 1);
   }
 
+  @override
   void close() {
     if (_job != 0) _close(_job);
     _job = 0;

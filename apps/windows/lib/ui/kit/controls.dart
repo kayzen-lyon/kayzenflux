@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 
+import '../../services/system.dart';
 import 'theme.dart';
 
 typedef PressState = ({bool hover, bool focus, bool down, bool enabled});
@@ -352,7 +353,7 @@ class Kbd extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 1.5),
         decoration: BoxDecoration(color: context.c.surface, borderRadius: BorderRadius.circular(6), border: Border.all(color: context.c.hairline)),
-        child: Text(text, style: context.t.meta.copyWith(fontSize: 11.5, color: color ?? context.c.body)),
+        child: Text(Sys.keys(text), style: context.t.meta.copyWith(fontSize: 11.5, color: color ?? context.c.body)),
       );
 }
 

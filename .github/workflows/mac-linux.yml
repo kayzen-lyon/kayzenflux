@@ -1,0 +1,177 @@
+# Fabrique et vérifie l'application Flutter pour macOS et Linux (apps/windows, code commun aux trois systèmes).
+#   linux        : analyse, essais avec le vrai moteur, AppImage et .deb (Ubuntu 22.04)
+#   linux-essai  : installation et ouverture réelle sur d'autres distributions, captures d'écran
+#   mac          : essais avec le vrai moteur, une image disque par processeur, ouverture réelle
+#   publier      : brouillon de version GitHub mac-linux-vX, à relire puis publier
+name: mac-linux
+
+on:
+  workflow_dispatch:
+    inputs:
+      draft_release:
+        description: Créer un brouillon de version GitHub avec les fichiers macOS et Linux
+        type: boolean
+        default: false
+  push:
+    branches: ['feat/mac-linux*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mac-linux-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FLUTTER: 3.50.4
+
+jobs:
+  linux:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/cache@v4
+        with: { path: ~/flutter, key: 'flutter-${{ env.FLUTTER }}-linux' }
+      - name: Flutter et bibliothèques
+        run: |
+          sudo apt-get update -q && sudo apt-get install -yq --no-install-recommends clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev libmpv-dev patchelf ffmpeg >/dev/null
+          [ -d ~/flutter/bin ] || git clone -q --depth 1 -b $FLUTTER https://github.com/flutter/flutter.git ~/flutter
+          echo ~/flutter/bin >> "$GITHUB_PATH"
+      - name: Tests du cœur
+        working-directory: packages/flux_core
+        run: flutter --disable-analytics && dart pub get && dart test
+      - name: Analyse
+        working-directory: apps/windows
+        run: flutter pub get && flutter analyze lib test
+      - name: Moteur
+        working-directory: apps/windows
+        run: node tool/fetch-tools.mjs linux-x64 && bash tool/essai-medias.sh "$PWD/packaging/tools/bin" /tmp/medias
+      - name: Compiler
+        working-directory: apps/windows
+        run: flutter build linux --release
+      - name: Essais avec le vrai moteur
+        working-directory: apps/windows
+        env: { KAYZEN_MEDIA_DIR: /tmp/medias }
+        run: KAYZEN_BIN_DIR="$PWD/packaging/tools/bin" flutter test
+      - name: AppImage et .deb
+        if: '!cancelled()'
+        working-directory: apps/windows
+        run: bash tool/package-linux.sh
+      - uses: actions/upload-artifact@v4
+        if: '!cancelled()'
+        with: { name: kayzen-flux-linux, path: apps/windows/packaging/release/*, if-no-files-found: error, compression-level: 0 }
+      - uses: actions/upload-artifact@v4
+        with: { name: medias, path: /tmp/medias/court.mp4, retention-days: 1 }
+
+  linux-essai:
+    needs: linux
+    if: '!cancelled()'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { image: 'ubuntu:22.04', format: deb }
+          - { image: 'ubuntu:24.04', format: deb }
+          - { image: 'debian:12', format: deb }
+          - { image: 'debian:12', format: AppImage }
+          - { image: 'fedora:latest', format: AppImage }
+    container: { image: '${{ matrix.image }}' }
+    steps:
+      - name: Bureau minimal
+        run: |
+          if command -v apt-get; then
+            export DEBIAN_FRONTEND=noninteractive; apt-get update -q
+            apt-get install -yq --no-install-recommends ca-certificates curl git xvfb openbox xdotool imagemagick python3 libgl1-mesa-dri fonts-dejavu-core dbus >/dev/null
+            [ ${{ matrix.format }} = deb ] || apt-get install -yq --no-install-recommends libgtk-3-0 libegl1 libgl1 libasound2 >/dev/null
+          else
+            dnf install -yq git curl xorg-x11-server-Xvfb openbox xdotool ImageMagick python3 gtk3 mesa-dri-drivers mesa-libEGL mesa-libGL alsa-lib procps-ng dejavu-sans-fonts >/dev/null
+          fi
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: kayzen-flux-linux, path: fichiers }
+      - uses: actions/download-artifact@v4
+        with: { name: medias, path: medias }
+      - name: Installer, ouvrir, télécharger
+        shell: bash
+        env:
+          KAYZEN_ETAPES: ${{ vars.ETAPES_LINUX }}
+        run: |
+          if [ ${{ matrix.format }} = deb ]; then
+            # Passage depuis la 1.0 en ligne, puis désinstallation à la fin.
+            curl -fsSL -o ancien.deb https://flux.kayzen-lyon.com/telechargements/kayzen-flux-1.0.0-linux-amd64.deb
+            apt-get install -yq --no-install-recommends ./ancien.deb >/dev/null && ls -l /usr/bin/kayzen-flux
+            apt-get install -yq --no-install-recommends ./fichiers/*.deb | tail -2
+            ls -l /usr/bin/kayzen-flux; readlink -e /usr/bin/kayzen-flux
+            exe=/usr/bin/kayzen-flux
+          else
+            chmod +x fichiers/*.AppImage; export APPIMAGE_EXTRACT_AND_RUN=1; exe=$(ls "$PWD"/fichiers/*.AppImage)
+          fi
+          bash apps/windows/tool/essai-linux.sh "$exe" medias captures; code=$?
+          if [ ${{ matrix.format }} = deb ]; then apt-get remove -yq kayzen-flux >/dev/null; [ ! -e /usr/bin/kayzen-flux ] && [ ! -e /opt/kayzen-flux ] || { echo "Désinstallation incomplète"; exit 1; }; fi
+          exit $code
+      - id: nom
+        if: '!cancelled()'
+        shell: bash
+        run: echo "n=$(echo '${{ matrix.image }}-${{ matrix.format }}' | tr ':' '-')" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        if: '!cancelled()'
+        with: { name: 'captures-${{ steps.nom.outputs.n }}', path: captures }
+
+  mac:
+    runs-on: macos-15
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/cache@v4
+        with: { path: ~/flutter, key: 'flutter-${{ env.FLUTTER }}-mac' }
+      - name: Flutter
+        run: |
+          [ -d ~/flutter/bin ] || git clone -q --depth 1 -b $FLUTTER https://github.com/flutter/flutter.git ~/flutter
+          echo ~/flutter/bin >> "$GITHUB_PATH"
+          python3 -m pip install -q --break-system-packages dmgbuild==1.6.7
+      - name: Compiler
+        working-directory: apps/windows
+        run: flutter --disable-analytics && flutter pub get && flutter build macos --release
+      - name: Image disque pour Mac Intel
+        working-directory: apps/windows
+        run: node tool/fetch-tools.mjs mac-x64 && bash tool/package-mac.sh x64
+      - name: Image disque pour Mac Apple
+        working-directory: apps/windows
+        run: node tool/fetch-tools.mjs mac-arm64 && bash tool/package-mac.sh arm64 && bash tool/package-mac.sh flux
+      - uses: actions/upload-artifact@v4
+        with: { name: kayzen-flux-mac, path: apps/windows/packaging/release/*, if-no-files-found: error, compression-level: 0 }
+      - name: Essais avec le vrai moteur
+        working-directory: apps/windows
+        run: |
+          bash tool/essai-medias.sh "$PWD/packaging/tools/bin" /tmp/medias
+          KAYZEN_MEDIA_DIR=/tmp/medias KAYZEN_BIN_DIR="$PWD/packaging/tools/bin" flutter test
+      - name: Ouverture réelle depuis l'image disque
+        if: '!cancelled()'
+        run: bash apps/windows/tool/essai-mac.sh apps/windows/packaging/release/*-arm64.dmg /tmp/medias captures
+      - uses: actions/upload-artifact@v4
+        if: '!cancelled()'
+        with: { name: captures-mac, path: captures }
+
+  publier:
+    if: github.event_name == 'workflow_dispatch' && inputs.draft_release
+    needs: [linux, linux-essai, mac]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: kayzen-flux-*, path: fichiers, merge-multiple: true }
+      - name: Brouillon de version GitHub (à relire puis publier)
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          v=$(sed -n 's/^version: *\([0-9.]*\).*/\1/p' apps/windows/pubspec.yaml)
+          (cd fichiers && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt)
+          gh release create "mac-linux-v$v" fichiers/* --draft --latest=false --target "$GITHUB_SHA" --title "KAYZEN Flux $v pour macOS et Linux" --notes-file "docs/versions/mac-linux-$v.md"

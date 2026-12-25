@@ -8,7 +8,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flux_core/flux_core.dart';
 import 'package:path/path.dart' as p;
 
+import 'appimage.dart';
 import 'paths.dart';
+import 'system.dart';
 
 /// Mise à jour de l'application. Rien n'est contacté sans l'accord de l'utilisateur.
 final class UpdateService {
@@ -19,6 +21,12 @@ final class UpdateService {
   final String feed;
   final HttpClient Function() clientFactory;
   final ValueNotifier<UpdateState> state;
+
+  /// Vrai si l'application se remplace elle-même. Sinon (macOS sans signature, paquet .deb), elle
+  /// annonce la version et mène à la page de téléchargement.
+  late final bool installs = Sys.windows || (Sys.linux && appImage != null);
+
+  static final _file = Sys.windows ? (feed: 'latest.yml', extension: '.exe') : Sys.mac ? (feed: 'macos.yml', extension: '.dmg') : (feed: 'latest-linux.yml', extension: '.AppImage');
   Timer? _timer;
   bool _busy = false;
   String? _installer;
@@ -41,9 +49,13 @@ final class UpdateService {
     state.value = state.value.next(UpdateStatus.checking);
     final client = clientFactory()..connectionTimeout = const Duration(seconds: 20);
     try {
-      final m = parseManifest(await _text(client, Uri.parse(feed).resolve('latest.yml')), base: feed);
+      final m = parseManifest(await _text(client, Uri.parse(feed).resolve(_file.feed)), base: feed, extension: _file.extension);
       if (!isNewer(m.version, paths.version)) {
         state.value = state.value.next(UpdateStatus.upToDate, at: DateTime.now());
+        return;
+      }
+      if (!installs) {
+        state.value = state.value.next(UpdateStatus.available, version: m.version, at: DateTime.now());
         return;
       }
       state.value = state.value.next(UpdateStatus.downloading, version: m.version, percent: 0, at: DateTime.now());
@@ -73,7 +85,7 @@ final class UpdateService {
     final dir = Directory(paths.updates);
     if (await dir.exists()) await dir.delete(recursive: true);
     await dir.create(recursive: true);
-    final file = File(p.join(dir.path, 'kayzen-flux-${m.version}.exe')), part = File('${file.path}.part');
+    final file = File(p.join(dir.path, 'kayzen-flux-${m.version}${_file.extension}')), part = File('${file.path}.part');
     final req = await client.getUrl(m.url);
     final res = await req.close();
     // Une redirection vers l'hébergeur reste acceptée si elle est en https ; l'empreinte décide de toute façon.
@@ -125,7 +137,25 @@ final class UpdateService {
   Future<bool> install({required bool restart}) async {
     final exe = _installer;
     if (exe == null || !await verify()) return false;
+    if (appImage case final current? when Sys.linux) return _replaceAppImage(exe, current, restart);
     await Process.start(exe, ['--updated', if (restart) '--force-run' else '/S'], mode: ProcessStartMode.detached);
+    return true;
+  }
+
+  /// Remplace le fichier AppImage. L'ancien reste utilisable jusqu'au renommage, qui est immédiat.
+  Future<bool> _replaceAppImage(String fresh, String current, bool restart) async {
+    final part = File('$current.nouveau');
+    try {
+      await File(fresh).copy(part.path);
+      if ((await Process.run('/bin/chmod', ['755', part.path])).exitCode != 0) throw FileSystemException('chmod', part.path);
+      await part.rename(current);
+    } on FileSystemException {
+      if (await part.exists()) await part.delete();
+      return false;
+    }
+    await Directory(paths.updates).delete(recursive: true).catchError((_) => Directory(paths.updates));
+    // La nouvelle version attend la fin de celle-ci : une seule fenêtre peut être ouverte.
+    if (restart) await Process.start('/bin/sh', ['-c', r'while kill -0 "$1" 2>/dev/null; do sleep 0.2; done; exec "$0"', current, '$pid'], mode: ProcessStartMode.detached);
     return true;
   }
 

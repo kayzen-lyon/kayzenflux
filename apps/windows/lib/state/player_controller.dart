@@ -10,13 +10,14 @@ import 'package:media_kit_video/media_kit_video.dart';
 import '../services/library_service.dart';
 import '../services/settings_service.dart';
 import '../services/shell.dart';
+import '../services/system.dart';
 
 /// Lecteur local avec file d'écoute, reprise et choix des pistes.
 final class PlayerController {
   PlayerController(this._playback, this._settings, this._shell, {required this.onError});
   final PlaybackService _playback;
   final SettingsService _settings;
-  final WindowsShell _shell;
+  final AppShell _shell;
   final void Function(String message) onError;
 
   Player? _player;
@@ -44,7 +45,9 @@ final class PlayerController {
 
   Player _open() {
     if (_player != null) return _player!;
-    MediaKit.ensureInitialized();
+    // Sous Linux, la bibliothèque de lecture est livrée à côté du programme.
+    final own = File(p.join(p.dirname(Platform.resolvedExecutable), 'lib', 'libmpv.so.1'));
+    MediaKit.ensureInitialized(libmpv: Sys.linux && own.existsSync() ? own.path : null);
     final p = _player = Player(configuration: const PlayerConfiguration(title: 'KAYZEN Flux', logLevel: MPVLogLevel.error));
     video = VideoController(p);
     volume.value = _settings.value.volume;
@@ -100,7 +103,7 @@ final class PlayerController {
     try {
       if (_silent && p.platform is NativePlayer) await (p.platform! as NativePlayer).setProperty('ao', 'null');
       final at = Duration(milliseconds: (_playback.resumeAt(item.id) * 1000).round());
-      await p.open(Media(Uri.file(item.filePath, windows: true).toString(), start: at > Duration.zero ? at : null));
+      await p.open(Media(Uri.file(item.filePath, windows: Sys.windows).toString(), start: at > Duration.zero ? at : null));
       await p.setVolume(muted.value ? 0 : _loudness(volume.value));
       await p.setRate(rate.value);
     } finally {

@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flux_core/flux_core.dart';
 
 import '../services/engine_service.dart';
+import '../services/system.dart';
 import '../state/app.dart';
 import 'dialogs/help.dart';
 import 'kit/controls.dart';
@@ -85,7 +86,7 @@ class _AppFrameState extends ConsumerState<AppFrame> {
             FluxButton.primary('Continuer en arrière-plan', autofocus: true, onPressed: () => Navigator.of(context).pop(CloseAction.background)),
           ],
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('KAYZEN Flux peut continuer près de l’horloge. Si vous quittez, les téléchargements reprendront au prochain démarrage.', style: context.t.base.copyWith(color: context.c.body)),
+            Text('KAYZEN Flux peut continuer ${Sys.background}. Si vous quittez, les téléchargements reprendront au prochain démarrage.', style: context.t.base.copyWith(color: context.c.body)),
             const SizedBox(height: 10),
             ToggleRow(label: 'Retenir mon choix', hint: 'Modifiable dans Paramètres.', value: remember, inset: 0, onChanged: (v) => set(() => remember = v)),
           ]),
@@ -102,7 +103,7 @@ class _AppFrameState extends ConsumerState<AppFrame> {
   bool _key(KeyEvent e) {
     if (e is! KeyDownEvent || !mounted || _covered) return false;
     final k = HardwareKeyboard.instance, key = e.logicalKey;
-    if (k.isControlPressed && !k.isAltPressed) {
+    if ((Sys.mac ? k.isMetaPressed : k.isControlPressed) && !k.isAltPressed) {
       if (key == LogicalKeyboardKey.keyK) {
         app.go(AppPage.home);
         app.home.focus.requestFocus();
@@ -224,7 +225,7 @@ class _AppFrameState extends ConsumerState<AppFrame> {
                     ]),
                   ),
                 ]),
-                Positioned(top: 0, left: 0, right: 0, child: TopResizeEdge(shell: app.shell)),
+                if (Sys.windows) Positioned(top: 0, left: 0, right: 0, child: TopResizeEdge(shell: app.shell)),
                 if (_dropping) const Positioned.fill(child: _DropOverlay()),
               ]),
             ),
@@ -306,14 +307,15 @@ class Sidebar extends ConsumerWidget {
         WindowDragArea(
           shell: app.shell,
           child: SizedBox(
-            height: 84,
+            // Sous macOS, les boutons de fenêtre du système occupent le haut de la colonne.
+            height: Sys.mac ? 104 : 84,
             child: ClipRect(
               child: OverflowBox(
                 alignment: Alignment.centerLeft,
                 minWidth: 0,
                 maxWidth: 246,
                 child: Padding(
-                  padding: EdgeInsets.only(left: compact ? 17 : 22, top: 8),
+                  padding: EdgeInsets.only(left: compact ? 17 : 22, top: Sys.mac ? 32 : 8),
                   child: Row(mainAxisSize: MainAxisSize.min, children: [
                     Image.asset('assets/images/flux-mark-light.png', height: 32, width: 32, fit: BoxFit.contain, filterQuality: FilterQuality.medium, excludeFromSemantics: true),
                     if (!compact) ...[

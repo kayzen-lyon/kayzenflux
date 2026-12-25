@@ -53,7 +53,7 @@ final class LibraryService {
       final f = File(item.filePath);
       if (await f.exists()) await f.delete();
     } on FileSystemException {
-      throw const FluxException('delete', 'Windows refuse de supprimer ce fichier. Fermez les programmes qui l’utilisent, puis réessayez.');
+      throw const FluxException('delete', 'Le système refuse de supprimer ce fichier. Fermez les programmes qui l’utilisent, puis réessayez.');
     }
     await remove([item.id]);
   }
