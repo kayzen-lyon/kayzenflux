@@ -1,0 +1,14 @@
+[
+  {
+    "input": "C:\\a.transcription.md",
+    "output": "C:\\a.resume.md"
+  },
+  {
+    "input": "C:\\a.md",
+    "output": "C:\\a.resume.md"
+  },
+  {
+    "input": "C:\\a",
+    "output": "C:\\a.resume.md"
+  }
+]

@@ -1,0 +1,6 @@
+[
+  {
+    "input": "# T\n\nSource : s  \nLangue : fr\n\n> n\n\n**[00:01]** Bonjour & bienvenue à tous\n\n**[00:40]** La suite\n",
+    "output": "[00:01] Bonjour & bienvenue à tous\n[00:40] La suite"
+  }
+]

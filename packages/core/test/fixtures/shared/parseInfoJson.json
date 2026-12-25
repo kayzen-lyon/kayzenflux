@@ -1,0 +1,203 @@
+[
+  {
+    "input": "{",
+    "throws": true
+  },
+  {
+    "input": "{\"title\":\"sans id\"}",
+    "throws": true
+  },
+  {
+    "input": "[]",
+    "throws": true
+  },
+  {
+    "input": "{\"id\":\"abc\",\"title\":\"  Démo  \",\"uploader\":\"Chaîne\",\"duration\":125,\"extractor_key\":\"Vimeo\",\"webpage_url\":\"https://v.test/1\",\"thumbnail\":\"https://i.test/a.jpg\",\"license\":\"Creative Commons Attribution license (reuse allowed)\",\"formats\":[{\"format_id\":\"1\",\"height\":1080,\"vcodec\":\"avc1\",\"acodec\":\"none\"},{\"format_id\":\"2\",\"vcodec\":\"none\",\"acodec\":\"opus\",\"abr\":129.5}]}",
+    "output": {
+      "id": "abc",
+      "title": "Démo",
+      "author": "Chaîne",
+      "durationSec": 125,
+      "thumbnail": "https://i.test/a.jpg",
+      "pageUrl": "https://v.test/1",
+      "site": "Vimeo",
+      "isPlaylist": false,
+      "entryCount": 1,
+      "maxHeight": 1080,
+      "bestAudioKbps": 130,
+      "hasAudio": true,
+      "hasVideo": true,
+      "drm": false,
+      "license": "Creative Commons Attribution license (reuse allowed)",
+      "isCreativeCommons": true
+    }
+  },
+  {
+    "input": "{\"id\":\"d\",\"formats\":[{\"ext\":\"mp4\",\"vcodec\":null,\"acodec\":null}]}",
+    "output": {
+      "id": "d",
+      "title": "Sans titre",
+      "author": null,
+      "durationSec": null,
+      "thumbnail": null,
+      "pageUrl": null,
+      "site": "Generic",
+      "isPlaylist": false,
+      "entryCount": 1,
+      "maxHeight": null,
+      "bestAudioKbps": null,
+      "hasAudio": true,
+      "hasVideo": true,
+      "drm": false,
+      "license": null,
+      "isCreativeCommons": false
+    }
+  },
+  {
+    "input": "{\"id\":\"a\",\"formats\":[{\"ext\":\"mp3\",\"vcodec\":\"none\",\"acodec\":\"mp3\"}]}",
+    "output": {
+      "id": "a",
+      "title": "Sans titre",
+      "author": null,
+      "durationSec": null,
+      "thumbnail": null,
+      "pageUrl": null,
+      "site": "Generic",
+      "isPlaylist": false,
+      "entryCount": 1,
+      "maxHeight": null,
+      "bestAudioKbps": null,
+      "hasAudio": true,
+      "hasVideo": false,
+      "drm": false,
+      "license": null,
+      "isCreativeCommons": false
+    }
+  },
+  {
+    "input": "{\"id\":\"pl\",\"_type\":\"playlist\",\"title\":\"Ma liste\",\"entries\":[{\"id\":\"a\"},{\"id\":\"b\"},null]}",
+    "output": {
+      "id": "pl",
+      "title": "Ma liste",
+      "author": null,
+      "durationSec": null,
+      "thumbnail": null,
+      "pageUrl": null,
+      "site": "Generic",
+      "isPlaylist": true,
+      "entryCount": 2,
+      "maxHeight": null,
+      "bestAudioKbps": null,
+      "hasAudio": true,
+      "hasVideo": true,
+      "drm": false,
+      "license": null,
+      "isCreativeCommons": false
+    }
+  },
+  {
+    "input": "{\"id\":\"p2\",\"_type\":\"playlist\",\"playlist_count\":40,\"entries\":[]}",
+    "output": {
+      "id": "p2",
+      "title": "Sans titre",
+      "author": null,
+      "durationSec": null,
+      "thumbnail": null,
+      "pageUrl": null,
+      "site": "Generic",
+      "isPlaylist": true,
+      "entryCount": 40,
+      "maxHeight": null,
+      "bestAudioKbps": null,
+      "hasAudio": true,
+      "hasVideo": true,
+      "drm": false,
+      "license": null,
+      "isCreativeCommons": false
+    }
+  },
+  {
+    "input": "{\"id\":\"x\",\"has_drm\":true,\"formats\":[]}",
+    "output": {
+      "id": "x",
+      "title": "Sans titre",
+      "author": null,
+      "durationSec": null,
+      "thumbnail": null,
+      "pageUrl": null,
+      "site": "Generic",
+      "isPlaylist": false,
+      "entryCount": 1,
+      "maxHeight": null,
+      "bestAudioKbps": null,
+      "hasAudio": true,
+      "hasVideo": false,
+      "drm": true,
+      "license": null,
+      "isCreativeCommons": false
+    }
+  },
+  {
+    "input": "{\"id\":\"x\",\"formats\":[{\"has_drm\":true},{\"has_drm\":true}]}",
+    "output": {
+      "id": "x",
+      "title": "Sans titre",
+      "author": null,
+      "durationSec": null,
+      "thumbnail": null,
+      "pageUrl": null,
+      "site": "Generic",
+      "isPlaylist": false,
+      "entryCount": 1,
+      "maxHeight": null,
+      "bestAudioKbps": null,
+      "hasAudio": true,
+      "hasVideo": false,
+      "drm": true,
+      "license": null,
+      "isCreativeCommons": false
+    }
+  },
+  {
+    "input": "{\"id\":\"x\",\"formats\":[{\"has_drm\":true},{\"has_drm\":false}]}",
+    "output": {
+      "id": "x",
+      "title": "Sans titre",
+      "author": null,
+      "durationSec": null,
+      "thumbnail": null,
+      "pageUrl": null,
+      "site": "Generic",
+      "isPlaylist": false,
+      "entryCount": 1,
+      "maxHeight": null,
+      "bestAudioKbps": null,
+      "hasAudio": true,
+      "hasVideo": false,
+      "drm": false,
+      "license": null,
+      "isCreativeCommons": false
+    }
+  },
+  {
+    "input": "{\"id\":\"v\",\"formats\":[]}",
+    "output": {
+      "id": "v",
+      "title": "Sans titre",
+      "author": null,
+      "durationSec": null,
+      "thumbnail": null,
+      "pageUrl": null,
+      "site": "Generic",
+      "isPlaylist": false,
+      "entryCount": 1,
+      "maxHeight": null,
+      "bestAudioKbps": null,
+      "hasAudio": true,
+      "hasVideo": false,
+      "drm": false,
+      "license": null,
+      "isCreativeCommons": false
+    }
+  }
+]

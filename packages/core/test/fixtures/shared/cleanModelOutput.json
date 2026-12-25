@@ -1,0 +1,14 @@
+[
+  {
+    "input": "<think>x</think> Bonjour ",
+    "output": "Bonjour"
+  },
+  {
+    "input": "<think>sans fin",
+    "output": ""
+  },
+  {
+    "input": " ok ",
+    "output": "ok"
+  }
+]

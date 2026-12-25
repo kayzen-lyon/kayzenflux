@@ -1,0 +1,40 @@
+[
+  {
+    "input": null,
+    "output": []
+  },
+  {
+    "input": {
+      "models": [
+        {
+          "name": "z:1",
+          "size": 5,
+          "details": {
+            "parameter_size": "7B"
+          }
+        },
+        {
+          "model": "a:2"
+        },
+        {
+          "name": "nomic-embed-text"
+        },
+        {
+          "name": "-bad"
+        }
+      ]
+    },
+    "output": [
+      {
+        "name": "a:2",
+        "sizeBytes": null,
+        "parameterSize": null
+      },
+      {
+        "name": "z:1",
+        "sizeBytes": 5,
+        "parameterSize": "7B"
+      }
+    ]
+  }
+]

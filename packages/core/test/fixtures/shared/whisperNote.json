@@ -1,0 +1,10 @@
+[
+  {
+    "input": "base",
+    "output": "Transcription automatique générée sur cet ordinateur par whisper.cpp (modèle base) : elle peut contenir des erreurs."
+  },
+  {
+    "input": "small",
+    "output": "Transcription automatique générée sur cet ordinateur par whisper.cpp (modèle small) : elle peut contenir des erreurs."
+  }
+]

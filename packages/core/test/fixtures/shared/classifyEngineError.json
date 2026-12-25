@@ -1,0 +1,86 @@
+[
+  {
+    "input": "This video is DRM protected",
+    "output": {
+      "code": "drm",
+      "message": "Ce contenu est protégé (DRM). KAYZEN Flux ne télécharge jamais de contenu chiffré."
+    }
+  },
+  {
+    "input": "Private video. Sign in if you have been granted access",
+    "output": {
+      "code": "private",
+      "message": "Cette vidéo est privée."
+    }
+  },
+  {
+    "input": "Sign in to confirm your age",
+    "output": {
+      "code": "age",
+      "message": "Contenu soumis à une restriction d’âge : non pris en charge."
+    }
+  },
+  {
+    "input": "Unsupported URL: https://x",
+    "output": {
+      "code": "unsupported",
+      "message": "Ce site n’est pas pris en charge."
+    }
+  },
+  {
+    "input": "HTTP Error 429: Too Many Requests",
+    "output": {
+      "code": "rate_limited",
+      "message": "Le site limite temporairement les requêtes. Réessayez dans quelques minutes."
+    }
+  },
+  {
+    "input": "Sign in to confirm you're not a bot. This helps protect our community",
+    "output": {
+      "code": "rate_limited",
+      "message": "Le site a temporairement bloqué les requêtes automatiques. Réessayez dans quelques minutes ou mettez à jour le moteur."
+    }
+  },
+  {
+    "input": "This video is available to members only. Join this channel",
+    "output": {
+      "code": "login",
+      "message": "Ce contenu nécessite un compte ou un abonnement : non pris en charge."
+    }
+  },
+  {
+    "input": "Video unavailable",
+    "output": {
+      "code": "unavailable",
+      "message": "Ce contenu n’existe plus ou est indisponible."
+    }
+  },
+  {
+    "input": "not available in your country",
+    "output": {
+      "code": "geo",
+      "message": "Contenu indisponible dans votre pays."
+    }
+  },
+  {
+    "input": "ffmpeg not found",
+    "output": {
+      "code": "ffmpeg",
+      "message": "Le composant de conversion (ffmpeg) est absent ou a échoué."
+    }
+  },
+  {
+    "input": "Unable to download webpage: timed out",
+    "output": {
+      "code": "network",
+      "message": "Problème de connexion. Vérifiez votre accès à Internet."
+    }
+  },
+  {
+    "input": "quelque chose d’inconnu",
+    "output": {
+      "code": "unknown",
+      "message": "Le téléchargement a échoué. Mettez le moteur à jour puis réessayez."
+    }
+  }
+]

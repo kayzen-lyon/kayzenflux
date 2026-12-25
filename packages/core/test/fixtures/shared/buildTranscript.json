@@ -1,0 +1,14 @@
+[
+  {
+    "input": "WEBVTT\n\n00:00:01.000 --> 00:00:03.000\n<c>Bonjour</c> &amp; bienvenue\n\n00:00:03.000 --> 00:00:05.000\nBonjour & bienvenue à tous\n\n00:00:40.500 --> 00:00:42.000\nLa suite\n",
+    "output": "# Titre\n\nSource : https://example.com  \nLangue : fr\n\n**[00:01]** Bonjour & bienvenue à tous\n\n**[00:40]** La suite\n"
+  },
+  {
+    "input": "﻿1\r\n00:00:01,000 --> 00:00:02,500\r\n{\\an8}Un\r\n\r\n2\r\n01:02:03,250 --> 01:02:05,000\r\nDeux\r\nlignes\r\n",
+    "output": "# Titre\n\nSource : https://example.com  \nLangue : fr\n\n**[00:01]** Un\n\n**[1:02:03]** Deux lignes\n"
+  },
+  {
+    "input": "",
+    "output": "# Titre\n\nSource : https://example.com  \nLangue : fr\n\n> note\n"
+  }
+]

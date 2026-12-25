@@ -1,0 +1,57 @@
+[
+  {
+    "input": 0,
+    "output": {
+      "engine": {
+        "url": "https://github.com/ggml-org/whisper.cpp/releases/download/b5454/whisper-bin-x64.zip",
+        "sha256": "6ba69e3482d7826214f90a6a9c84ca07782aec1e1d0c6a7c30c994fd5d816ccb"
+      },
+      "models": {
+        "base": {
+          "url": "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base.bin",
+          "sha256": "60ed5bc3dd14eea856493d334349b405782ddcaf0028d4b5df4088345fba2efe",
+          "label": "Base (multilingue)"
+        },
+        "small": {
+          "url": "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-small.bin",
+          "sha256": "1be3a9b2063867b937e64e2ec7483364a79917e157fa98c5d94b5c1fffea987b",
+          "label": "Small (multilingue)"
+        }
+      },
+      "languages": [
+        {
+          "id": "auto",
+          "label": "Détection automatique"
+        },
+        {
+          "id": "fr",
+          "label": "Français"
+        },
+        {
+          "id": "en",
+          "label": "Anglais"
+        },
+        {
+          "id": "es",
+          "label": "Espagnol"
+        },
+        {
+          "id": "de",
+          "label": "Allemand"
+        },
+        {
+          "id": "it",
+          "label": "Italien"
+        },
+        {
+          "id": "pt",
+          "label": "Portugais"
+        },
+        {
+          "id": "ar",
+          "label": "Arabe"
+        }
+      ]
+    }
+  }
+]

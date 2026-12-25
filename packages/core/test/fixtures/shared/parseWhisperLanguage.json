@@ -1,0 +1,10 @@
+[
+  {
+    "input": "whisper_full_with_state: auto-detected language: fr (p = 0.98)",
+    "output": "fr"
+  },
+  {
+    "input": "rien",
+    "output": null
+  }
+]

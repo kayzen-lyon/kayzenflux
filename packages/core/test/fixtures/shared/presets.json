@@ -1,0 +1,58 @@
+[
+  {
+    "input": "mp3-320",
+    "output": {
+      "kind": "audio",
+      "label": "MP3 (320 kbps)",
+      "hint": "Compatible partout. Qualité plafonnée par la source."
+    }
+  },
+  {
+    "input": "m4a",
+    "output": {
+      "kind": "audio",
+      "label": "M4A (AAC)",
+      "hint": "Idéal iPhone et Apple Music."
+    }
+  },
+  {
+    "input": "opus",
+    "output": {
+      "kind": "audio",
+      "label": "Opus (flux d’origine)",
+      "hint": "Souvent le flux audio d’origine, sans réencodage."
+    }
+  },
+  {
+    "input": "flac",
+    "output": {
+      "kind": "audio",
+      "label": "FLAC (conteneur)",
+      "hint": "Pour logiciels de montage ou DJ. N’ajoute aucune qualité à la source."
+    }
+  },
+  {
+    "input": "mp4-720",
+    "output": {
+      "kind": "video",
+      "label": "MP4 (720p)",
+      "hint": "Léger, pour téléphone."
+    }
+  },
+  {
+    "input": "mp4-1080",
+    "output": {
+      "kind": "video",
+      "label": "MP4 (1080p)",
+      "hint": "Full HD, compatible partout (H.264 privilégié)."
+    }
+  },
+  {
+    "input": "mp4-2160",
+    "output": {
+      "kind": "video",
+      "label": "MP4 (4K)",
+      "hint": "Meilleure définition disponible jusqu’à 2160p."
+    }
+  }
+]

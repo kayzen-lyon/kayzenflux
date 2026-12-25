@@ -1,0 +1,45 @@
+[
+  {
+    "input": {
+      "modelPath": "C:\\m.bin",
+      "wavPath": "C:\\a.wav",
+      "outputBase": "C:\\o",
+      "language": "fr",
+      "threads": 4
+    },
+    "output": [
+      "-m",
+      "C:\\m.bin",
+      "-f",
+      "C:\\a.wav",
+      "-l",
+      "fr",
+      "-t",
+      "4",
+      "-osrt",
+      "-of",
+      "C:\\o",
+      "-pp"
+    ]
+  },
+  {
+    "input": {
+      "modelPath": "C:\\m.bin",
+      "wavPath": "C:\\a.wav",
+      "outputBase": "C:\\o",
+      "language": "xx",
+      "threads": 4
+    },
+    "throws": true
+  },
+  {
+    "input": {
+      "modelPath": "m.bin",
+      "wavPath": "C:\\a.wav",
+      "outputBase": "C:\\o",
+      "language": "fr",
+      "threads": 4
+    },
+    "throws": true
+  }
+]

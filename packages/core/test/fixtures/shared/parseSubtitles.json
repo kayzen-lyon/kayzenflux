@@ -1,0 +1,40 @@
+[
+  {
+    "input": "WEBVTT\n\n00:00:01.000 --> 00:00:03.000\n<c>Bonjour</c> &amp; bienvenue\n\n00:00:03.000 --> 00:00:05.000\nBonjour & bienvenue à tous\n\n00:00:40.500 --> 00:00:42.000\nLa suite\n",
+    "output": [
+      {
+        "start": 1,
+        "text": "Bonjour & bienvenue"
+      },
+      {
+        "start": 3,
+        "text": "à tous"
+      },
+      {
+        "start": 40.5,
+        "text": "La suite"
+      }
+    ]
+  },
+  {
+    "input": "﻿1\r\n00:00:01,000 --> 00:00:02,500\r\n{\\an8}Un\r\n\r\n2\r\n01:02:03,250 --> 01:02:05,000\r\nDeux\r\nlignes\r\n",
+    "output": [
+      {
+        "start": 1,
+        "text": "Un"
+      },
+      {
+        "start": 3723.25,
+        "text": "Deux lignes"
+      }
+    ]
+  },
+  {
+    "input": "",
+    "output": []
+  },
+  {
+    "input": "texte sans horaire",
+    "output": []
+  }
+]

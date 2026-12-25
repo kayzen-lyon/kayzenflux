@@ -1,0 +1,222 @@
+[
+  {
+    "input": "",
+    "output": {
+      "ok": false
+    }
+  },
+  {
+    "input": "   ",
+    "output": {
+      "ok": false
+    }
+  },
+  {
+    "input": "https://example.com/watch?v=1",
+    "output": {
+      "ok": true,
+      "url": "https://example.com/watch?v=1",
+      "host": "example.com"
+    }
+  },
+  {
+    "input": " https://Example.COM ",
+    "output": {
+      "ok": true,
+      "url": "https://example.com/",
+      "host": "example.com"
+    }
+  },
+  {
+    "input": "https://example.com",
+    "output": {
+      "ok": true,
+      "url": "https://example.com/",
+      "host": "example.com"
+    }
+  },
+  {
+    "input": "http://example.com:8080/a?b=c#d",
+    "output": {
+      "ok": true,
+      "url": "http://example.com:8080/a?b=c#d",
+      "host": "example.com"
+    }
+  },
+  {
+    "input": "ftp://example.com/a",
+    "output": {
+      "ok": false
+    }
+  },
+  {
+    "input": "file:///etc/passwd",
+    "output": {
+      "ok": false
+    }
+  },
+  {
+    "input": "https://user:pass@example.com",
+    "output": {
+      "ok": false
+    }
+  },
+  {
+    "input": "https://user@example.com/a",
+    "output": {
+      "ok": false
+    }
+  },
+  {
+    "input": "http://127.0.0.1:8080/a.mp4",
+    "output": {
+      "ok": false
+    }
+  },
+  {
+    "input": "http://192.168.1.10/a",
+    "output": {
+      "ok": false
+    }
+  },
+  {
+    "input": "http://10.0.0.1/x",
+    "output": {
+      "ok": false
+    }
+  },
+  {
+    "input": "http://172.16.0.1/",
+    "output": {
+      "ok": false
+    }
+  },
+  {
+    "input": "http://172.32.0.1/",
+    "output": {
+      "ok": true,
+      "url": "http://172.32.0.1/",
+      "host": "172.32.0.1"
+    }
+  },
+  {
+    "input": "http://169.254.1.1/",
+    "output": {
+      "ok": false
+    }
+  },
+  {
+    "input": "http://0.0.0.0/",
+    "output": {
+      "ok": false
+    }
+  },
+  {
+    "input": "http://localhost/a",
+    "output": {
+      "ok": false
+    }
+  },
+  {
+    "input": "http://a.localhost/",
+    "output": {
+      "ok": false
+    }
+  },
+  {
+    "input": "http://[::1]/a",
+    "output": {
+      "ok": false
+    }
+  },
+  {
+    "input": "http://[fe80::1]/",
+    "output": {
+      "ok": false
+    }
+  },
+  {
+    "input": "http://[fd00::1]/",
+    "output": {
+      "ok": false
+    }
+  },
+  {
+    "input": "http://2130706433/",
+    "output": {
+      "ok": false
+    }
+  },
+  {
+    "input": "http://0x7f.1/",
+    "output": {
+      "ok": false
+    }
+  },
+  {
+    "input": "http://0177.0.0.1/",
+    "output": {
+      "ok": false
+    }
+  },
+  {
+    "input": "http://256.1.1.1/",
+    "output": {
+      "ok": false
+    }
+  },
+  {
+    "input": "--exec rm",
+    "output": {
+      "ok": false
+    }
+  },
+  {
+    "input": "pas une url",
+    "output": {
+      "ok": false
+    }
+  },
+  {
+    "input": "javascript:alert(1)",
+    "output": {
+      "ok": false
+    }
+  },
+  {
+    "input": "https://",
+    "output": {
+      "ok": false
+    }
+  },
+  {
+    "input": "https://example.com/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "output": {
+      "ok": false
+    }
+  },
+  {
+    "input": "https://example.com/été vidéo?q=a b",
+    "output": {
+      "ok": true,
+      "url": "https://example.com/%C3%A9t%C3%A9%20vid%C3%A9o?q=a%20b",
+      "host": "example.com"
+    }
+  },
+  {
+    "input": "https://example.com/a%20b/%C3%A9",
+    "output": {
+      "ok": true,
+      "url": "https://example.com/a%20b/%C3%A9",
+      "host": "example.com"
+    }
+  },
+  {
+    "input": "https://youtu.be/abc_DEF-123?t=10",
+    "output": {
+      "ok": true,
+      "url": "https://youtu.be/abc_DEF-123?t=10",
+      "host": "youtu.be"
+    }
+  }
+]
