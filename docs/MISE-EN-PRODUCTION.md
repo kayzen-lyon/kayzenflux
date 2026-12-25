@@ -15,11 +15,13 @@ Les étapes ci-dessous engagent ton nom ou des comptes à ton nom : c'est à toi
 ## Publier l'application Windows (2.x)
 
 1. Changer la version à trois endroits (la fabrication refuse des versions différentes) : `apps/windows/pubspec.yaml`, `apps/windows/packaging/package.json`, `appVersion` dans `apps/windows/lib/state/app.dart`. Écrire `docs/versions/X.Y.Z.md`.
-2. *Actions > release > Run workflow*. La chaîne teste, fabrique l'installeur, puis l'installe par-dessus la vraie 1.0 publiée (Windows Server 2022 et 2025, installation silencieuse, visible et dans un dossier personnalisé) et vérifie que les données sont intactes. Le brouillon n'est créé que si tout réussit, avec **le fichier testé**.
+2. Fusionner dans `main`, puis *Actions > release > Run workflow* **depuis `main`** (GitHub refuse de créer une version depuis une branche qui modifie la chaîne elle-même). La chaîne teste, fabrique l'installeur, puis l'installe par-dessus la vraie 1.0 publiée (Windows Server 2022 et 2025, installation silencieuse, visible et dans un dossier personnalisé) et vérifie que les données sont intactes. Le brouillon n'est créé que si tout réussit, avec **le fichier testé**.
 3. Publier le brouillon GitHub `vX.Y.Z`. Ne pas y ajouter de `.blockmap`.
 4. Mettre `WINDOWS_RELEASE` à `X.Y.Z` dans `apps/site/relais.js`, `VERSION_WINDOWS` dans `apps/site/src/donnees.mjs` et le lien de `apps/site/public/assets/config.js`, puis `node scripts/generer-pages.mjs` et `npx wrangler deploy` dans `apps/site`. À partir de là, les applications installées se voient proposer la mise à jour.
 5. *Actions > release* avec l'option `check_online` : une vraie 1.0 installée doit se mettre à jour toute seule depuis le site.
 6. **Retour en arrière** : `WINDOWS_RELEASE = null` et redéployer. Les mises à jour reviennent à la 1.0 conservée chez IONOS ; les postes déjà passés à la version suivante y restent.
+
+Attention à l'ordre : un envoi sur `main` redéploie aussi le site. Ne changer les numéros du site (étape 4) qu'une fois la version GitHub publiée.
 
 Le site (Cloudflare Worker) relaie `latest.yml` et l'installeur Windows depuis GitHub, le reste depuis IONOS. Rien n'est à déposer chez IONOS pour Windows.
 
