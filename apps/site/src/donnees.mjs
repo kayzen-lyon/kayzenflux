@@ -6,12 +6,10 @@ export const WWW = 'https://www.kayzen-lyon.com';
 export const SITE = 'https://flux.kayzen-lyon.com';
 export const DATE_MAJ = '25 décembre 2026';
 export const DATE_MAJ_ISO = '2026-12-25';
-/** Extension. */
+/** macOS, Linux et extension. */
 export const VERSION = '1.0.0';
 /** Windows, réécrite et publiée à part (voir relais.js). */
 export const VERSION_WINDOWS = '2.0.1';
-/** macOS et Linux, même application que Windows, publiée à part (voir relais.js). */
-export const VERSION_MAC_LINUX = '2.0.1';
 /** Android, publiée à part (voir relais.js). */
 export const VERSION_ANDROID = '1.0.1';
 

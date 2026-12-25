@@ -2,7 +2,7 @@
  * L'enveloppe (bandeau, en-tête, pied de page…) vient de gabarit.mjs ;
  * scripts/generer-pages.mjs assemble le tout dans public/. */
 import { ic } from './icones.mjs';
-import { DATE_MAJ, DATE_MAJ_ISO, ENTREPRISE, GITHUB, HEBERGEUR, LIENS_WWW, REGISTRAR, SITE, VERSION, VERSION_ANDROID, VERSION_MAC_LINUX, VERSION_WINDOWS, WWW } from './donnees.mjs';
+import { DATE_MAJ, DATE_MAJ_ISO, ENTREPRISE, GITHUB, HEBERGEUR, LIENS_WWW, REGISTRAR, SITE, VERSION, VERSION_ANDROID, VERSION_WINDOWS, WWW } from './donnees.mjs';
 
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 const texte = (html) => html.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
@@ -83,8 +83,8 @@ const FAQ = [
     a: 'Si vous avez accepté les mises à jour automatiques, l\'application vous la propose d\'elle-même. Sinon, téléchargez l\'installeur 2.0 et lancez-le : il remplace l\'ancienne version. Votre bibliothèque, vos réglages et vos abonnements sont repris, et une copie des anciens fichiers est conservée.',
   },
   {
-    q: 'L\'application est-elle la même sur Windows, macOS et Linux ?',
-    a: 'Oui, les trois ont la version 2.0, avec les mêmes fonctions. Seule différence : sur Mac et avec le paquet .deb de Linux, l\'application vous prévient d\'une nouvelle version et vous la téléchargez ici. Sur Android, l\'application reste en version 1.0, avec le téléchargement, la conversion et la bibliothèque.',
+    q: 'Les nouveautés de la 2.0 existent-elles sur macOS, Linux et Android ?',
+    a: 'Pas encore. La version 2.0 est réservée à Windows. Les autres systèmes restent en version 1.0, avec le téléchargement, la conversion et la bibliothèque.',
   },
   {
     q: 'Faut-il installer une application pour télécharger ?',
@@ -172,7 +172,7 @@ const IMG_BIBLIO = 'Bibliothèque de KAYZEN Flux sous Windows : courts-métrages
 const IMG_ABOS = 'Écran Abonnements de KAYZEN Flux sous Windows : les nouvelles vidéos d\'une chaîne suivie, chacune avec son bouton Télécharger';
 const IMG_TELE = 'Écran Téléchargements de KAYZEN Flux sous Windows : un téléchargement en cours avec sa progression, un bouton pause, et la liste des fichiers terminés';
 
-/* Nouveautés de la 2.0 : Windows, macOS et Linux (pas Android). */
+/* Nouveautés de la 2.0, propres à Windows : à étendre aux autres systèmes quand elles y seront. */
 const NOUVEAUTES = [
   ['Pause et reprise', 'Un téléchargement interrompu repart au même endroit, même après un redémarrage.'],
   ['Un extrait seulement', 'Indiquez un début et une fin : seul ce passage est récupéré.'],
@@ -249,8 +249,8 @@ const ligneTel = (titre, req, info, fichiers, boutons) =>
         </li>`;
 const telechargements = [
   ligneTel('Windows', 'Windows 10 et 11, 64 bits', `Version ${VERSION_WINDOWS}, 151 Mo. S'installe aussi par-dessus la version 1.0, en gardant vos données. <a href="${GITHUB.versions}" class="text-primary underline underline-offset-2">Nouveautés et empreinte du fichier</a>.`, `kayzen-flux-${VERSION_WINDOWS}-win-x64.exe`, lienTel('windows', 'Télécharger (.exe)')),
-  ligneTel('macOS', 'macOS 12 ou plus récent', `Version ${VERSION_MAC_LINUX}. Image disque pour Apple Silicon (M1 et suivants) ou Intel. Application non signée : voir la note ci-dessous pour le premier lancement.`, `kayzen-flux-${VERSION_MAC_LINUX}-mac-arm64.dmg, kayzen-flux-${VERSION_MAC_LINUX}-mac-x64.dmg`, lienTel('macArm', 'Apple Silicon') + lienTel('macIntel', 'Intel', false)),
-  ligneTel('Linux', 'x86_64', `Version ${VERSION_MAC_LINUX}. AppImage pour les distributions récentes, paquet .deb pour Debian 12, Ubuntu 22.04 ou plus récents.`, `kayzen-flux-${VERSION_MAC_LINUX}-linux-x86_64.AppImage, kayzen-flux-${VERSION_MAC_LINUX}-linux-amd64.deb`, lienTel('linuxAppImage', 'AppImage') + lienTel('linuxDeb', '.deb', false)),
+  ligneTel('macOS', 'macOS 12 ou plus récent', 'Image disque pour Apple Silicon (M1 et suivants) ou Intel. Application non signée : au premier lancement, faites clic droit sur KAYZEN Flux puis « Ouvrir ».', 'kayzen-flux-1.0.0-mac-arm64.dmg, kayzen-flux-1.0.0-mac-x64.dmg', lienTel('macArm', 'Apple Silicon') + lienTel('macIntel', 'Intel', false)),
+  ligneTel('Linux', 'x86_64', 'AppImage pour toutes les distributions, paquet .deb pour Debian et Ubuntu.', 'kayzen-flux-1.0.0-linux-x86_64.AppImage, kayzen-flux-1.0.0-linux-amd64.deb', lienTel('linuxAppImage', 'AppImage') + lienTel('linuxDeb', '.deb', false)),
   ligneTel('Android', 'Android 8 ou plus récent, ARM 64 bits', `Version ${VERSION_ANDROID}, 52 Mo. Installation hors Play Store, voir la note ci-dessous.`, `kayzen-flux-${VERSION_ANDROID}-android.apk`, lienTel('android', 'Télécharger (.apk)')),
   ligneTel('Extension Chrome, Edge, Brave', 'Navigateurs Chromium 111 ou plus récents', 'Installation manuelle en mode développeur, en attendant la publication sur les boutiques.', 'kayzen-flux-extension-chromium-1.0.0.zip', lienTel('chromium', 'Télécharger (.zip)')),
   ligneTel('Extension Firefox', 'Firefox 128 ou plus récent', 'Chargement manuel via about:debugging, en attendant la publication sur la boutique.', 'kayzen-flux-extension-firefox-1.0.0.zip', lienTel('firefox', 'Télécharger (.zip)')),
@@ -258,7 +258,6 @@ const telechargements = [
 
 const AIDE = [
   ['Avertissement Windows', 'L\'installeur n\'est pas encore signé : Windows SmartScreen peut afficher « Windows a protégé votre ordinateur ». Cliquez sur « Informations complémentaires », puis « Exécuter quand même ».'],
-  ['Premier lancement sur Mac', 'L\'application n\'est pas encore signée auprès d\'Apple : macOS la bloque la première fois. Ouvrez Réglages Système, puis « Confidentialité et sécurité », descendez et cliquez sur « Ouvrir quand même ».'],
   ['APK Android', 'L\'application n\'est pas sur le Play Store. Android vous demandera d\'autoriser l\'installation d\'applications depuis votre navigateur ; vous pourrez retirer cette autorisation ensuite.'],
   ['Extension', 'Les étapes pour Chrome, Edge et Firefox sont détaillées dans le <a href="/installer-extension" class="text-primary underline underline-offset-2">guide d\'installation de l\'extension</a>.'],
 ];
@@ -346,18 +345,18 @@ function accueil() {
 </section>
 <section id="telecharger" class="section-y scroll-mt-[calc(var(--topbanner-h)+var(--header-h)+16px)]" aria-labelledby="telecharger-title" data-reveal>
   <div class="max-w-7xl mx-auto px-6">
-    <div class="mb-10"><span class="${PILULE}">Télécharger</span><h2 id="telecharger-title" class="${H2}">Installer KAYZEN Flux</h2><p class="${LEAD}">Windows : version ${VERSION_WINDOWS}. macOS et Linux : version ${VERSION_MAC_LINUX}. Android : version ${VERSION_ANDROID}. Extension : version ${VERSION}. Page vérifiée le ${DATE_MAJ}. Tous les fichiers se téléchargent depuis ce site. Le téléchargement et la conversion de vos médias se font ensuite dans l'application.</p></div>
+    <div class="mb-10"><span class="${PILULE}">Télécharger</span><h2 id="telecharger-title" class="${H2}">Installer KAYZEN Flux</h2><p class="${LEAD}">Windows : version ${VERSION_WINDOWS}. Autres systèmes et extension : version ${VERSION}. Page vérifiée le ${DATE_MAJ}. Tous les fichiers se téléchargent depuis ce site. Le téléchargement et la conversion de vos médias se font ensuite dans l'application.</p></div>
     <ul class="space-y-4">
         ${telechargements}
     </ul>
-    <div class="mt-6 grid gap-4 sm:grid-cols-2">${aide}</div>
+    <div class="mt-6 grid gap-4 md:grid-cols-3">${aide}</div>
   </div>
 </section>
 <section id="fonctions" class="section-y surface-sunken scroll-mt-[calc(var(--topbanner-h)+var(--header-h)+16px)]" aria-labelledby="fonctions-title" data-reveal>
   <div class="max-w-7xl mx-auto px-6">
     <div class="mb-12"><span class="${PILULE}">Fonctions</span><h2 id="fonctions-title" class="${H2}">Le geste simple d'un convertisseur, sans ses défauts</h2><p class="${LEAD}">Toutes les fonctions sont gratuites, pour tout le monde. Une seule règle : vos médias ne quittent pas votre appareil.</p></div>
     <div class="grid gap-5 md:grid-cols-3">
-      ${carte('convertir', 'capture-convertisseur', IMG_CONVERTIR, '01 · Convertir', 'Des formats propres', 'MP3, M4A, Opus, FLAC et MP4 jusqu\'en 4K, et WAV sur ordinateur. Titre, artiste, pochette et chapitres intégrés, volume normalisé si vous le souhaitez.')}
+      ${carte('convertir', 'capture-convertisseur', IMG_CONVERTIR, '01 · Convertir', 'Des formats propres', 'MP3, M4A, Opus, FLAC et MP4 jusqu\'en 4K, et WAV sous Windows. Titre, artiste, pochette et chapitres intégrés, volume normalisé si vous le souhaitez.')}
       ${carte('bibliotheque', 'capture-bibliotheque', IMG_BIBLIO, '02 · Bibliothèque', 'Tout ce que vous avez récupéré, au même endroit', 'La bibliothèque est stockée sur cet ordinateur uniquement et se lit hors connexion.', coches(['Recherche, favoris, filtres audio ou vidéo', 'Lecteur intégré avec vitesse de lecture et mini-fenêtre', 'Export de l\'historique en un clic, suppression quand vous voulez']))}
       ${carte('abonnements', 'capture-abonnements', IMG_ABOS, '03 · Abonnements', 'Playlists et abonnements', 'Playlists jusqu\'à 5 000 éléments. Suivez une chaîne ou un podcast : les nouveautés arrivent toutes seules dans votre dossier, tant que l\'application est ouverte.')}
     </div>
@@ -367,9 +366,9 @@ function accueil() {
 <section id="windows" class="section-y scroll-mt-[calc(var(--topbanner-h)+var(--header-h)+16px)]" aria-labelledby="windows-title" data-reveal>
   <div class="max-w-7xl mx-auto px-6 grid gap-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
     <div>
-      <span class="${PILULE}">Version ${VERSION_WINDOWS} · Windows, macOS, Linux</span>
-      <h2 id="windows-title" class="${H2}">L'application pour ordinateur, entièrement réécrite</h2>
-      <p class="${LEAD}">Une interface refaite et de nouvelles fonctions, les mêmes sous Windows, macOS et Linux. Vos données de la version 1.0 sont reprises.</p>
+      <span class="${PILULE}">Version Windows ${VERSION_WINDOWS}</span>
+      <h2 id="windows-title" class="${H2}">L'application Windows, entièrement réécrite</h2>
+      <p class="${LEAD}">Un installeur presque deux fois plus léger, une interface refaite et des fonctions qui n'existent, pour l'instant, que sous Windows. Vos données de la version 1.0 sont reprises.</p>
       <div class="rv-pop mt-8 flex flex-col sm:flex-row gap-3">${btnPrincipal('/#telecharger', 'Télécharger pour Windows')}</div>
       <img src="/assets/capture-telechargements.webp" alt="${esc(IMG_TELE)}" width="1400" height="875" loading="lazy" decoding="async" class="rv-pop mt-8 w-full rounded-2xl border border-border" />
     </div>
@@ -590,7 +589,7 @@ function confidentialite() {
 <p>L'extension ne transmet aucune donnée à KAYZEN. Ses réglages et compteurs sont stockés dans votre navigateur. Pour sauter les segments sponsorisés, elle interroge SponsorBlock avec uniquement les 4 premiers caractères d'un hachage SHA-256 de l'identifiant de la vidéo.</p>
 <h2>5. Assistance et sous-traitants</h2>
 <p>KAYZEN Flux est gratuit et ne comporte aucun paiement : aucune donnée de paiement ni de facturation n'est traitée. Si vous écrivez à KAYZEN, votre adresse e-mail et votre message sont utilisés uniquement pour vous répondre (base légale : intérêt légitime), puis conservés au plus 3 ans après le dernier échange.</p>
-<p>Sous-traitants : Cloudflare, Inc. (hébergement du site), IONOS SARL (conservation de l'extension et des anciens installeurs, nom de domaine), GitHub, Inc. (conservation des installeurs Windows, macOS, Linux et Android, sans donnée de visiteur). Cloudflare, Inc. étant établie aux États-Unis, des données peuvent être transférées hors de l'Union européenne ; garanties applicables : certification de Cloudflare au cadre de protection des données UE–États-Unis (Data Privacy Framework) et clauses contractuelles types de la Commission européenne prévues par son accord de traitement des données (<a href="https://www.cloudflare.com/cloudflare-customer-dpa/">cloudflare.com/cloudflare-customer-dpa</a>).</p>
+<p>Sous-traitants : Cloudflare, Inc. (hébergement du site), IONOS SARL (conservation des installeurs macOS et Linux et de l'extension, nom de domaine), GitHub, Inc. (conservation des installeurs Windows et Android, sans donnée de visiteur). Cloudflare, Inc. étant établie aux États-Unis, des données peuvent être transférées hors de l'Union européenne ; garanties applicables : certification de Cloudflare au cadre de protection des données UE–États-Unis (Data Privacy Framework) et clauses contractuelles types de la Commission européenne prévues par son accord de traitement des données (<a href="https://www.cloudflare.com/cloudflare-customer-dpa/">cloudflare.com/cloudflare-customer-dpa</a>).</p>
 <h2>6. Vos droits</h2>
 <p>Vous disposez d'un droit d'accès, de rectification, d'effacement, de limitation, d'opposition et de portabilité. Écrivez à <a href="mailto:${ENTREPRISE.mail}">${ENTREPRISE.mail}</a>. Vous pouvez aussi saisir la CNIL (<a href="https://www.cnil.fr">www.cnil.fr</a>).</p>`;
   return pageTexte({
