@@ -12,6 +12,7 @@ import '../services/json_files.dart';
 import '../services/legacy_cleanup.dart';
 import '../services/library_service.dart';
 import '../services/ollama_client.dart';
+import '../services/page_service.dart';
 import '../services/paths.dart';
 import '../services/queue_service.dart';
 import '../services/settings_service.dart';
@@ -25,8 +26,12 @@ import 'home_controller.dart';
 import 'player_controller.dart';
 import 'toasts.dart';
 
-const appVersion = '2.0.0';
+const appVersion = '2.0.1';
 const siteUrl = 'https://flux.kayzen-lyon.com';
+const makerUrl = 'https://www.kayzen-lyon.com';
+
+/// Fiche Google de KAYZEN, ouverte sur la rédaction d'un avis.
+const reviewUrl = 'https://search.google.com/local/writereview?placeid=ChIJdbbhUlCV9EcR2b2AGbUul74';
 const repoUrl = 'https://github.com/kayzen-lyon/kayzenflux';
 const contactUrl = 'mailto:contact@kayzen-lyon.fr?subject=KAYZEN%20Flux';
 
@@ -36,7 +41,8 @@ enum AppPage {
   library('Bibliothèque'),
   convert('Convertir'),
   subscriptions('Abonnements'),
-  settings('Paramètres');
+  settings('Paramètres'),
+  about('À propos');
 
   const AppPage(this.label);
   final String label;
@@ -57,7 +63,7 @@ final class FluxApp {
     updates = UpdateService(paths);
     tags = TagService(engine, p.join(paths.dataDir, 'work'));
     player = PlayerController(playback, settings, shell, onError: toasts.error);
-    home = HomeController(engine, queue, settings);
+    home = HomeController(engine, queue, settings, PageService(engine));
     convert = ConvertController(engine, queue);
   }
 

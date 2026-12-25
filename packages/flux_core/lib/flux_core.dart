@@ -11,6 +11,8 @@ export 'src/engine/estimate.dart';
 export 'src/engine/feed.dart';
 export 'src/engine/filenames.dart';
 export 'src/engine/info.dart';
+export 'src/engine/page_scan.dart';
+export 'src/engine/platforms.dart';
 export 'src/engine/presets.dart';
 export 'src/engine/progress.dart';
 export 'src/engine/time.dart';

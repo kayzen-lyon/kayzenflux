@@ -482,7 +482,7 @@ final class QueueService {
     }
   }
 
-  Future<void> _download(Job job, _Running run) async {
+  Future<void> _download(Job job, _Running run, {bool again = false}) async {
     final spec = job.spec!, s = settings.value, id = job.id;
     final out = job.outputDir ?? s.downloadDir, temp = _temp(job);
     await Directory(temp).create(recursive: true);
@@ -575,6 +575,12 @@ final class QueueService {
         final failure = classifyEngineError(lastError ?? '');
         // Le message du moteur cite la vidéo : seul son code est journalisé.
         log?.call('yt-dlp : code ${r.code}, ${failure.code.name}');
+        // Un lien de fichier peut être refusé une fois, puis accepté : une seule nouvelle demande, après une pause.
+        if (failure.code == EngineErrorCode.refused && !again && !spec.live) {
+          _set(id, (j) => j.copyWith(phase: JobPhase.fetching, label: 'Nouvelle tentative', speed: () => null, eta: () => null));
+          await Future<void>.delayed(const Duration(seconds: 3));
+          return run.cancel.isCancelled ? null : _download(job, run, again: true);
+        }
         throw _EngineFailure(failure);
       }
     } else if (spec.playlist && received == 0) {

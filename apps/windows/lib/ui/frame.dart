@@ -12,6 +12,7 @@ import 'kit/controls.dart';
 import 'kit/dialog.dart';
 import 'kit/menu.dart';
 import 'kit/theme.dart';
+import 'pages/about_page.dart';
 import 'pages/convert_page.dart';
 import 'pages/downloads_page.dart';
 import 'pages/home_page.dart';
@@ -31,6 +32,7 @@ const pageIcons = {
   AppPage.convert: LucideIcons.arrowLeftRight,
   AppPage.subscriptions: LucideIcons.rss,
   AppPage.settings: LucideIcons.slidersHorizontal,
+  AppPage.about: LucideIcons.info,
 };
 final _pageKeys = {
   LogicalKeyboardKey.keyH: AppPage.home,
@@ -39,9 +41,10 @@ final _pageKeys = {
   LogicalKeyboardKey.keyC: AppPage.convert,
   LogicalKeyboardKey.keyA: AppPage.subscriptions,
   LogicalKeyboardKey.keyS: AppPage.settings,
+  LogicalKeyboardKey.keyI: AppPage.about,
 };
 const pageShortcuts = {
-  AppPage.home: 'G puis H', AppPage.downloads: 'G puis D', AppPage.library: 'G puis B', AppPage.convert: 'G puis C', AppPage.subscriptions: 'G puis A', AppPage.settings: 'G puis S',
+  AppPage.home: 'G puis H', AppPage.downloads: 'G puis D', AppPage.library: 'G puis B', AppPage.convert: 'G puis C', AppPage.subscriptions: 'G puis A', AppPage.settings: 'G puis S', AppPage.about: 'G puis I',
 };
 
 /// Cadre de l'application : barre latérale, page, lecteur, messages et raccourcis.
@@ -170,6 +173,7 @@ class _AppFrameState extends ConsumerState<AppFrame> {
         AppPage.convert => const ConvertPage(),
         AppPage.subscriptions => const SubscriptionsPage(),
         AppPage.settings => const SettingsPage(),
+        AppPage.about => const AboutPage(),
       };
 
   @override
@@ -338,8 +342,21 @@ class Sidebar extends ConsumerWidget {
               ),
           ]),
         ),
+        if (!compact)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 0, 12, 2),
+            child: Pressable(
+              onPressed: () => unawaited(app.shell.open(makerUrl)),
+              tooltip: 'Ouvrir www.kayzen-lyon.com',
+              focusColor: c.railInk,
+              builder: (context, s) => Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                child: Text('Réalisé par KAYZEN, Lyon', style: context.t.meta.copyWith(color: s.hover ? c.railInk : c.railMuted, decoration: s.hover ? TextDecoration.underline : null, decorationColor: c.railInk)),
+              ),
+            ),
+          ),
         Padding(
-          padding: EdgeInsets.fromLTRB(compact ? 0 : 22, 10, compact ? 0 : 16, 18),
+          padding: EdgeInsets.fromLTRB(compact ? 0 : 22, compact ? 10 : 4, compact ? 0 : 16, 18),
           child: Tooltip(
             message: 'Le téléchargement et la conversion se font sur cet ordinateur.',
             child: Row(mainAxisAlignment: compact ? MainAxisAlignment.center : MainAxisAlignment.start, children: [
@@ -374,6 +391,15 @@ class Sidebar extends ConsumerWidget {
               MenuAction('Vérifier maintenant', LucideIcons.refreshCw, app.subscriptions.items.value.any((s) => s.isActive) ? () => unawaited(checkAll(app)) : null),
             ],
           AppPage.settings => const <MenuEntry>[],
+          AppPage.about => [
+              const MenuSeparator(),
+              MenuAction('Rechercher une mise à jour', LucideIcons.refreshCw, () {
+                app.go(p);
+                unawaited(app.updates.check());
+              }),
+              MenuAction('Visiter www.kayzen-lyon.com', LucideIcons.globe, () => unawaited(app.shell.open(makerUrl))),
+              MenuAction('Laisser un avis Google', LucideIcons.star, () => unawaited(app.shell.open(reviewUrl))),
+            ],
         },
       ];
 }

@@ -1,6 +1,6 @@
 /// Traduit les messages du moteur en messages clairs, avec une action proposée.
 enum EngineErrorCode {
-  drm, private, unavailable, geo, age, login, unsupported, network, rateLimited, ffmpeg, format, disk, live, unknown
+  drm, private, unavailable, geo, age, login, blocked, refused, unsupported, network, rateLimited, ffmpeg, format, disk, live, unknown
 }
 
 /// Action proposée à côté du message d'erreur.
@@ -23,12 +23,14 @@ final _rules = <(RegExp, FriendlyError)>[
   (_r(r'not available in your country|geo.?restrict|blocked in your country'), const FriendlyError(EngineErrorCode.geo, 'Contenu indisponible dans votre pays.', ErrorAction.none)),
   (_r(r'confirm you.?re not a bot|not a robot|unusual traffic'), const FriendlyError(EngineErrorCode.rateLimited, 'Le site a temporairement bloqué les requêtes automatiques. Réessayez dans quelques minutes ou mettez à jour le moteur.', ErrorAction.updateEngine)),
   (_r(r'members[- ]only|join this channel|login required|requires (a )?login|sign in'), const FriendlyError(EngineErrorCode.login, 'Ce contenu nécessite un compte ou un abonnement : non pris en charge.', ErrorAction.none)),
+  (_r(r'cloudflare|anti-?bot|unable to download webpage: http error 403'), const FriendlyError(EngineErrorCode.blocked, 'Ce site refuse les programmes de téléchargement. KAYZEN Flux ne contourne pas ce blocage.', ErrorAction.none)),
   (_r(r'unsupported url|no suitable (info)?extractor'), const FriendlyError(EngineErrorCode.unsupported, 'Ce site n’est pas pris en charge.', ErrorAction.none)),
   (_r(r'requested format is not available'), const FriendlyError(EngineErrorCode.format, 'Aucune piste ne correspond au format choisi. Essayez un autre conteneur ou le codec automatique.', ErrorAction.none)),
   (_r(r'live event will begin|premieres in|this live event has ended'), const FriendlyError(EngineErrorCode.live, 'Ce direct n’est pas en cours pour le moment.', ErrorAction.retry)),
   (_r(r'http error 429|too many requests|rate.?limit'), const FriendlyError(EngineErrorCode.rateLimited, 'Le site limite temporairement les requêtes. Réessayez dans quelques minutes.', ErrorAction.retry)),
   (_r(r'video unavailable|has been removed|does not exist|404'), const FriendlyError(EngineErrorCode.unavailable, 'Ce contenu n’existe plus ou est indisponible.', ErrorAction.none)),
   (_r(r'ffmpeg|ffprobe'), const FriendlyError(EngineErrorCode.ffmpeg, 'Le composant de conversion (ffmpeg) est absent ou a échoué.', ErrorAction.retry)),
+  (_r(r'unable to download video data: http error 403'), const FriendlyError(EngineErrorCode.refused, 'Le site a refusé d’envoyer le fichier. Réessayez dans un instant, ou mettez à jour le moteur.', ErrorAction.updateEngine)),
   (_r(r'unable to download|timed out|connection|proxy|resolve host|network'), const FriendlyError(EngineErrorCode.network, 'Problème de connexion. Vérifiez votre accès à Internet.', ErrorAction.retry)),
 ];
 

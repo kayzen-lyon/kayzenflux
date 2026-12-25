@@ -32,7 +32,8 @@ L'application Windows n'utilise plus Electron ni React : elle est écrite en Dar
 | material_ui, cupertino_ui, listen | Composants d'interface | BSD-3-Clause | Embarqué |
 | lucide_icons_flutter (icônes Lucide) | Icônes | MIT (paquet), ISC (icônes) | Embarqué |
 | desktop_drop, clock, material_color_utilities | Glisser-déposer, horloge, couleurs | Apache-2.0 | Embarqué |
-| file_selector, cross_file, ffi, win32, crypto, path, intl, http, async, collection, characters, vector_math, package_info_plus, wakelock_plus | Utilitaires et accès à Windows | BSD-3-Clause | Embarqué |
+| html (Dart) | Lecture des pages web | MIT | Embarqué |
+| file_selector, cross_file, ffi, win32, crypto, path, intl, http, async, collection, characters, vector_math, package_info_plus, wakelock_plus, csslib | Utilitaires et accès à Windows | BSD-3-Clause | Embarqué |
 | xml, petitparser, yaml, image, archive, posix, safe_local_storage, synchronized, universal_platform, uri_parser, uuid | Utilitaires | MIT | Embarqué |
 | Bibliothèques Visual C++ (`msvcp140.dll`, `vcruntime140*.dll`) | Exécution | Conditions de redistribution Microsoft Visual Studio | Embarqué, non modifié |
 | electron-builder 26, NSIS | Fabrication de l'installeur | MIT, zlib/libpng | **Outil de fabrication** (NSIS : programme d'installation) |

@@ -1,7 +1,7 @@
 {
   "name": "@kayzen-flux/desktop",
   "productName": "KAYZEN Flux",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "KAYZEN Flux, téléchargeur et convertisseur multimédia local",
   "author": { "name": "KAYZEN EI", "email": "contact@kayzen-lyon.fr" },
   "homepage": "https://flux.kayzen-lyon.com",

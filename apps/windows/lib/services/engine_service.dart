@@ -99,14 +99,23 @@ final class EngineService {
     return r.code == 0 && RegExp(r'^\d{4}\.\d').hasMatch(v) ? v : null;
   }
 
-  Future<MediaInfo> fetchInfo(String url, {bool playlist = false}) async {
-    final args = buildInfoArgs(url, playlist: playlist, allowLocal: paths.allowLocal, denoPath: paths.deno);
+  Future<MediaInfo> fetchInfo(String url, {bool playlist = false, String? referer}) async {
+    final args = buildInfoArgs(url, playlist: playlist, allowLocal: paths.allowLocal, denoPath: paths.deno, referer: referer);
     await ensureReady();
     final r = await capture(paths.ytdlp, args, timeout: const Duration(seconds: 90));
     if (r.code != 0) throw _failure(r.err);
     final info = parseInfoJson(r.out);
     if (info.drm) throw FluxException('drm', classifyEngineError('drm').message);
     return info;
+  }
+
+  /// Page reçue par le moteur, telle quelle. `supported` : il y a reconnu un média.
+  Future<({String html, String url, bool supported})> fetchPage(String url, {String? referer}) async {
+    final args = buildPageArgs(url, allowLocal: paths.allowLocal, denoPath: paths.deno, referer: referer);
+    await ensureReady();
+    final r = await capture(paths.ytdlp, args, timeout: const Duration(seconds: 60));
+    final page = await Isolate.run(() => parseDumpedPage(r.out));
+    return (html: page?.html ?? '', url: page?.url ?? url, supported: r.code == 0);
   }
 
   Future<Feed> fetchFeed(String url, {int limit = 15}) async {

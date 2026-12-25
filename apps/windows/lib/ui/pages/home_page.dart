@@ -13,6 +13,7 @@ import '../kit/field.dart';
 import '../kit/menu.dart';
 import '../kit/theme.dart';
 import '../widgets.dart';
+import 'page_media_card.dart';
 
 class HomePage extends ConsumerWidget {
   const HomePage({super.key});
@@ -24,7 +25,7 @@ class HomePage extends ConsumerWidget {
     return ListenableBuilder(
       listenable: home,
       builder: (context, _) {
-        final idle = home.info == null && !home.loading && home.error == null;
+        final idle = home.info == null && home.page == null && !home.loading && home.error == null;
         return LayoutBuilder(
           builder: (context, box) => SingleChildScrollView(
             padding: EdgeInsets.fromLTRB(box.maxWidth < 560 ? 18 : 36, idle ? (box.maxHeight * 0.09).clamp(10, 90) : 10, box.maxWidth < 560 ? 18 : 36, 40),
@@ -47,6 +48,11 @@ class HomePage extends ConsumerWidget {
                         : const SizedBox(width: double.infinity),
                   ),
                   _UrlField(home: home, narrow: box.maxWidth < 560),
+                  if (home.page != null && !home.showsPage)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 12),
+                      child: Align(alignment: Alignment.centerLeft, child: FluxButton.ghost('Retour à la liste de la page', small: true, icon: LucideIcons.arrowLeft, onPressed: home.backToPage)),
+                    ),
                   const SizedBox(height: 18),
                   AnimatedSwitcher(
                     duration: context.motion(Motion.slow),
@@ -58,7 +64,9 @@ class HomePage extends ConsumerWidget {
                             ? _ErrorCard(home: home, app: app, key: const ValueKey('erreur'))
                             : home.info != null
                                 ? _ResultCard(home: home, app: app, key: ValueKey(home.info))
-                                : const SizedBox.shrink(),
+                                : home.page != null
+                                    ? PageMediaCard(home: home, app: app, key: ValueKey(home.page))
+                                    : const SizedBox.shrink(),
                   ),
                   if (active.isNotEmpty) ...[
                     const SizedBox(height: 30),
@@ -88,7 +96,7 @@ class _UrlField extends StatelessWidget {
       focusNode: home.focus,
       big: true,
       icon: LucideIcons.link,
-      placeholder: 'Adresse de la vidéo, du son ou de la playlist',
+      placeholder: 'Adresse d’une vidéo, d’un son, d’une playlist ou d’une page web',
       keyboard: TextInputType.url,
       onSubmitted: (_) => home.analyze(),
       suffix: Padding(
@@ -107,7 +115,7 @@ class _UrlField extends StatelessWidget {
     final button = SizedBox(
       height: 50,
       child: home.loading
-          ? FluxButton('Annuler', onPressed: () => home.reset(clearUrl: false))
+          ? FluxButton('Annuler', onPressed: home.cancel)
           : FluxButton.primary('Analyser', icon: LucideIcons.search, onPressed: () => home.analyze()),
     );
     return narrow
@@ -147,7 +155,7 @@ class _ErrorCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final update = home.errorCode == 'unknown' || home.errorCode == 'rateLimited';
-    final retry = !const {'drm', 'private', 'age', 'login', 'geo', 'unsupported', 'invalid_url'}.contains(home.errorCode);
+    final retry = !const {'drm', 'private', 'age', 'login', 'geo', 'blocked', 'unsupported', 'invalid_url'}.contains(home.errorCode);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Notice(home.error!, danger: true, icon: home.errorCode == 'drm' ? LucideIcons.lock : LucideIcons.triangleAlert),
       if (retry)

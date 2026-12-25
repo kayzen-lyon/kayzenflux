@@ -176,7 +176,7 @@ List<String> buildDownloadArgs(DownloadSpec s, EngineContext c) {
   if (c.fragments > 1 && !s.live) args.addAll(['-N', '${c.fragments.clamp(1, Limits.maxFragments)}']);
   if (c.limitRateBytes case final rate? when rate > 0) args.addAll(['--limit-rate', '$rate']);
   if (c.ffmpegLocation != null) args.addAll(['--ffmpeg-location', c.ffmpegLocation!]);
-  args.addAll([..._common(c.denoPath), '--', url]);
+  args.addAll([..._refererArgs(s.referer, c.allowLocal), ..._common(c.denoPath), '--', url]);
   return args;
 }
 
@@ -184,10 +184,22 @@ String _seconds(double s) => s == s.roundToDouble() ? '${s.round()}' : s.toStrin
 
 List<String> _common(String? deno) => deno == null ? const [] : ['--encoding', 'utf-8', '--js-runtimes', 'deno:$deno'];
 
+/// Certains lecteurs intégrés ne répondent que si la page qui les contient est annoncée, comme le fait un navigateur.
+List<String> _refererArgs(String? referer, bool allowLocal) => referer == null ? const [] : ['--add-headers', 'Referer:${_checkedUrl(referer, allowLocal)}'];
+
 /// Informations sur un lien, sans rien télécharger.
-List<String> buildInfoArgs(String url, {bool playlist = false, bool allowLocal = false, String? denoPath}) => [
+List<String> buildInfoArgs(String url, {bool playlist = false, bool allowLocal = false, String? denoPath, String? referer}) => [
       '--ignore-config', '--no-colors', '-J', '--no-warnings',
       playlist ? '--flat-playlist' : '--no-playlist',
+      ..._refererArgs(referer, allowLocal),
+      ..._common(denoPath),
+      '--', _checkedUrl(url, allowLocal),
+    ];
+
+/// Ouvre une page sans rien télécharger d'autre, et rend son contenu (voir [parseDumpedPage]).
+List<String> buildPageArgs(String url, {bool allowLocal = false, String? denoPath, String? referer}) => [
+      '--ignore-config', '--no-colors', '--no-warnings', '--simulate', '--no-quiet', '--no-playlist', '--dump-pages',
+      ..._refererArgs(referer, allowLocal),
       ..._common(denoPath),
       '--', _checkedUrl(url, allowLocal),
     ];

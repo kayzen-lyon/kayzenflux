@@ -1,11 +1,12 @@
 name: flux_core
 description: Cœur de KAYZEN Flux en Dart pur (aucun processus, aucune écriture de fichier).
-version: 2.0.0
+version: 2.0.1
 publish_to: none
 repository: https://github.com/kayzen-lyon/kayzenflux
 environment:
   sdk: ^3.14.4
 dependencies:
+  html: ^0.15.8
   xml: ^7.2.0
   yaml: ^3.1.4
 dev_dependencies:

@@ -37,6 +37,8 @@ class World {
   late WhisperService whisper;
   final starts = <String, List<int>>{};
   Map<String, String> pages = {};
+  /// Adresse -> numéros des demandes refusées (403).
+  final refused = <String, Set<int>>{};
   int delayMs = 0;
   final _liveStart = DateTime.now();
 
@@ -88,6 +90,10 @@ class World {
       final m = RegExp(r'bytes=(\d+)-(\d*)').firstMatch(q.headers.value('range') ?? '');
       final from = m == null ? 0 : int.parse(m[1]!), to = m == null || m[2]!.isEmpty ? bytes.length : int.parse(m[2]!) + 1;
       if (q.method == 'GET') (starts[path] ??= []).add(from);
+      if (q.method == 'GET' && (refused[path]?.contains(starts[path]!.length) ?? false)) {
+        res.statusCode = 403;
+        return;
+      }
       const types = {'.mp4': 'video/mp4', '.webm': 'video/webm', '.mp3': 'audio/mpeg', '.ts': 'video/mp2t'};
       res.headers.set('content-type', types[p.extension(path)] ?? 'application/octet-stream');
       res.headers.set('accept-ranges', 'bytes');
@@ -147,9 +153,25 @@ void main() {
     final d = await w.done(j.id);
     expect(File(d.files.single).existsSync(), isTrue);
     final item = w.library.items.value.single;
-    expect([item.title, item.preset, item.formatLabel, item.sizeBytes > 1000], ['Essai été 🎵', Preset.mp41080, 'MP4 · 1080p', true]);
+    expect([item.title, item.preset, item.formatLabel, item.sizeBytes > 1000], ['Essai été 🎵', Preset.mp41080, 'MP4 · 360p', true]);
     await Future<void>.delayed(const Duration(milliseconds: 300));
     expect(w.tempGone, isTrue);
+  }, skip: skip);
+
+  test('fichier refusé une fois : repris seul ; refusé deux fois : message juste', () async {
+    w.refused['court.mp4'] = {2};
+    final j = w.queue.enqueue(DownloadSpec(url: w.url('court.mp4'), preset: Preset.mp41080));
+    await w.done(j.id);
+    expect(w.starts['court.mp4'], hasLength(4));
+    w.starts.clear();
+    w.refused['court.mp4'] = {2, 4};
+    final k = w.queue.enqueue(DownloadSpec(url: w.url('court.mp4'), preset: Preset.mp41080));
+    final end = DateTime.now().add(const Duration(seconds: 60));
+    while (w.queue.byId(k.id)!.phase != JobPhase.error && DateTime.now().isBefore(end)) {
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+    }
+    expect(w.queue.byId(k.id)!.error, contains('refusé'));
+    expect(w.starts['court.mp4'], hasLength(4));
   }, skip: skip);
 
   test('pause, fermeture, reprise au même endroit', () async {

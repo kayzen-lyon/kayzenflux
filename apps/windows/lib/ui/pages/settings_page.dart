@@ -13,6 +13,7 @@ import '../kit/dialog.dart';
 import '../kit/field.dart';
 import '../kit/menu.dart';
 import '../kit/theme.dart';
+import '../update_panel.dart';
 import '../widgets.dart';
 
 enum _Section {
@@ -276,31 +277,10 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
     ]);
   }
 
-  Widget _updates(Settings s) {
-    final u = ref.watch(updateProvider);
-    final text = switch (u.status) {
-      UpdateStatus.unavailable => 'Mises à jour désactivées dans cette version.',
-      UpdateStatus.idle => 'Aucune vérification pour l’instant.',
-      UpdateStatus.checking => 'Recherche en cours…',
-      UpdateStatus.upToDate => 'KAYZEN Flux est à jour.',
-      UpdateStatus.downloading => 'Téléchargement de la version ${u.version ?? ''}${u.percent == null ? '…' : ' : ${u.percent} %'}',
-      UpdateStatus.downloaded => 'Version ${u.version ?? ''} prête à installer.',
-      UpdateStatus.error => u.message ?? 'La recherche de mise à jour a échoué.',
-    };
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      _pad(Text('Version installée : $appVersion', style: context.t.strong), top: 0, bottom: 2),
-      _note('$text${u.lastCheck == null ? '' : ' Dernière vérification : ${dateTime(u.lastCheck!)}.'}'),
-      if (u.status == UpdateStatus.downloading) _pad(ProgressLine(value: u.percent == null ? null : u.percent! / 100)),
-      _toggle('autoUpdate', s.autoUpdate ?? false, 'Rechercher automatiquement', 'Au démarrage puis toutes les 6 heures. Installation quand vous le décidez, aucun identifiant envoyé.'),
-      _pad(Wrap(spacing: 8, runSpacing: 8, children: [
-        if (u.status == UpdateStatus.downloaded)
-          FluxButton.primary('Redémarrer et installer', icon: LucideIcons.refreshCw, onPressed: app.installUpdate)
-        else
-          FluxButton('Rechercher maintenant', icon: LucideIcons.refreshCw, busy: u.status == UpdateStatus.checking, onPressed: u.status == UpdateStatus.downloading || u.status == UpdateStatus.unavailable ? null : app.updates.check),
-        FluxButton.ghost('Page de téléchargement', icon: LucideIcons.externalLink, onPressed: () => app.shell.open('$siteUrl/#telecharger')),
-      ])),
-    ]);
-  }
+  Widget _updates(Settings s) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        _pad(const UpdatePanel(), top: 0),
+        _toggle('autoUpdate', s.autoUpdate ?? false, 'Rechercher automatiquement', 'Au démarrage puis toutes les 6 heures. Installation quand vous le décidez, aucun identifiant envoyé.'),
+      ]);
 }
 
 class _WhisperSettings extends ConsumerWidget {

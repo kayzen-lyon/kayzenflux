@@ -54,6 +54,7 @@ final class DownloadSpec {
     this.liveFromStart = false,
     this.waitForLive = false,
     this.maxDurationSec,
+    this.referer,
   });
 
   final String url;
@@ -81,6 +82,9 @@ final class DownloadSpec {
   final bool liveFromStart;
   final bool waitForLive;
   final int? maxDurationSec;
+
+  /// Origine de la page où le média a été trouvé.
+  final String? referer;
 
   bool get isClip => clipStart != null || clipEnd != null;
 
@@ -137,6 +141,7 @@ final class DownloadSpec {
         'liveFromStart': liveFromStart,
         'waitForLive': waitForLive,
         'maxDurationSec': maxDurationSec,
+        if (referer != null) 'referer': referer,
       };
 
   static DownloadSpec? fromJson(Object? json) {
@@ -169,6 +174,7 @@ final class DownloadSpec {
       liveFromStart: b('liveFromStart'),
       waitForLive: b('waitForLive'),
       maxDurationSec: d('maxDurationSec')?.round(),
+      referer: json['referer'] is String ? json['referer'] as String : null,
     );
   }
 }

@@ -17,14 +17,14 @@ List<MenuEntry> helpMenu(BuildContext context, FluxApp app) => [
       MenuAction('Copier le rapport technique', LucideIcons.clipboardList, () => unawaited(app.copy(app.report(), 'Rapport copié, sans adresse ni nom de fichier.'))),
       MenuAction('Licences', LucideIcons.scale, () => showLicences(context)),
       const MenuSeparator(),
-      MenuAction('À propos', LucideIcons.info, () => showAbout(context, app)),
+      MenuAction('À propos', LucideIcons.info, () => app.go(AppPage.about)),
     ];
 
 Future<void> showShortcuts(BuildContext context) => showFluxDialog(context, width: 660, (context) {
       const groups = {
         'Navigation': [
           ('Aller au champ de lien', ['Ctrl', 'K']), ('Accueil', ['G', 'puis', 'H']), ('Téléchargements', ['G', 'puis', 'D']), ('Bibliothèque', ['G', 'puis', 'B']),
-          ('Convertir', ['G', 'puis', 'C']), ('Abonnements', ['G', 'puis', 'A']), ('Paramètres', ['Ctrl', ',']), ('Cette aide', ['?']),
+          ('Convertir', ['G', 'puis', 'C']), ('Abonnements', ['G', 'puis', 'A']), ('Paramètres', ['Ctrl', ',']), ('À propos', ['G', 'puis', 'I']), ('Cette aide', ['?']),
         ],
         'Liens et fichiers': [
           ('Coller un lien n’importe où : analyse', ['Ctrl', 'V']), ('Analyser le lien saisi', ['Entrée']), ('Sélectionner plusieurs fichiers', ['Ctrl', 'clic']), ('Retirer la sélection', ['Suppr']), ('Menu de l’élément', ['Maj', 'F10']),
@@ -57,28 +57,6 @@ Future<void> showShortcuts(BuildContext context) => showFluxDialog(context, widt
         ]),
       );
     });
-
-Future<void> showAbout(BuildContext context, FluxApp app) => showFluxDialog(
-      context,
-      width: 440,
-      (context) => DialogBody(
-        title: 'À propos',
-        actions: [
-          FluxButton('Licences', onPressed: () => showLicences(context)),
-          FluxButton.primary('Voir le site', onPressed: () => app.shell.open(siteUrl)),
-        ],
-        child: Column(children: [
-          Image.asset('assets/images/icon.png', width: 84, height: 84, filterQuality: FilterQuality.medium, excludeFromSemantics: true),
-          const SizedBox(height: 14),
-          Text('KAYZEN Flux', style: context.t.h2),
-          SelectableText('Version $appVersion', style: context.t.small),
-          const SizedBox(height: 14),
-          Text('Télécharge et convertit sur votre ordinateur. Gratuit, sans publicité ni compte, code publié sous licence MIT.', textAlign: TextAlign.center, style: context.t.small),
-          const SizedBox(height: 6),
-          Text('Édité par KAYZEN, Lyon.', style: context.t.small),
-        ]),
-      ),
-    );
 
 const _programs = [
   ('yt-dlp', 'Unlicense', 'Téléchargement. Programme officiel non modifié.', 'https://github.com/yt-dlp/yt-dlp'),

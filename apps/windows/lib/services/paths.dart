@@ -4,7 +4,7 @@ import 'package:path/path.dart' as p;
 
 /// Emplacements de l'application. Le dossier de données est celui de la version 1.0.
 final class AppPaths {
-  const AppPaths({required this.dataDir, required this.shippedBin, required this.defaultDownloadDir, this.allowLocal = false, this.updatesDisabled = false, this.version = '2.0.0'});
+  const AppPaths({required this.dataDir, required this.shippedBin, required this.defaultDownloadDir, this.allowLocal = false, this.updatesDisabled = false, this.version = '2.0.1'});
 
   factory AppPaths.detect({required String version, required String downloadsFolder}) {
     final env = Platform.environment;
