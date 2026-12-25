@@ -1,5 +1,7 @@
 # Conformité européenne du site vitrine KAYZEN Flux
 
+> **Document daté du 17 novembre 2026, conservé comme historique.** Depuis : le site est hébergé par Cloudflare et non plus par Vercel (`apps/site/wrangler.jsonc`, `worker.js`, `relais.js` remplacent `vercel.json`) ; ses pages ont été refaites ; sa fréquentation est mesurée par Sillage, sans cookie. Les verdicts ci-dessous n'ont pas été refaits et ne décrivent plus le site actuel.
+
 > Document produit avec l'aide d'une IA, en appliquant le skill `eu-web-compliance` v1.1.2 (faits réglementaires vérifiés au 2026-11-14). **Ce n'est ni un audit d'accessibilité, ni un avis juridique, ni une attestation de conformité.** Les verdicts portent sur un critère, jamais sur le site entier. Les textes juridiques du site restent des **MODÈLES À FAIRE VALIDER** par l'éditeur (et par un avocat) avant publication.
 
 - **Périmètre** : `apps/site/public` (index, installer-extension, mentions-legales, cgu, confidentialite, `assets/style.css`, `assets/config.js`) et `apps/site/vercel.json`.

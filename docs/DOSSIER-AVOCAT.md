@@ -1,5 +1,7 @@
 # KAYZEN Flux — dossier de consultation juridique
 
+> **Mise à jour du 25/12/2026 — ce que l'avocat doit savoir de plus.** Le dépôt est public et le site est en ligne chez Cloudflare (plus de Vercel). L'application Windows est réécrite (2.0.1, Flutter) et cherche désormais les vidéos et les sons publics dans une page web quelconque ; elle écarte les médias réservés aux abonnés et ne contourne ni connexion ni contrôle anti-robot. Une application Android existe (1.0.1). La mention de TVA en vigueur sur le site est « art. L. 233-3 du CIBS ». Le site mesure ses visites sans cookie (Sillage). Les chemins cités plus bas décrivent le code de novembre.
+
 > **Mise à jour du 17/11/2026 — changement de modèle.** KAYZEN Flux devient entièrement gratuit et open source (licence MIT, dépôt public `kayzen-lyon/kayzenflux`). L'offre Premium, la vente, Stripe, Resend, les clés de licence, les CGV et la page `merci` ont été supprimés du code. Les passages de ce dossier qui portent sur la vente, le paiement, le droit de rétractation, le médiateur de la consommation et l'envoi des licences sont donc **sans objet** ; les questions sur le positionnement du produit, le DRM, SponsorBlock (désormais usage non commercial), FFmpeg, l'extension et la confidentialité restent d'actualité. Ce dossier sera à réviser avant envoi.
 
 **Destinataire** : avocat(e) en propriété intellectuelle / droit du numérique

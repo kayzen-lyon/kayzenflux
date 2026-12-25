@@ -15,7 +15,7 @@ Les étapes ci-dessous engagent ton nom ou des comptes à ton nom : c'est à toi
 ## Publier l'application Windows (2.x)
 
 1. Changer la version à trois endroits (la fabrication refuse des versions différentes) : `apps/windows/pubspec.yaml`, `apps/windows/packaging/package.json`, `appVersion` dans `apps/windows/lib/state/app.dart`. Écrire `docs/versions/X.Y.Z.md`.
-2. Fusionner dans `main`, puis *Actions > release > Run workflow* **depuis `main`** (GitHub refuse de créer une version depuis une branche qui modifie la chaîne elle-même). La chaîne teste, fabrique l'installeur, puis l'installe par-dessus la vraie 1.0 publiée (Windows Server 2022 et 2025, installation silencieuse, visible et dans un dossier personnalisé) et vérifie que les données sont intactes. Le brouillon n'est créé que si tout réussit, avec **le fichier testé**.
+2. Fusionner dans `main`, puis *Actions > release > Run workflow* **depuis `main`** (GitHub refuse de créer une version depuis une branche qui modifie la chaîne elle-même). La chaîne teste, fabrique l'installeur, puis l'installe par-dessus la vraie 1.0 publiée (Windows Server 2022 et 2025, installation silencieuse, visible et dans un dossier personnalisé) et par-dessus la dernière version publiée et vérifie que les données sont intactes. Le brouillon n'est créé que si tout réussit, avec **le fichier testé**.
 3. Publier le brouillon GitHub `vX.Y.Z`. Ne pas y ajouter de `.blockmap`.
 4. Mettre `WINDOWS_RELEASE` à `X.Y.Z` dans `apps/site/relais.js`, `VERSION_WINDOWS` dans `apps/site/src/donnees.mjs` et le lien de `apps/site/public/assets/config.js`, puis `node scripts/generer-pages.mjs` et `npx wrangler deploy` dans `apps/site`. À partir de là, les applications installées se voient proposer la mise à jour.
 5. *Actions > release* avec l'option `check_online` : une vraie 1.0 installée doit se mettre à jour toute seule depuis le site.
@@ -23,12 +23,19 @@ Les étapes ci-dessous engagent ton nom ou des comptes à ton nom : c'est à toi
 
 Attention à l'ordre : un envoi sur `main` redéploie aussi le site. Ne changer les numéros du site (étape 4) qu'une fois la version GitHub publiée.
 
-Le site (Cloudflare Worker) relaie `latest.yml` et l'installeur Windows depuis GitHub, le reste depuis IONOS. Rien n'est à déposer chez IONOS pour Windows.
+Le site (Cloudflare Worker) relaie `latest.yml`, l'installeur Windows et l'APK Android depuis GitHub, le reste depuis IONOS. Rien n'est à déposer chez IONOS pour Windows ni pour Android.
+
+## Publier l'application Android
+
+1. Changer la version à deux endroits : `versionCode` et `versionName` dans `apps/android/app/src/main/AndroidManifest.xml`, puis `BuildInfo.java`. Écrire `docs/versions/android-X.Y.Z.md`.
+2. Fabriquer l'APK : voir `apps/android/README.md`. **Toujours avec la même clé** (`~/.config/kayzen-flux`, à sauvegarder hors de l'ordinateur) ; sinon les utilisateurs doivent désinstaller l'application.
+3. L'essayer sur un vrai téléphone : ouverture, un MP3 et une vidéo. La 1.0.0 avait été publiée sans cet essai et ne s'ouvrait sur aucun appareil.
+4. Publier la version GitHub `android-vX.Y.Z` avec l'APK, **sans la marquer comme dernière version** : `gh release create android-vX.Y.Z --latest=false …` (« dernière version » désigne Windows).
+5. Mettre `ANDROID_RELEASE` à `X.Y.Z` dans `apps/site/relais.js`, `VERSION_ANDROID` dans `apps/site/src/donnees.mjs` et le lien de `apps/site/public/assets/config.js`, puis régénérer les pages et `npx wrangler deploy`.
 
 ## 1. Dépôt GitHub et installeurs (application 1.x : macOS, Linux, extension)
 
 - Dépôt **public** : https://github.com/kayzen-lyon/kayzenflux, licence MIT (fichier `LICENSE`). L'ancien dépôt kayzenlyon-ai n'est plus utilisé.
-- **À refaire** : les installeurs du brouillon v1.0.0 étaient dans l'ancien dépôt et utilisaient Electron 33. Relancer *Actions > release* sur le nouveau dépôt (Electron 45).
 - Avec l'option « other_systems », la chaîne GitHub Actions (`.github/workflows/release.yml`) fabrique aussi macOS Apple Silicon et Intel (.dmg), Linux (.AppImage, .deb) et l'extension, disponibles en artefacts de l'exécution.
 - Nouvelle version : augmenter `version` dans `apps/desktop/package.json` (et `apps/extension/package.json`), pousser, puis *Actions > release > Run workflow*.
 - Aucun secret n'est obligatoire : sans certificat, les installeurs sont produits mais non signés.
@@ -36,9 +43,9 @@ Le site (Cloudflare Worker) relaie `latest.yml` et l'installeur Windows depuis G
 - **Signature Windows gratuite** : la [SignPath Foundation](https://signpath.org) signe gratuitement les projets open source (licence reconnue par l'OSI, comme MIT). Candidater sur https://signpath.org avec le dépôt public ; une fois accepté, la signature se fait depuis GitHub Actions via leur action officielle (requête de signature sur l'artefact Windows produit par la CI), à ajouter au job `desktop` de `release.yml`. Conditions à vérifier au moment de la demande (projet actif, construction reproductible sur la CI, aucun composant propriétaire).
 - **Microsoft Store** : l'inscription est gratuite pour les développeurs individuels (compte Partner Center). Le Store signe lui-même les paquets qu'il distribue, ce qui supprime l'avertissement SmartScreen pour les utilisateurs qui passent par lui. Fiche et règles : voir `docs/STORES.md`.
 
-## 2. Hébergement des installeurs (IONOS)
+## 2. Hébergement des installeurs macOS, Linux et extension (IONOS)
 
-- Les installeurs publics autres que Windows 2.x sont hébergés chez **IONOS** et servis sur **https://telechargements.kayzen-lyon.com/**.
+- Les installeurs publics autres que Windows 2.x et Android 1.0.1 sont hébergés chez **IONOS** et servis sur **https://telechargements.kayzen-lyon.com/**.
 - **HTTPS (depuis le 25/12/2026)** : il est assuré par **Cloudflare**, qui gère le DNS de `kayzen-lyon.com`. IONOS n'a pas de certificat pour ce sous-domaine : le trajet visiteur → Cloudflare est chiffré, le trajet Cloudflare → IONOS reste en HTTP. Réglages à conserver dans Cloudflare :
   - DNS : enregistrements `telechargements` en mode **proxy** (en « DNS seulement », l'erreur de certificat revient) ;
   - règle de configuration : SSL **Flexible** pour `telechargements.kayzen-lyon.com` seulement (le reste de la zone est en « Full ») ;
@@ -69,6 +76,8 @@ L'application demande l'accord de l'utilisateur au premier lancement (rien n'est
 2. Site 100 % statique : plus aucune fonction serveur ni variable d'environnement. **Supprimer** dans Vercel les anciennes variables `STRIPE_WEBHOOK_SECRET`, `KAYZEN_LICENSE_PRIVATE_KEY`, `RESEND_API_KEY`, `MAIL_FROM` si elles existent, puis désactiver le webhook et les liens de paiement Stripe et le domaine d'envoi Resend s'ils avaient été créés.
 3. Domaine `flux.kayzen-lyon.com` : domaine personnalisé du Worker, déclaré dans `wrangler.jsonc`. Le DNS de `kayzen-lyon.com` se gère chez Cloudflare ; IONOS garde l'enregistrement du nom de domaine.
 4. L'ancienne clé privée de licence (`keys/private.pem`) ne sert plus : la conserver hors ligne ou la détruire, mais ne jamais la publier.
+5. Les pages HTML sont générées : modifier `apps/site/src/`, puis `node scripts/generer-pages.mjs` (et `node scripts/generer-css.mjs` si des classes changent), puis `npx vitest run`. Ne pas modifier `public/*.html` à la main.
+6. La fréquentation est mesurée par Sillage, sans cookie ; le refus et les durées sont décrits dans la politique de confidentialité.
 
 ## 4. Extension
 
