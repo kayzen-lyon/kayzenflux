@@ -150,7 +150,8 @@ const files = Object.fromEntries(
 );
 const manifest = {
   ytdlpVersion: version(`yt-dlp${conf.exe}`, ['--ignore-config', '--version'], /^(\S+)/),
-  ffmpegVersion: version(`ffmpeg${conf.exe}`, ['-version'], /version (\S+)/),
+  // Un Mac Intel ne peut pas lancer le programme des Mac Apple : version de la source épinglée.
+  ffmpegVersion: mac ? '6.1.1' : version(`ffmpeg${conf.exe}`, ['-version'], /version (\S+)/),
   files,
 };
 writeFileSync(join(bin, 'manifest.json'), JSON.stringify(manifest, null, 2));

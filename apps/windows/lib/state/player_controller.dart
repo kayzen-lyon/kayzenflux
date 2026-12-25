@@ -46,7 +46,7 @@ final class PlayerController {
   Player _open() {
     if (_player != null) return _player!;
     // Sous Linux, la bibliothèque de lecture est livrée à côté du programme.
-    final own = File(p.join(p.dirname(Platform.resolvedExecutable), 'lib', 'libmpv.so.1'));
+    final own = File('${File(Platform.resolvedExecutable).parent.path}/lib/libmpv.so.1');
     MediaKit.ensureInitialized(libmpv: Sys.linux && own.existsSync() ? own.path : null);
     final p = _player = Player(configuration: const PlayerConfiguration(title: 'KAYZEN Flux', logLevel: MPVLogLevel.error));
     video = VideoController(p);
