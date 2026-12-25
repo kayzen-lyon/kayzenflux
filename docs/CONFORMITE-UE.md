@@ -82,7 +82,7 @@ Vérificateur a11y (axe-core + règles du skill) sur 5 pages : **0 NC** ; 165 po
 | `Cross-Origin-Resource-Policy: same-origin` | NT mineur → corrigé | absent | **Appliquée** |
 | HSTS, nosniff, Referrer-Policy, Permissions-Policy | C (déclaré) | `vercel.json` ; HSTS effectif seulement en HTTPS | — |
 | Revérification après correction | 0 NC, 0 point à revoir | `check-security.mjs` sur l'émulation locale | — |
-| **Réécritures `/telechargements` et `/updates` vers `http://telechargements.kayzen-lyon.com`** | NC majeur | `vercel.json` `rewrites` | **À faire** : le trajet Vercel → IONOS des installeurs et des mises à jour n'est pas chiffré (risque de substitution d'un binaire). Activer un certificat TLS sur ce sous-domaine IONOS puis passer en `https://`. Non modifié ici : sans certificat vérifié, le changement casserait les téléchargements. Publier aussi les empreintes SHA-256 des installeurs |
+| **Réécritures `/telechargements` et `/updates` vers `http://telechargements.kayzen-lyon.com`** | NC majeur | `vercel.json` `rewrites`, `relais.js` | **En partie corrigé (25/12/2026)** : le sous-domaine répond en HTTPS par Cloudflare pour les visiteurs, mais le trajet Cloudflare → IONOS des installeurs et des mises à jour n'est toujours pas chiffré (risque de substitution d'un binaire). **À faire** : activer un certificat TLS sur ce sous-domaine chez IONOS, puis supprimer la règle SSL Flexible de Cloudflare (voir `MISE-EN-PRODUCTION.md`, partie 2). Publier aussi les empreintes SHA-256 des installeurs |
 | TLS (versions, suites) | NT | géré par Vercel | Tester avec un outil TLS externe |
 | `X-Robots-Tag: noindex, nofollow` sur tout le site | Info | `vercel.json` | Pas un point de conformité ; contradictoire avec `<meta name="robots" content="index,follow">` des pages légales : décision SEO de l'éditeur |
 
@@ -101,7 +101,7 @@ Non applicable en l'état (aucune vente, aucun paiement) : bouton de commande, r
 ## 8. Ce qui reste à faire par une personne
 
 1. **Éditeur** : compléter les placeholders visibles — téléphones des hébergeurs, immatriculation, durée de conservation des journaux, base légale des journaux, mécanisme de transfert hors UE ; confirmer la base légale et la durée de 3 ans pour les e-mails ; confirmer le public (mineurs ou non) et le chiffre d'affaires (lignes `to-confirm`).
-2. **Technique** : TLS sur `telechargements.kayzen-lyon.com` puis réécritures en `https://` ; URL réelles dans les liens `data-link`.
+2. **Technique** : certificat TLS chez IONOS pour `telechargements.kayzen-lyon.com` (trajet Cloudflare → IONOS), puis relais en `https://` ; URL réelles dans les liens `data-link`.
 3. **Accessibilité** : tests manuels clavier, lecteur d'écran, zoom 200 %, reflow 320 px.
 4. **Juriste** : validation des trois pages légales (toujours marquées « MODÈLE À FAIRE VALIDER ») et de la qualification « pas de commerce électronique au sens de l'EAA ».
 5. **Veille** : les faits du skill datent du 2026-11-14 ; relancer `python scripts/validate.py --strict` du skill avant toute mise en production tardive.

@@ -38,7 +38,13 @@ Le site (Cloudflare Worker) relaie `latest.yml` et l'installeur Windows depuis G
 
 ## 2. Hébergement des installeurs (IONOS)
 
-- Les installeurs publics sont hébergés chez **IONOS** sur **https://telechargements.kayzen-lyon.com/** (sous-domaine de `kayzen-lyon.com`, certificat TLS actif obligatoire).
+- Les installeurs publics autres que Windows 2.x sont hébergés chez **IONOS** et servis sur **https://telechargements.kayzen-lyon.com/**.
+- **HTTPS (depuis le 25/12/2026)** : il est assuré par **Cloudflare**, qui gère le DNS de `kayzen-lyon.com`. IONOS n'a pas de certificat pour ce sous-domaine : le trajet visiteur → Cloudflare est chiffré, le trajet Cloudflare → IONOS reste en HTTP. Réglages à conserver dans Cloudflare :
+  - DNS : enregistrements `telechargements` en mode **proxy** (en « DNS seulement », l'erreur de certificat revient) ;
+  - règle de configuration : SSL **Flexible** pour `telechargements.kayzen-lyon.com` seulement (le reste de la zone est en « Full ») ;
+  - règle de redirection : l'accueil `/` renvoie (302) vers `https://flux.kayzen-lyon.com/#telecharger` ; les fichiers restent servis directement ;
+  - Worker `redirection-www-telechargements` : `www.telechargements.kayzen-lyon.com` renvoie (301) vers la même adresse sans `www`. Son certificat vient du domaine personnalisé du Worker ; celui de la zone ne couvre qu'un niveau de sous-domaine.
+- Pour chiffrer aussi le trajet Cloudflare → IONOS : activer un certificat chez IONOS pour ce sous-domaine, puis supprimer la règle Flexible.
 - Déposer pour chaque version les fichiers de `apps/desktop/release/` (artefacts de la CI) : `.exe`, `.dmg`, `.zip` macOS, `.AppImage`, `.deb`, et les archives de l'extension.
 - Renseigner ensuite les liens publics dans `apps/site/public/assets/config.js` (rubrique `downloads`).
 - Limiter la conservation des journaux d'accès IONOS (adresse IP) au strict nécessaire : la politique de confidentialité mentionne cet hébergement.
@@ -53,15 +59,15 @@ L'application demande l'accord de l'utilisateur au premier lancement (rien n'est
   - macOS : `latest-mac.yml`, les `.zip` (arm64 et x64) et leurs `.blockmap` (le `.zip` est indispensable, le `.dmg` ne sert qu'à la première installation) ;
   - Linux : `latest-linux.yml` et l'`.AppImage`. Le paquet `.deb` ne se met **pas** à jour seul : l'application renvoie vers la page de téléchargement.
   - Déposer les installeurs **avant** les `latest*.yml` (sinon les clients voient une version introuvable).
-- **Hébergement** : le plus simple est de tout servir depuis IONOS, par exemple `https://telechargements.kayzen-lyon.com/updates/` (changer `publish.url` dans `electron-builder.yml` ou passer `-c.publish.url=…`). Si l'adresse reste sur le site Vercel, celui-ci ne doit plus être protégé, et les gros fichiers peuvent être redirigés (302, `vercel.json`) vers IONOS ; electron-updater suit les redirections.
+- **Hébergement** : déposer ces fichiers à la racine de l'espace IONOS de `telechargements.kayzen-lyon.com` (pas de sous-dossier `updates/`). Le Worker du site les relaie sous `https://flux.kayzen-lyon.com/updates/` (`apps/site/relais.js`).
 - **Sécurité** : electron-updater vérifie l'empreinte **sha512** annoncée dans `latest*.yml` avant d'installer. Cela détecte un fichier corrompu, mais pas un serveur compromis (qui changerait aussi le `.yml`) : seule la **signature de code** (Windows, et macOS où elle est obligatoire pour la mise à jour) garantit l'origine. Signer les versions avant d'ouvrir les mises à jour au public.
 - **Confidentialité** : aucune donnée personnelle envoyée ; l'identifiant aléatoire qu'electron-updater ajoute normalement à chaque requête est remplacé par une valeur identique pour tous. Le serveur voit l'adresse IP et la version (en-tête User-Agent) : limiter la conservation des journaux d'accès.
 
-## 3. Site (Vercel) — EN LIGNE, PROTÉGÉ (17/11/2026)
+## 3. Site (Cloudflare Workers) — EN LIGNE
 
-1. FAIT : projet Vercel `kayzenflux`, dossier racine `apps/site`, déploiement automatique à chaque envoi sur `main`. Accès réservé au compte Vercel (protection « All Deployments ») et en-tête `noindex` : retirer les deux au lancement.
+1. FAIT : Worker Cloudflare `kayzenflux` (`apps/site/wrangler.jsonc`), déploiement automatique à chaque envoi sur `main` (Workers Builds). Le site était auparavant sur Vercel.
 2. Site 100 % statique : plus aucune fonction serveur ni variable d'environnement. **Supprimer** dans Vercel les anciennes variables `STRIPE_WEBHOOK_SECRET`, `KAYZEN_LICENSE_PRIVATE_KEY`, `RESEND_API_KEY`, `MAIL_FROM` si elles existent, puis désactiver le webhook et les liens de paiement Stripe et le domaine d'envoi Resend s'ils avaient été créés.
-3. Domaine `flux.kayzen-lyon.com` : enregistrement CNAME chez IONOS vers la cible indiquée par Vercel.
+3. Domaine `flux.kayzen-lyon.com` : domaine personnalisé du Worker, déclaré dans `wrangler.jsonc`. Le DNS de `kayzen-lyon.com` se gère chez Cloudflare ; IONOS garde l'enregistrement du nom de domaine.
 4. L'ancienne clé privée de licence (`keys/private.pem`) ne sert plus : la conserver hors ligne ou la détruire, mais ne jamais la publier.
 
 ## 4. Extension
@@ -77,5 +83,5 @@ Fiches complètes, justifications des autorisations et visuels : **`docs/STORES.
 
 - [ ] Tester sur une vraie machine Windows, Mac et Linux : installation, lien depuis l'extension, téléchargement réel (audio et vidéo), abonnement à une chaîne, mise à jour du moteur.
 - [ ] Tester l'extension sur les vrais sites vidéo (le blocage des publicités dépend de sites qui changent souvent : prévoir des mises à jour régulières).
-- [ ] Vérifier les adresses des hébergeurs (Vercel, IONOS) et du registrar dans les mentions légales.
+- [ ] Vérifier les adresses des hébergeurs (Cloudflare, IONOS) et du registrar dans les mentions légales.
 - [ ] Retirer le commentaire « MODÈLE À FAIRE VALIDER » en tête des pages légales une fois validées.
