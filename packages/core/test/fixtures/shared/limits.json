@@ -1,0 +1,9 @@
+[
+  {
+    "input": 0,
+    "output": {
+      "maxPlaylistItems": 5000,
+      "maxParallelJobs": 6
+    }
+  }
+]

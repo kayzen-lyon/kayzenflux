@@ -1,0 +1,58 @@
+[
+  {
+    "input": 1,
+    "output": [
+      "--ignore-config",
+      "--no-colors",
+      "--no-warnings",
+      "-J",
+      "--flat-playlist",
+      "--playlist-items",
+      "1:1",
+      "--",
+      "https://example.com/v/1"
+    ]
+  },
+  {
+    "input": 15,
+    "output": [
+      "--ignore-config",
+      "--no-colors",
+      "--no-warnings",
+      "-J",
+      "--flat-playlist",
+      "--playlist-items",
+      "1:15",
+      "--",
+      "https://example.com/v/1"
+    ]
+  },
+  {
+    "input": 0,
+    "output": [
+      "--ignore-config",
+      "--no-colors",
+      "--no-warnings",
+      "-J",
+      "--flat-playlist",
+      "--playlist-items",
+      "1:1",
+      "--",
+      "https://example.com/v/1"
+    ]
+  },
+  {
+    "input": 80,
+    "output": [
+      "--ignore-config",
+      "--no-colors",
+      "--no-warnings",
+      "-J",
+      "--flat-playlist",
+      "--playlist-items",
+      "1:50",
+      "--",
+      "https://example.com/v/1"
+    ]
+  }
+]

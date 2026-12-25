@@ -1,0 +1,41 @@
+[
+  {
+    "input": [
+      "C:\\a.mp4",
+      "C:\\b.wav"
+    ],
+    "output": [
+      "-hide_banner",
+      "-nostdin",
+      "-loglevel",
+      "error",
+      "-y",
+      "-i",
+      "C:\\a.mp4",
+      "-vn",
+      "-ac",
+      "1",
+      "-ar",
+      "16000",
+      "-c:a",
+      "pcm_s16le",
+      "-f",
+      "wav",
+      "C:\\b.wav"
+    ]
+  },
+  {
+    "input": [
+      "-i",
+      "C:\\b.wav"
+    ],
+    "throws": true
+  },
+  {
+    "input": [
+      "a.mp4",
+      "C:\\b.wav"
+    ],
+    "throws": true
+  }
+]

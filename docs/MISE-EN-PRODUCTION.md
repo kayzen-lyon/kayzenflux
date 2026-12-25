@@ -12,12 +12,23 @@ Les étapes ci-dessous engagent ton nom ou des comptes à ton nom : c'est à toi
 - [ ] **SponsorBlock** : données sous licence CC BY-NC-SA 4.0. L'application étant gratuite, sans publicité ni offre payante, l'usage est non commercial ; l'attribution figure dans `THIRD_PARTY_LICENSES.md` et dans la fenêtre de l'extension. Toute monétisation future imposerait de réexaminer ce point.
 - [ ] **FFmpeg** livré en version GPL (seule disponible chez la source utilisée), comme programme séparé appelé en ligne de commande. Vérifier l'analyse et l'offre de code source (`THIRD_PARTY_LICENSES.md`).
 
-## 1. Dépôt GitHub et installeurs
+## Publier l'application Windows (2.x)
+
+1. Changer la version à trois endroits (la fabrication refuse des versions différentes) : `apps/windows/pubspec.yaml`, `apps/windows/packaging/package.json`, `appVersion` dans `apps/windows/lib/state/app.dart`. Écrire `docs/versions/X.Y.Z.md`.
+2. *Actions > release > Run workflow*. La chaîne teste, fabrique l'installeur, puis l'installe par-dessus la vraie 1.0 publiée (Windows Server 2022 et 2025, installation silencieuse, visible et dans un dossier personnalisé) et vérifie que les données sont intactes. Le brouillon n'est créé que si tout réussit, avec **le fichier testé**.
+3. Publier le brouillon GitHub `vX.Y.Z`. Ne pas y ajouter de `.blockmap`.
+4. Mettre `WINDOWS_RELEASE` à `X.Y.Z` dans `apps/site/relais.js`, `VERSION_WINDOWS` dans `apps/site/src/donnees.mjs` et le lien de `apps/site/public/assets/config.js`, puis `node scripts/generer-pages.mjs` et `npx wrangler deploy` dans `apps/site`. À partir de là, les applications installées se voient proposer la mise à jour.
+5. *Actions > release* avec l'option `check_online` : une vraie 1.0 installée doit se mettre à jour toute seule depuis le site.
+6. **Retour en arrière** : `WINDOWS_RELEASE = null` et redéployer. Les mises à jour reviennent à la 1.0 conservée chez IONOS ; les postes déjà passés à la version suivante y restent.
+
+Le site (Cloudflare Worker) relaie `latest.yml` et l'installeur Windows depuis GitHub, le reste depuis IONOS. Rien n'est à déposer chez IONOS pour Windows.
+
+## 1. Dépôt GitHub et installeurs (application 1.x : macOS, Linux, extension)
 
 - Dépôt **public** : https://github.com/kayzen-lyon/kayzenflux, licence MIT (fichier `LICENSE`). L'ancien dépôt kayzenlyon-ai n'est plus utilisé.
 - **À refaire** : les installeurs du brouillon v1.0.0 étaient dans l'ancien dépôt et utilisaient Electron 33. Relancer *Actions > release* sur le nouveau dépôt (Electron 45).
-- La chaîne GitHub Actions (`.github/workflows/release.yml`) teste puis fabrique Windows (.exe), macOS Apple Silicon et Intel (.dmg), Linux (.AppImage, .deb) et l'extension, et dépose le tout dans un **brouillon de version**.
-- Nouvelle version : augmenter `version` dans `apps/desktop/package.json` (et `apps/extension/package.json`), pousser, puis *Actions > release > Run workflow* (ou pousser une étiquette `vX.Y.Z`).
+- Avec l'option « other_systems », la chaîne GitHub Actions (`.github/workflows/release.yml`) fabrique aussi macOS Apple Silicon et Intel (.dmg), Linux (.AppImage, .deb) et l'extension, disponibles en artefacts de l'exécution.
+- Nouvelle version : augmenter `version` dans `apps/desktop/package.json` (et `apps/extension/package.json`), pousser, puis *Actions > release > Run workflow*.
 - Aucun secret n'est obligatoire : sans certificat, les installeurs sont produits mais non signés.
 - Signature (recommandée, sinon avertissements Windows SmartScreen / macOS Gatekeeper) : ajouter les secrets `WIN_CSC_LINK`, `WIN_CSC_KEY_PASSWORD` (certificat Windows), `CSC_LINK`, `CSC_KEY_PASSWORD`, `APPLE_ID`, `APPLE_APP_SPECIFIC_PASSWORD`, `APPLE_TEAM_ID` (Apple Developer Program). Ils sont pris en compte automatiquement.
 - **Signature Windows gratuite** : la [SignPath Foundation](https://signpath.org) signe gratuitement les projets open source (licence reconnue par l'OSI, comme MIT). Candidater sur https://signpath.org avec le dépôt public ; une fois accepté, la signature se fait depuis GitHub Actions via leur action officielle (requête de signature sur l'artefact Windows produit par la CI), à ajouter au job `desktop` de `release.yml`. Conditions à vérifier au moment de la demande (projet actif, construction reproductible sur la CI, aucun composant propriétaire).
@@ -36,7 +47,7 @@ L'application demande l'accord de l'utilisateur au premier lancement (rien n'est
 
 - **Adresse** : `publish.url` dans `apps/desktop/electron-builder.yml`, par défaut `https://flux.kayzen-lyon.com/updates/` (https obligatoire). Autre adresse pour un build : `electron-builder … -c.publish.url=https://exemple.fr/maj/`. Désactivation sur un poste : variable `KAYZEN_DISABLE_UPDATES=1`.
 - **Fichiers à déposer** dans ce dossier, pour chaque version, depuis `apps/desktop/release/` (ils sont dans les artefacts de la CI) :
-  - Windows : `latest.yml`, `kayzen-flux-X.Y.Z-win-x64.exe` et son `.blockmap` ;
+  - Windows : rien, voir « Publier l'application Windows » ;
   - macOS : `latest-mac.yml`, les `.zip` (arm64 et x64) et leurs `.blockmap` (le `.zip` est indispensable, le `.dmg` ne sert qu'à la première installation) ;
   - Linux : `latest-linux.yml` et l'`.AppImage`. Le paquet `.deb` ne se met **pas** à jour seul : l'application renvoie vers la page de téléchargement.
   - Déposer les installeurs **avant** les `latest*.yml` (sinon les clients voient une version introuvable).

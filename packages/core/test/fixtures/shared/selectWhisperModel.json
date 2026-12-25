@@ -1,0 +1,28 @@
+[
+  {
+    "input": [
+      "base",
+      [
+        "small"
+      ]
+    ],
+    "output": "small"
+  },
+  {
+    "input": [
+      "small",
+      [
+        "base",
+        "small"
+      ]
+    ],
+    "output": "small"
+  },
+  {
+    "input": [
+      "base",
+      []
+    ],
+    "output": null
+  }
+]

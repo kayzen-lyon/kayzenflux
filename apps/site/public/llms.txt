@@ -1,5 +1,5 @@
 # KAYZEN Flux
-> Téléchargez et convertissez vos vidéos et vos musiques en MP3, M4A, Opus, FLAC ou MP4, directement sur votre ordinateur.
+> Téléchargez et convertissez vos vidéos et vos musiques en MP3, M4A, Opus, FLAC ou MP4, directement sur votre ordinateur. Version 2.0 sous Windows (pause et reprise, extraits, conversion de fichiers personnels, étiquettes), version 1.0 sous macOS, Linux et Android.
 
 ## Pages principales
 - [KAYZEN Flux — Téléchargez et convertissez vos vidéos et musiques, sans pub ni pistage](https://flux.kayzen-lyon.com/) : KAYZEN Flux : application libre et gratuite pour télécharger et convertir vidéos et musiques en MP3, M4A, Opus, FLAC ou MP4, sans publicité ni pistage. Tout se passe sur votre ordinateur. Extension de lecture sans pub incluse.

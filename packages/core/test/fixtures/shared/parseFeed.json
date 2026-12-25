@@ -1,0 +1,78 @@
+[
+  {
+    "input": null,
+    "output": {
+      "title": "Abonnement",
+      "entries": []
+    }
+  },
+  {
+    "input": {},
+    "output": {
+      "title": "Abonnement",
+      "entries": []
+    }
+  },
+  {
+    "input": {
+      "title": "Chaîne",
+      "entries": [
+        {
+          "id": "a",
+          "title": "A",
+          "url": "https://x.test/a"
+        },
+        {
+          "id": "b",
+          "url": "https://x.test/b"
+        },
+        {
+          "id": "c",
+          "url": "relatif"
+        },
+        null,
+        {
+          "url": "https://x.test/d",
+          "title": "D"
+        }
+      ]
+    },
+    "output": {
+      "title": "Chaîne",
+      "entries": [
+        {
+          "id": "a",
+          "title": "A",
+          "url": "https://x.test/a"
+        },
+        {
+          "id": "b",
+          "title": "https://x.test/b",
+          "url": "https://x.test/b"
+        },
+        {
+          "id": "https://x.test/d",
+          "title": "D",
+          "url": "https://x.test/d"
+        }
+      ]
+    }
+  },
+  {
+    "input": {
+      "id": "v",
+      "title": "Seule",
+      "webpage_url": "https://x.test/v"
+    },
+    "output": {
+      "title": "Seule",
+      "entries": [
+        {
+          "id": "v",
+          "title": "Seule",
+          "url": "https://x.test/v"
+        }
+      ]
+    }
+  }
+]

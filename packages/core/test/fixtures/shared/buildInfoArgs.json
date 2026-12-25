@@ -1,0 +1,39 @@
+[
+  {
+    "input": {
+      "url": "https://example.com/v/1",
+      "playlist": false
+    },
+    "output": [
+      "--ignore-config",
+      "--no-colors",
+      "-J",
+      "--no-warnings",
+      "--no-playlist",
+      "--",
+      "https://example.com/v/1"
+    ]
+  },
+  {
+    "input": {
+      "url": "https://example.com/v/1",
+      "playlist": true
+    },
+    "output": [
+      "--ignore-config",
+      "--no-colors",
+      "-J",
+      "--no-warnings",
+      "--flat-playlist",
+      "--",
+      "https://example.com/v/1"
+    ]
+  },
+  {
+    "input": {
+      "url": "-x",
+      "playlist": false
+    },
+    "throws": true
+  }
+]

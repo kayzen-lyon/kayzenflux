@@ -1,0 +1,26 @@
+[
+  {
+    "input": "mistral:7b",
+    "output": true
+  },
+  {
+    "input": "hf.co/a/b:Q4",
+    "output": true
+  },
+  {
+    "input": "-x",
+    "output": false
+  },
+  {
+    "input": "",
+    "output": false
+  },
+  {
+    "input": "a b",
+    "output": false
+  },
+  {
+    "input": 3,
+    "output": false
+  }
+]

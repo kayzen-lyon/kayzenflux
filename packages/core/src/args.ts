@@ -1,6 +1,6 @@
 import { LIMITS, PRESETS, type PresetId } from './presets.js';
 import { validateUrl } from './url.js';
-import { FILENAME_TEMPLATES, LOUDNORM_FILTER, type FilenameTemplateId } from './features.js';
+import { FILENAME_TEMPLATES, LOUDNORM_ENCODERS, LOUDNORM_FILTER, type FilenameTemplateId } from './features.js';
 
 /** Préfixes des lignes machine émises par yt-dlp et lues par le démon. */
 export const PROGRESS_PREFIX = 'KZP|';
@@ -55,6 +55,8 @@ export function buildDownloadArgs(opts: DownloadOptions): string[] {
 
   const preset = PRESETS[opts.preset];
   const args: string[] = [
+    // --print rend yt-dlp muet : sans cette option, aucune progression n'est affichée.
+    '--no-quiet',
     '--newline',
     '--no-colors',
     '--ignore-config',
@@ -94,7 +96,7 @@ export function buildDownloadArgs(opts: DownloadOptions): string[] {
     if (preset.kind === 'video' && opts.subtitles && !opts.transcript) args.push('--embed-subs');
   }
   if (opts.normalizeAudio && preset.kind === 'audio') {
-    args.push('--postprocessor-args', `ExtractAudio:-af ${LOUDNORM_FILTER}`);
+    args.push('--postprocessor-args', `ExtractAudio:-af ${LOUDNORM_FILTER} -ar 48000 ${LOUDNORM_ENCODERS[opts.preset] ?? ''}`.trimEnd());
   }
   if (opts.splitChapters) {
     args.push('--split-chapters', '-o', 'chapter:%(title).80B - chapitres/%(section_number)02d - %(section_title).100B.%(ext)s');

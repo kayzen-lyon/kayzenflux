@@ -1,0 +1,11 @@
+[
+  {
+    "input": {
+      "title": "T",
+      "model": "m:1",
+      "summary": " s ",
+      "source": "https://example.com"
+    },
+    "output": "# Résumé : T\n\nSource : https://example.com  \nModèle : m:1 (Ollama, exécuté sur cet ordinateur) — 2026-12-25\n\n> Résumé généré automatiquement à partir de la transcription : vérifiez les informations importantes.\n\ns\n"
+  }
+]

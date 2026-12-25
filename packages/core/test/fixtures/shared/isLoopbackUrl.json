@@ -1,0 +1,34 @@
+[
+  {
+    "input": "http://127.0.0.1:11434",
+    "output": true
+  },
+  {
+    "input": "http://localhost:11434",
+    "output": true
+  },
+  {
+    "input": "http://[::1]:11434",
+    "output": true
+  },
+  {
+    "input": "https://127.0.0.1",
+    "output": false
+  },
+  {
+    "input": "http://127.0.0.1.evil.test",
+    "output": false
+  },
+  {
+    "input": "http://a:b@127.0.0.1",
+    "output": false
+  },
+  {
+    "input": "http://192.168.0.2",
+    "output": false
+  },
+  {
+    "input": "x",
+    "output": false
+  }
+]

@@ -1,0 +1,172 @@
+[
+  {
+    "input": "KZP|downloading|500|1000|NA|2048.5|3|NA",
+    "output": {
+      "type": "progress",
+      "status": "downloading",
+      "downloaded": 500,
+      "total": 1000,
+      "speed": 2048.5,
+      "eta": 3,
+      "playlistIndex": null,
+      "percent": 50
+    }
+  },
+  {
+    "input": "KZP|downloading|250|NA|1000|NA|NA|2",
+    "output": {
+      "type": "progress",
+      "status": "downloading",
+      "downloaded": 250,
+      "total": 1000,
+      "speed": null,
+      "eta": null,
+      "playlistIndex": 2,
+      "percent": 25
+    }
+  },
+  {
+    "input": "KZP|finished|1000|1000|NA|NA|NA|NA",
+    "output": {
+      "type": "progress",
+      "status": "finished",
+      "downloaded": 1000,
+      "total": 1000,
+      "speed": null,
+      "eta": null,
+      "playlistIndex": null,
+      "percent": 100
+    }
+  },
+  {
+    "input": "KZP|downloading|NA|NA|NA|NA|NA|NA",
+    "output": {
+      "type": "progress",
+      "status": "downloading",
+      "downloaded": null,
+      "total": null,
+      "speed": null,
+      "eta": null,
+      "playlistIndex": null,
+      "percent": null
+    }
+  },
+  {
+    "input": "KZP|downloading|2000|1000|NA|NA|NA|NA",
+    "output": {
+      "type": "progress",
+      "status": "downloading",
+      "downloaded": 2000,
+      "total": 1000,
+      "speed": null,
+      "eta": null,
+      "playlistIndex": null,
+      "percent": 100
+    }
+  },
+  {
+    "input": "KZF|C:\\Vidéos\\été 🎵.mp3",
+    "output": {
+      "type": "file",
+      "path": "C:\\Vidéos\\été 🎵.mp3"
+    }
+  },
+  {
+    "input": "KZM|{\"title\": \"Titre | spécial\", \"uploader\": null, \"channel\": \"Chaîne\", \"thumbnail\": \"https://i/x.jpg\", \"duration\": 12.5, \"extractor_key\": \"Vimeo\"}",
+    "output": {
+      "type": "meta",
+      "title": "Titre | spécial",
+      "author": "Chaîne",
+      "thumbnail": "https://i/x.jpg",
+      "durationSec": 12.5,
+      "site": "Vimeo"
+    }
+  },
+  {
+    "input": "KZM|{\"title\": \"a\", \"thumbnail\": \"file:///x\"}",
+    "output": {
+      "type": "meta",
+      "title": "a",
+      "author": null,
+      "thumbnail": null,
+      "durationSec": null,
+      "site": null
+    }
+  },
+  {
+    "input": "KZM|{invalide",
+    "output": {
+      "type": "log",
+      "line": "KZM|{invalide"
+    }
+  },
+  {
+    "input": "ERROR: [x] Private video",
+    "output": {
+      "type": "error",
+      "message": "[x] Private video"
+    }
+  },
+  {
+    "input": "[Merger] Merging",
+    "output": {
+      "type": "phase",
+      "phase": "processing",
+      "label": "Fusion audio + vidéo"
+    }
+  },
+  {
+    "input": "[ExtractAudio] Destination: a.mp3",
+    "output": {
+      "type": "phase",
+      "phase": "processing",
+      "label": "Conversion audio"
+    }
+  },
+  {
+    "input": "[VideoRemuxer] a",
+    "output": {
+      "type": "phase",
+      "phase": "processing",
+      "label": "Conversion vidéo"
+    }
+  },
+  {
+    "input": "[Metadata] a",
+    "output": {
+      "type": "phase",
+      "phase": "processing",
+      "label": "Ajout des métadonnées"
+    }
+  },
+  {
+    "input": "[EmbedThumbnail] a",
+    "output": {
+      "type": "phase",
+      "phase": "processing",
+      "label": "Ajout de la pochette"
+    }
+  },
+  {
+    "input": "[EmbedSubtitle] a",
+    "output": {
+      "type": "phase",
+      "phase": "processing",
+      "label": "Ajout des sous-titres"
+    }
+  },
+  {
+    "input": "[info] autre",
+    "output": {
+      "type": "log",
+      "line": "[info] autre"
+    }
+  },
+  {
+    "input": "",
+    "output": {
+      "type": "log",
+      "line": ""
+    }
+  }
+]

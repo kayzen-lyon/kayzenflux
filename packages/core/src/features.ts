@@ -20,6 +20,17 @@ export function isFilenameTemplateId(v: unknown): v is FilenameTemplateId {
 /** Normalisation de volume EBU R128 (≈ -16 LUFS, niveau des plateformes de podcast). */
 export const LOUDNORM_FILTER = 'loudnorm=I=-16:TP=-1.5:LRA=11';
 
+/**
+ * Normaliser oblige à réencoder. yt-dlp recopie le son quand il a déjà le bon format, et ffmpeg refuse
+ * alors le filtre : l'encodeur est donc toujours imposé. loudnorm sort en 192 kHz, d'où le retour à 48 kHz.
+ */
+export const LOUDNORM_ENCODERS: Readonly<Record<string, string>> = {
+  'mp3-320': '-c:a libmp3lame -b:a 320k',
+  m4a: '-c:a aac -b:a 256k',
+  opus: '-c:a libopus -b:a 160k',
+  flac: '-c:a flac',
+};
+
 export interface TranscriptCue {
   start: number;
   text: string;

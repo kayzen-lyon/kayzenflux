@@ -1,0 +1,18 @@
+[
+  {
+    "input": "whisper_print_progress_callback: progress =  45%",
+    "output": 45
+  },
+  {
+    "input": "progress = 100%",
+    "output": 100
+  },
+  {
+    "input": "progress = 400%",
+    "output": null
+  },
+  {
+    "input": "rien",
+    "output": null
+  }
+]
