@@ -1,26 +1,31 @@
-# Construit les installeurs KAYZEN Flux (Windows, macOS, Linux) et l'extension navigateur.
-# Déclenchement : pousser une étiquette « v1.2.3 » ou lancer manuellement depuis l'onglet Actions.
+# Fabrique et vérifie les programmes KAYZEN Flux. Lancement manuel : onglet Actions > release.
+#
+#   windows    : application Flutter (apps/windows), puis essai de mise à jour depuis la 1.0 publiée
+#   maj        : la 1.0 installée passe à cette version sans perte (l'installeur testé est celui publié)
+#   autres     : macOS, Linux (application Electron 1.x) et extension, seulement si demandé
+#   publier    : brouillon de version GitHub, à relire puis publier
 #
 # Secrets facultatifs (Settings > Secrets and variables > Actions) :
 #   WIN_CSC_LINK, WIN_CSC_KEY_PASSWORD               certificat de signature Windows (.pfx en base64)
 #   CSC_LINK, CSC_KEY_PASSWORD                       certificat « Developer ID Application » Apple (.p12 en base64)
 #   APPLE_ID, APPLE_APP_SPECIFIC_PASSWORD, APPLE_TEAM_ID  notarisation Apple
-# Sans certificats, les installeurs sont produits mais non signés (avertissements Windows SmartScreen / macOS Gatekeeper).
-# Signature Windows gratuite possible pour un projet open source : SignPath Foundation (voir docs/MISE-EN-PRODUCTION.md).
+# Sans certificat, les installeurs sont produits mais non signés (avertissements SmartScreen et Gatekeeper).
 name: release
 
 on:
-  push:
-    tags: ['v*']
   workflow_dispatch:
     inputs:
       draft_release:
-        description: Créer un brouillon de version GitHub avec les installeurs
+        description: Créer un brouillon de version GitHub avec l'installeur Windows
         type: boolean
         default: true
+      other_systems:
+        description: Fabriquer aussi macOS, Linux et l'extension (application 1.x)
+        type: boolean
+        default: false
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   tests:
@@ -35,7 +40,75 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
 
-  desktop:
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/cache@v4
+        id: flutter
+        with: { path: "C:\\flutter", key: flutter-3.50.4-win }
+      - name: Flutter
+        shell: bash
+        run: |
+          [ -d /c/flutter/bin ] || git clone -q --depth 1 -b 3.50.4 https://github.com/flutter/flutter.git /c/flutter
+          echo 'C:\flutter\bin' >> "$GITHUB_PATH"
+      - name: Tests du cœur
+        shell: bash
+        working-directory: packages/flux_core
+        run: flutter --disable-analytics && dart pub get && dart test
+      - name: Analyse
+        shell: bash
+        working-directory: apps/windows
+        run: flutter pub get && flutter analyze lib
+      - name: Moteur et lecteur (sources épinglées, empreintes vérifiées)
+        working-directory: apps/windows
+        run: node tool/fetch-tools.mjs
+      - name: Compiler
+        working-directory: apps/windows
+        run: flutter build windows --release
+      - name: Installeur
+        shell: bash
+        working-directory: apps/windows
+        env:
+          S_WIN_CSC_LINK: ${{ secrets.WIN_CSC_LINK }}
+          S_WIN_CSC_KEY_PASSWORD: ${{ secrets.WIN_CSC_KEY_PASSWORD }}
+        run: |
+          for v in WIN_CSC_LINK WIN_CSC_KEY_PASSWORD; do
+            val="S_$v"; if [ -n "${!val}" ]; then export "$v=${!val}"; fi
+          done
+          node tool/package.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kayzen-flux-windows
+          path: |
+            apps/windows/packaging/release/*.exe
+            apps/windows/packaging/release/latest.yml
+          if-no-files-found: error
+          compression-level: 0
+
+  maj:
+    needs: windows
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2025, windows-2022]
+        cas: [silencieux, visible, dossier]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: kayzen-flux-windows, path: v2 }
+      - name: Passage de la 1.0 à cette version
+        shell: pwsh
+        env: { GH_TOKEN: '${{ github.token }}', CAS: '${{ matrix.cas }}' }
+        run: ./apps/windows/tool/essai-maj.ps1
+
+  autres:
+    if: inputs.other_systems
     needs: tests
     strategy:
       fail-fast: false
@@ -43,8 +116,6 @@ jobs:
         include:
           - os: ubuntu-latest
             script: dist:linux
-          - os: windows-latest
-            script: dist:win
           - os: macos-latest
             script: dist:mac
     runs-on: ${{ matrix.os }}
@@ -62,60 +133,43 @@ jobs:
         env:
           S_CSC_LINK: ${{ secrets.CSC_LINK }}
           S_CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
-          S_WIN_CSC_LINK: ${{ secrets.WIN_CSC_LINK }}
-          S_WIN_CSC_KEY_PASSWORD: ${{ secrets.WIN_CSC_KEY_PASSWORD }}
           S_APPLE_ID: ${{ secrets.APPLE_ID }}
           S_APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
           S_APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
         run: |
-          for v in CSC_LINK CSC_KEY_PASSWORD WIN_CSC_LINK WIN_CSC_KEY_PASSWORD APPLE_ID APPLE_APP_SPECIFIC_PASSWORD APPLE_TEAM_ID; do
+          for v in CSC_LINK CSC_KEY_PASSWORD APPLE_ID APPLE_APP_SPECIFIC_PASSWORD APPLE_TEAM_ID; do
             val="S_$v"; if [ -n "${!val}" ]; then export "$v=${!val}"; fi
           done
           if [ -z "${CSC_LINK:-}" ]; then export CSC_IDENTITY_AUTO_DISCOVERY=false; fi
           pnpm --filter @kayzen-flux/desktop ${{ matrix.script }}
+      - if: runner.os == 'Linux'
+        run: pnpm --filter @kayzen-flux/extension package
       - uses: actions/upload-artifact@v4
         with:
-          name: kayzen-flux-${{ runner.os }}
+          name: autres-${{ runner.os }}
           path: |
-            apps/desktop/release/*.exe
             apps/desktop/release/*.dmg
             apps/desktop/release/*.AppImage
             apps/desktop/release/*.deb
             apps/desktop/release/*.zip
             apps/desktop/release/*.blockmap
             apps/desktop/release/latest*.yml
+            apps/extension/release/*.zip
           if-no-files-found: error
 
-  extension:
-    needs: tests
+  publier:
+    if: inputs.draft_release
+    needs: [tests, maj]
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 22, cache: pnpm }
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter @kayzen-flux/extension package
-      - uses: actions/upload-artifact@v4
-        with:
-          name: kayzen-flux-extension
-          path: apps/extension/release/*.zip
-
-  publish:
-    if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.draft_release)
-    needs: [desktop, extension]
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - id: v
-        run: echo "tag=v$(node -p "require('./apps/desktop/package.json').version")" >> "$GITHUB_OUTPUT"
       - uses: actions/download-artifact@v4
-        with: { path: artifacts }
-      - name: Brouillon de version GitHub (à relire puis publier manuellement)
-        uses: softprops/action-gh-release@v2
-        with:
-          draft: true
-          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || steps.v.outputs.tag }}
-          name: KAYZEN Flux ${{ steps.v.outputs.tag }}
-          target_commitish: ${{ github.sha }}
-          files: artifacts/**/*
+        with: { name: kayzen-flux-windows, path: fichiers }
+      - name: Brouillon de version GitHub (à relire puis publier)
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          v=$(node -p "require('./apps/windows/packaging/package.json').version")
+          (cd fichiers && sha256sum * > SHA256SUMS.txt)
+          gh release create "v$v" fichiers/* --draft --target "$GITHUB_SHA" --title "KAYZEN Flux $v pour Windows" --notes-file "docs/versions/$v.md"

@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://flux.kayzen-lyon.com"><img src="https://img.shields.io/badge/Site-flux.kayzen--lyon.com-B7481F" alt="Site : flux.kayzen-lyon.com"></a>
-  <a href="https://telechargements.kayzen-lyon.com/"><img src="https://img.shields.io/badge/T%C3%A9l%C3%A9charger-gratuit-B7481F" alt="Télécharger : gratuit"></a>
+  <a href="https://flux.kayzen-lyon.com/#telecharger"><img src="https://img.shields.io/badge/T%C3%A9l%C3%A9charger-gratuit-B7481F" alt="Télécharger : gratuit"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/Licence-MIT-1F3B61" alt="Licence : MIT"></a>
   <a href="https://flux.kayzen-lyon.com"><img src="https://img.shields.io/badge/Plateformes-Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-0BBE6D" alt="Plateformes : Windows · macOS · Linux"></a>
 </p>
@@ -15,9 +15,9 @@
 
 Téléchargeur et convertisseur multimédia **local-first**, **gratuit et open source** (licence MIT),
 sans publicité ni pistage, propulsé par [yt-dlp](https://github.com/yt-dlp/yt-dlp).
-Application de bureau (Windows, macOS, Linux), extension navigateur de lecture sans pub et site vitrine.
+Application de bureau (Windows en version 2.0, macOS et Linux en version 1.0), extension navigateur de lecture sans pub et site vitrine.
 
-Dépôt : https://github.com/kayzen-lyon/kayzenflux · Installeurs : https://telechargements.kayzen-lyon.com/
+Dépôt : https://github.com/kayzen-lyon/kayzenflux · Installeurs : https://flux.kayzen-lyon.com/#telecharger
 
 > Usage personnel, pour des contenus que l'utilisateur a le droit de copier. Les contenus protégés par DRM sont refusés.
 > **Avant publication : suivre [`docs/MISE-EN-PRODUCTION.md`](docs/MISE-EN-PRODUCTION.md).**
@@ -26,10 +26,12 @@ Dépôt : https://github.com/kayzen-lyon/kayzenflux · Installeurs : https://tel
 
 | Dossier | Rôle | Tests |
 | --- | --- | --- |
-| `packages/core` | Logique pure : URL, formats, arguments yt-dlp, progression, DRM, erreurs, transcription, flux | couverture ≥ 80 % exigée |
+| `apps/windows` | **Application Windows 2** (Flutter, Dart) : interface, file de téléchargements, bibliothèque, lecteur, installeur | essais réels du moteur + mise à jour depuis la 1.0 |
+| `packages/flux_core` | Cœur en Dart de l'application Windows (mêmes règles que `packages/core`, cas de test communs) | oui |
+| `packages/core` | Cœur en TypeScript (macOS, Linux) : URL, formats, arguments yt-dlp, progression, DRM, erreurs, transcription, flux | couverture ≥ 80 % exigée |
 | `apps/daemon` | Moteur local (127.0.0.1) : file de tâches, temps réel, bibliothèque, abonnements, transcription | dont téléchargements réels |
 | `apps/ui` | Interface React + Tailwind (maquette Stitch Kayzen, clair/sombre) | — (vérifiée par captures) |
-| `apps/desktop` | Application Electron : moteur intégré, binaires embarqués vérifiés, lien `kayzenflux://` | oui |
+| `apps/desktop` | Application Electron 1.x (macOS et Linux) : moteur intégré, binaires embarqués vérifiés, lien `kayzenflux://` | oui |
 | `apps/extension` | Extension MV3 Chrome/Edge/Firefox : lecture sans pub, SponsorBlock, « Envoyer vers » | oui + test dans Chrome |
 | `apps/site` | Site vitrine statique + pages légales (aucune fonction serveur) | pages légales |
 
@@ -42,6 +44,11 @@ abonnements à des chaînes, playlists ou podcasts (téléchargement automatique
 un fichier par chapitre · volume normalisé (EBU R128) · transcription Markdown horodatée (sous-titres ou
 reconnaissance vocale locale whisper.cpp) · résumé local via Ollama · bibliothèque, recherche, favoris, export ·
 lecteur audio/vidéo hors connexion · modèles de nom de fichier · raccourcis clavier · mode sombre.
+
+**En plus sous Windows (2.0)** : pause et reprise, même après un redémarrage · extrait précis · conversion de fichiers personnels
+(MP4, MKV, MP3, M4A, Opus, FLAC, WAV) · préréglage « Montage » (H.264 à cadence constante) · éditeur d'étiquettes et de pochettes ·
+enregistrement de directs · limite de débit et horaires · page des nouveautés d'abonnements, import OPML, NewPipe et Google Takeout ·
+icône près de l'horloge.
 
 **Extension** : blocage des publicités (requêtes, emplacements, données du lecteur, filet de sécurité),
 saut des segments sponsorisés (requête anonymisée par préfixe de hachage), masquage des Shorts,
@@ -61,6 +68,16 @@ pnpm start                     # version navigateur : http://127.0.0.1:49152
 pnpm --filter @kayzen-flux/desktop start        # application de bureau (dev)
 pnpm --filter @kayzen-flux/extension build      # extension → apps/extension/dist/{chromium,firefox}
 pnpm --filter @kayzen-flux/desktop dist:linux   # AppImage + .deb (dist:win, dist:mac sur leur système)
+```
+
+Application Windows (Flutter 3.50.4, Visual Studio 2022 avec le développement C++) :
+
+```bash
+cd packages/flux_core && dart pub get && dart test
+cd ../../apps/windows
+node tool/fetch-tools.mjs          # yt-dlp, ffmpeg, Deno et mpv, empreintes vérifiées
+flutter run -d windows             # développement
+flutter build windows --release && node tool/package.mjs    # installeur dans packaging/release
 ```
 
 Les installeurs officiels sont fabriqués par GitHub Actions (`.github/workflows/release.yml`).
@@ -87,16 +104,16 @@ Les contributions sont bienvenues (rapports de bogue, corrections, traductions).
 
 ## Limites connues
 
-- Taille de l'installeur (~330 Mo) : ffmpeg et Deno embarqués en versions complètes. Piste : build ffmpeg minimal.
+- Taille de l'installeur (151 Mo sous Windows) : ffmpeg, Deno et mpv sont embarqués. Piste : build ffmpeg minimal.
+- Installeurs non signés : Windows SmartScreen et macOS Gatekeeper affichent un avertissement.
 - Les sites vidéo changent souvent : prévoir des mises à jour régulières du moteur (un clic dans l'app) et de l'extension.
-- Android : non livré dans cette version.
-- Mise à jour automatique de l'application elle-même : non activée (nécessite un serveur de publication).
+- Les nouveautés de la 2.0 n'existent que sous Windows ; macOS, Linux et Android restent en 1.0.
 
 ## Licence
 
 Code source sous licence **MIT** — voir [`LICENSE`](LICENSE). © 2026 Tarek Belhadj (KAYZEN).
 
-Les composants tiers (yt-dlp, FFmpeg, Deno, Electron, whisper.cpp…) restent soumis à leurs propres licences :
+Les composants tiers (yt-dlp, FFmpeg, Deno, Flutter, mpv, Electron, whisper.cpp…) restent soumis à leurs propres licences :
 voir [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md). Les données de segments SponsorBlock sont sous licence
 CC BY-NC-SA 4.0 (usage non commercial, attribution requise). Le nom et le logo KAYZEN Flux ne sont pas couverts par la licence MIT.
 

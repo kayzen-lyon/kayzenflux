@@ -19,6 +19,26 @@ KAYZEN Flux est un logiciel libre et gratuit, distribué sous **licence MIT** (f
 | Outfit, Plus Jakarta Sans (Fontsource) | Polices auto-hébergées | SIL OFL 1.1 | Embarqué |
 | zod | Validation | MIT | Embarqué |
 
+## Application Windows 2 (`apps/windows`, `packages/flux_core`)
+
+L'application Windows n'utilise plus Electron ni React : elle est écrite en Dart avec Flutter. yt-dlp, FFmpeg, Deno, whisper.cpp, SponsorBlock et Ollama y sont employés comme indiqué ci-dessus.
+
+| Composant | Usage | Licence | Distribution |
+| --- | --- | --- | --- |
+| Flutter 3.50.4 et moteur Dart | Interface et exécution | BSD-3-Clause (moteur : textes complets dans l'application, *À propos > Licences*) | Embarqué |
+| mpv (`libmpv-2.dll`) | Lecture audio et vidéo | **LGPL-2.1 ou ultérieure** (construction LGPL du projet [media-kit/libmpv-win32-video-cmake](https://github.com/media-kit/libmpv-win32-video-cmake), FFmpeg inclus en configuration LGPL) | Embarqué, **non modifié**, en bibliothèque séparée que l'utilisateur peut remplacer dans le dossier d'installation. Sources : dépôt ci-contre, https://github.com/mpv-player/mpv et https://ffmpeg.org ; copie sur demande à contact@kayzen-lyon.fr pendant 3 ans. |
+| media_kit, media_kit_video, media_kit_libs_windows_video | Lien entre Flutter et mpv | MIT | Embarqué |
+| riverpod, flutter_riverpod, state_notifier | Gestion d'état | MIT | Embarqué |
+| material_ui, cupertino_ui, listen | Composants d'interface | BSD-3-Clause | Embarqué |
+| lucide_icons_flutter (icônes Lucide) | Icônes | MIT (paquet), ISC (icônes) | Embarqué |
+| desktop_drop, clock, material_color_utilities | Glisser-déposer, horloge, couleurs | Apache-2.0 | Embarqué |
+| file_selector, cross_file, ffi, win32, crypto, path, intl, http, async, collection, characters, vector_math, package_info_plus, wakelock_plus | Utilitaires et accès à Windows | BSD-3-Clause | Embarqué |
+| xml, petitparser, yaml, image, archive, posix, safe_local_storage, synchronized, universal_platform, uri_parser, uuid | Utilitaires | MIT | Embarqué |
+| Bibliothèques Visual C++ (`msvcp140.dll`, `vcruntime140*.dll`) | Exécution | Conditions de redistribution Microsoft Visual Studio | Embarqué, non modifié |
+| electron-builder 26, NSIS | Fabrication de l'installeur | MIT, zlib/libpng | **Outil de fabrication** (NSIS : programme d'installation) |
+
+Le texte complet de chaque licence est consultable dans l'application, menu *À propos > Licences*.
+
 ## Attribution SponsorBlock
 
 Les segments sponsorisés proviennent de [SponsorBlock](https://sponsor.ajay.app) (Ajay Ramachandran et contributeurs), base communautaire publiée sous licence [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International](https://creativecommons.org/licenses/by-nc-sa/4.0/). KAYZEN Flux interroge l'API publique à la demande, n'en modifie pas les données et ne les redistribue pas. Ces données ne peuvent pas être utilisées à des fins commerciales : toute réintroduction d'une offre payante ou de publicité imposerait de réexaminer cet usage.
