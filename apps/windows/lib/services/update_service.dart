@@ -14,8 +14,9 @@ import 'system.dart';
 
 /// Mise à jour de l'application. Rien n'est contacté sans l'accord de l'utilisateur.
 final class UpdateService {
-  UpdateService(this.paths, {this.feed = updateFeedUrl, this.clientFactory = HttpClient.new})
-      : state = ValueNotifier(UpdateState(currentVersion: paths.version, status: paths.updatesDisabled ? UpdateStatus.unavailable : UpdateStatus.idle));
+  UpdateService(this.paths, {this.feed = updateFeedUrl, this.clientFactory = HttpClient.new, bool? installs})
+      : installs = installs ?? (Sys.windows || appImage != null),
+        state = ValueNotifier(UpdateState(currentVersion: paths.version, status: paths.updatesDisabled ? UpdateStatus.unavailable : UpdateStatus.idle));
 
   final AppPaths paths;
   final String feed;
@@ -24,9 +25,10 @@ final class UpdateService {
 
   /// Vrai si l'application se remplace elle-même. Sinon (macOS sans signature, paquet .deb), elle
   /// annonce la version et mène à la page de téléchargement.
-  late final bool installs = Sys.windows || (Sys.linux && appImage != null);
+  final bool installs;
 
-  static final _file = Sys.windows ? (feed: 'latest.yml', extension: '.exe') : Sys.mac ? (feed: 'macos.yml', extension: '.dmg') : (feed: 'latest-linux.yml', extension: '.AppImage');
+  /// Annonce de version et type de fichier propres au système.
+  static final release = Sys.windows ? (feed: 'latest.yml', extension: '.exe') : Sys.mac ? (feed: 'macos.yml', extension: '.dmg') : (feed: 'latest-linux.yml', extension: '.AppImage');
   Timer? _timer;
   bool _busy = false;
   String? _installer;
@@ -49,7 +51,7 @@ final class UpdateService {
     state.value = state.value.next(UpdateStatus.checking);
     final client = clientFactory()..connectionTimeout = const Duration(seconds: 20);
     try {
-      final m = parseManifest(await _text(client, Uri.parse(feed).resolve(_file.feed)), base: feed, extension: _file.extension);
+      final m = parseManifest(await _text(client, Uri.parse(feed).resolve(release.feed)), base: feed, extension: release.extension);
       if (!isNewer(m.version, paths.version)) {
         state.value = state.value.next(UpdateStatus.upToDate, at: DateTime.now());
         return;
@@ -85,7 +87,7 @@ final class UpdateService {
     final dir = Directory(paths.updates);
     if (await dir.exists()) await dir.delete(recursive: true);
     await dir.create(recursive: true);
-    final file = File(p.join(dir.path, 'kayzen-flux-${m.version}${_file.extension}')), part = File('${file.path}.part');
+    final file = File(p.join(dir.path, 'kayzen-flux-${m.version}${release.extension}')), part = File('${file.path}.part');
     final req = await client.getUrl(m.url);
     final res = await req.close();
     // Une redirection vers l'hébergeur reste acceptée si elle est en https ; l'empreinte décide de toute façon.

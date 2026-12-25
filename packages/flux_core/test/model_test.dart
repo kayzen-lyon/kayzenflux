@@ -183,6 +183,11 @@ void main() {
         expect(() => parseManifest(bad), throwsA(isA<FluxException>()), reason: bad);
       }
     });
+    test('manifeste : type de fichier selon le système', () {
+      final m = parseManifest(yml(url: 'kayzen-flux-2.0.0-linux-x86_64.AppImage'), extension: '.AppImage');
+      expect('${m.url}', endsWith('/updates/kayzen-flux-2.0.0-linux-x86_64.AppImage'));
+      expect(() => parseManifest(yml(), extension: '.AppImage'), throwsA(isA<FluxException>()));
+    });
     test('versions', () {
       expect(isNewer('2.0.0', '1.0.0'), isTrue);
       expect(isNewer('1.10.0', '1.9.9'), isTrue);

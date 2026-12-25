@@ -4,8 +4,11 @@ import 'package:path/path.dart' as p;
 
 /// Fichier AppImage en cours d'exécution, ou null (autre système, paquet .deb).
 final String? appImage = () {
-  final path = Platform.isLinux ? Platform.environment['APPIMAGE'] : null;
-  return path != null && p.isAbsolute(path) && File(path).existsSync() ? path : null;
+  if (!Platform.isLinux) return null;
+  final path = Platform.environment['APPIMAGE'], dir = Platform.environment['APPDIR'];
+  // Un paquet .deb lancé depuis une autre AppImage hérite des variables de celle-ci : ce n'est pas notre fichier.
+  if (path == null || dir == null || !p.isAbsolute(path) || !p.isWithin(dir, Platform.resolvedExecutable)) return null;
+  return File(path).existsSync() ? path : null;
 }();
 
 /// Ajoute l'AppImage au menu des applications. Sans cette fiche, le bureau ne connaît ni son icône

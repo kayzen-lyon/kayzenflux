@@ -28,6 +28,24 @@ final class EngineStatus {
 const _failed = FluxException('engine_busy', 'Le moteur n’a pas pu être préparé : un antivirus ou un autre programme retient peut-être un fichier. Réessayez dans un instant.');
 const _damaged = FluxException('engine', 'Les composants intégrés sont absents ou ont été modifiés. Réinstallez KAYZEN Flux depuis le site officiel.');
 
+/// Contrôle les empreintes à part, sans bloquer l'affichage. Fonction séparée : le calcul isolé
+/// emporte tout ce qui l'entoure, et le service lui-même ne peut pas être transmis.
+Future<bool> _intact(String dir, Map<String, String> files) => Isolate.run(() async {
+      for (final MapEntry(key: name, value: hash) in files.entries) {
+        final f = File(p.join(dir, name));
+        if (!await f.exists() || '${await sha256.bind(f.openRead()).first}' != hash) return false;
+      }
+      return true;
+    });
+
+/// Hors de Windows, seul le contenu est copié, puis le droit d'exécution est donné.
+Future<File> _copyProgram(File from, String to) async {
+  if (Sys.windows) return from.copy(to);
+  await from.openRead().pipe(File(to).openWrite());
+  if ((await Process.run('/bin/chmod', ['755', to])).exitCode != 0) throw FileSystemException('chmod', to);
+  return File(to);
+}
+
 /// Outils livrés : contrôle, copie de yt-dlp, informations sur un lien et mise à jour du moteur.
 final class EngineService {
   EngineService(this.paths, {this.log});
@@ -66,14 +84,7 @@ final class EngineService {
     }
     final files = (data['files'] as Map).cast<String, String>();
     final dir = paths.shippedBin;
-    final intact = await Isolate.run(() async {
-      for (final MapEntry(key: name, value: hash) in files.entries) {
-        final f = File(p.join(dir, name));
-        if (!await f.exists() || '${await sha256.bind(f.openRead()).first}' != hash) return false;
-      }
-      return true;
-    });
-    if (!intact) {
+    if (!await _intact(dir, files)) {
       status.value = status.value.copyWith(state: EngineState.modified);
       return;
     }
@@ -92,14 +103,6 @@ final class EngineService {
       }
     }
     status.value = EngineStatus(state: version == null ? EngineState.modified : EngineState.ready, ytdlp: version, ffmpeg: data['ffmpegVersion'] as String?);
-  }
-
-  /// Hors de Windows, seul le contenu est copié, puis le droit d'exécution est donné.
-  Future<File> _copyProgram(File from, String to) async {
-    if (Sys.windows) return from.copy(to);
-    await from.openRead().pipe(File(to).openWrite());
-    if ((await Process.run('/bin/chmod', ['755', to])).exitCode != 0) throw FileSystemException('chmod', to);
-    return File(to);
   }
 
   Future<String?> _version() async {

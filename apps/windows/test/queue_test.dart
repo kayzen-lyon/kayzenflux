@@ -370,7 +370,11 @@ void main() {
     final dir = await Directory.systemTemp.createTemp('kzjson');
     final f = File(p.join(dir.path, 'library.json'))..writeAsStringSync('[1]');
     final files = JsonFiles(dir.path), held = f.openSync(mode: FileMode.append)..lockSync(FileLock.exclusive);
+    // Hors de Windows, un verrou n'empêche pas la lecture : on retire le droit de lire.
+    void readable(bool yes) => Sys.windows ? null : Process.runSync('/bin/chmod', [yes ? '644' : '000', f.path]);
+    readable(false);
     await expectLater(files.read('library.json'), throwsA(isA<FileSystemException>()));
+    readable(true);
     held
       ..unlockSync()
       ..closeSync();
@@ -456,11 +460,12 @@ void main() {
   test('mise à jour : empreinte vérifiée, rien sans accord', () async {
     final exe = utf8.encode('MZ installeur'), sha = base64Encode(sha512.convert(exe).bytes);
     // Le manifeste exige https : on remplace seulement le transport.
-    UpdateService make(String hash) {
+    final name = 'maj${UpdateService.release.extension}', feed = 'updates/${UpdateService.release.feed}';
+    UpdateService make(String hash, {bool installs = true}) {
       final proxy = _Rewrite(w.server.port);
-      File(p.join(_media!, 'maj.exe')).writeAsBytesSync(exe);
-      w.pages = {'updates/latest.yml': 'version: 9.0.0\nfiles:\n  - url: maj.exe\n    sha512: $hash\n    size: ${exe.length}\n'};
-      return UpdateService(w.paths, clientFactory: () => proxy);
+      File(p.join(_media!, name)).writeAsBytesSync(exe);
+      w.pages = {feed: 'version: 9.0.0\nfiles:\n  - url: $name\n    sha512: $hash\n    size: ${exe.length}\n'};
+      return UpdateService(w.paths, clientFactory: () => proxy, installs: installs);
     }
 
     var u = make(sha);
@@ -476,7 +481,12 @@ void main() {
     await u.check();
     expect(u.state.value.status, UpdateStatus.error);
     expect(Directory(w.paths.updates).listSync(), isEmpty);
-    File(p.join(_media!, 'maj.exe')).deleteSync();
+    // Mac et paquet .deb : la version est annoncée, rien n'est téléchargé.
+    u = make(sha, installs: false);
+    await u.check();
+    expect([u.state.value.status, u.state.value.version], [UpdateStatus.available, '9.0.0']);
+    expect(Directory(w.paths.updates).listSync(), isEmpty);
+    File(p.join(_media!, name)).deleteSync();
   }, skip: skip);
 }
 
@@ -495,7 +505,7 @@ class _Rewrite implements HttpClient {
   Duration? connectionTimeout;
   @override
   Future<HttpClientRequest> getUrl(Uri url) =>
-      _c.getUrl(Uri.parse('http://127.0.0.1:$port${url.path.endsWith('.exe') ? '/maj.exe' : url.path}'));
+      _c.getUrl(Uri.parse('http://127.0.0.1:$port${url.path.contains('/maj.') ? '/${url.pathSegments.last}' : url.path}'));
   @override
   void close({bool force = false}) {}
   @override

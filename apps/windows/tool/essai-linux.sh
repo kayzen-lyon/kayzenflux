@@ -6,7 +6,7 @@ exe="$1"; media="$2"; shots="$3"; mkdir -p "$shots"
 export DISPLAY=:97 KAYZEN_ALLOW_LOCAL=1 KAYZEN_DATA_DIR="$(mktemp -d)" KAYZEN_DOWNLOAD_DIR="$(mktemp -d)" LIBGL_ALWAYS_SOFTWARE=1
 Xvfb :97 -screen 0 1440x960x24 >/dev/null 2>&1 & xvfb=$!
 sleep 1; (command -v openbox >/dev/null && openbox >/dev/null 2>&1) &
-(cd "$media" && python3 -m http.server 8765 --bind 127.0.0.1 >/dev/null 2>&1) & web=$!
+python3 "$(dirname "$0")/essai-serveur.py" "$media" >/dev/null 2>&1 & web=$!
 trap 'kill $xvfb $web ${pid:-} 2>/dev/null' EXIT
 shot() { sleep "$2"; import -window root "$shots/$1.png" || echo "capture $1 impossible"; }
 "$exe" "kayzenflux://add?url=http%3A%2F%2F127.0.0.1%3A8765%2Fcourt.mp4" > "$shots/sortie.txt" 2>&1 & pid=$!
