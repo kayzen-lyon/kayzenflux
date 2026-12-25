@@ -24,30 +24,25 @@ Licence du code : MIT (`LICENSE`) ; FFmpeg embarqué : GPL v3 (voir `THIRD_PARTY
   (musl ne peut pas lire la config DNS d'Android). Le TLS reste de bout en bout.
 
 ## Construire
-Pourquoi pas Gradle : dans l'environnement de création, Google Maven, Maven Central et
-dl.google.com étaient bloqués (403) ; le build utilise donc les outils Android d'Ubuntu.
-```bash
-sudo apt-get install aapt apksigner zipalign android-sdk-platform-23 dalvik-exchange junit4 \
-     gcc-aarch64-linux-gnu dpkg-dev zip
-pip install pyinstaller==6.16.0            # lecture des archives PyInstaller (build uniquement)
-./scripts/build-native.sh                  # musl, LAME, FFmpeg, yt-dlp → runtime/ (ignoré par git)
-./build.sh                                 # tests JUnit + APK signé
-# → app/build/outputs/apk/release/kayzen-flux-1.0.0-android.apk
-```
+Sans Gradle, avec le SDK Android officiel (`build-tools`, une plateforme) et un JDK 11 à 21.
+1. Composants natifs : lancer l'action GitHub `android-native`, puis déposer son résultat dans `runtime/`
+   (`gh run download <id> -n android-runtime -D runtime`). Pour changer seulement le code Java :
+   `scripts/runtime-from-apk.sh <apk publié>`.
+2. `./build.sh` : tests JUnit, puis APK signé dans
+   `app/build/outputs/apk/release/kayzen-flux-1.0.1-android.apk`. Fonctionne sous Linux et dans Git Bash (Windows).
 
-## Signer avec une vraie clé
-Par défaut, `build.sh` génère une clé **locale de test** hors du dépôt
-(`~/.config/kayzen-flux/android-local.jks`). Pour une publication :
-```bash
-keytool -genkeypair -keystore ~/cles/kayzen-flux.jks -storetype PKCS12 -alias kayzen -keyalg RSA -keysize 4096 -validity 10000
-KZ_KEYSTORE=~/cles/kayzen-flux.jks KZ_KEY_ALIAS=kayzen KZ_KEYSTORE_PASS='…' ./build.sh apk
-```
-Conservez la clé en lieu sûr : les mises à jour devront être signées avec la même clé.
-Ne jamais versionner de keystore ni de mot de passe (`.gitignore`).
-Changement de clé = désinstaller la version signée avec la clé de test.
+Deux pièges à l'origine des pannes de la 1.0.0, désormais contrôlés à la fabrication :
+- les lambdas Java doivent être réécrites par `d8`, sinon l'application s'arrête à l'ouverture ;
+- FFmpeg doit être lié à musl : Android arrête un exécutable statique glibc dès son démarrage.
+
+## Signer
+La clé est lue dans `~/.config/kayzen-flux/` (`android-local.jks` et son mot de passe), hors du dépôt ; elle est créée
+au premier usage. `KZ_KEYSTORE`, `KZ_KEY_ALIAS` et `KZ_KEYSTORE_PASS` permettent d'en désigner une autre.
+**Gardez une copie de ce dossier en lieu sûr** : sans cette clé, une mise à jour oblige à désinstaller l'application.
+La 1.0.0 était signée avec une clé de test perdue.
 
 ## Limites connues
-- arm64-v8a uniquement ; non testé sur appareil réel ni émulateur (voir rapport).
+- arm64-v8a uniquement ; essayé sur un Redmi 13C (Android 15).
 - Téléchargement lié à l'écran ouvert (pas de service de premier plan) ; écran maintenu allumé.
 - Pas de moteur JavaScript (Deno) : certains sites (dont les plus gros hébergeurs vidéo)
   peuvent proposer moins de formats ou échouer.

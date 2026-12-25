@@ -58,7 +58,7 @@ Code de l'application : MIT (`apps/android/LICENSE`). La bibliothèque youtubedl
 | LAME 3.100 | Encodage MP3 (lié statiquement à FFmpeg) | LGPL 2.0+ | Paquet source Ubuntu `lame 3.100-6build1` |
 | musl libc 1.2.4 | Chargeur dynamique (`libkzmusl.so`) et lanceur `kzpy` | MIT | Paquet source Ubuntu `musl 1.2.4-2`, non modifié |
 | PyInstaller 6.16 | Lecture des archives de la build yt-dlp | GPL-2.0 avec exception | **Outil de build uniquement**, non distribué |
-| Outils Android de Debian (aapt, dx, apksigner, zipalign, android.jar API 23) | Construction de l'APK | Apache 2.0 | Outils de build, non distribués |
+| Outils du SDK Android (aapt, d8, apksigner, zipalign, android.jar) | Construction de l'APK | Apache 2.0 | Outils de build, non distribués |
 
 ## Police Atkinson Hyperlegible (site vitrine, option « police lisible »)
 

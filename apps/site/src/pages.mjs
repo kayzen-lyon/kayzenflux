@@ -2,7 +2,7 @@
  * L'enveloppe (bandeau, en-tête, pied de page…) vient de gabarit.mjs ;
  * scripts/generer-pages.mjs assemble le tout dans public/. */
 import { ic } from './icones.mjs';
-import { DATE_MAJ, DATE_MAJ_ISO, ENTREPRISE, GITHUB, HEBERGEUR, LIENS_WWW, REGISTRAR, SITE, VERSION, VERSION_WINDOWS, WWW } from './donnees.mjs';
+import { DATE_MAJ, DATE_MAJ_ISO, ENTREPRISE, GITHUB, HEBERGEUR, LIENS_WWW, REGISTRAR, SITE, VERSION, VERSION_ANDROID, VERSION_WINDOWS, WWW } from './donnees.mjs';
 
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 const texte = (html) => html.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
@@ -251,7 +251,7 @@ const telechargements = [
   ligneTel('Windows', 'Windows 10 et 11, 64 bits', `Version ${VERSION_WINDOWS}, 151 Mo. S'installe aussi par-dessus la version 1.0, en gardant vos données. <a href="${GITHUB.versions}" class="text-primary underline underline-offset-2">Nouveautés et empreinte du fichier</a>.`, `kayzen-flux-${VERSION_WINDOWS}-win-x64.exe`, lienTel('windows', 'Télécharger (.exe)')),
   ligneTel('macOS', 'macOS 12 ou plus récent', 'Image disque pour Apple Silicon (M1 et suivants) ou Intel. Application non signée : au premier lancement, faites clic droit sur KAYZEN Flux puis « Ouvrir ».', 'kayzen-flux-1.0.0-mac-arm64.dmg, kayzen-flux-1.0.0-mac-x64.dmg', lienTel('macArm', 'Apple Silicon') + lienTel('macIntel', 'Intel', false)),
   ligneTel('Linux', 'x86_64', 'AppImage pour toutes les distributions, paquet .deb pour Debian et Ubuntu.', 'kayzen-flux-1.0.0-linux-x86_64.AppImage, kayzen-flux-1.0.0-linux-amd64.deb', lienTel('linuxAppImage', 'AppImage') + lienTel('linuxDeb', '.deb', false)),
-  ligneTel('Android', 'Fichier APK', 'Installation hors Play Store, voir la note ci-dessous.', 'kayzen-flux-1.0.0-android.apk', lienTel('android', 'Télécharger (.apk)')),
+  ligneTel('Android', 'Android 8 ou plus récent, ARM 64 bits', `Version ${VERSION_ANDROID}, 53 Mo. Installation hors Play Store, voir la note ci-dessous.`, `kayzen-flux-${VERSION_ANDROID}-android.apk`, lienTel('android', 'Télécharger (.apk)')),
   ligneTel('Extension Chrome, Edge, Brave', 'Navigateurs Chromium 111 ou plus récents', 'Installation manuelle en mode développeur, en attendant la publication sur les boutiques.', 'kayzen-flux-extension-chromium-1.0.0.zip', lienTel('chromium', 'Télécharger (.zip)')),
   ligneTel('Extension Firefox', 'Firefox 128 ou plus récent', 'Chargement manuel via about:debugging, en attendant la publication sur la boutique.', 'kayzen-flux-extension-firefox-1.0.0.zip', lienTel('firefox', 'Télécharger (.zip)')),
 ].join('\n        ');
@@ -481,10 +481,11 @@ ${lien('firefox', 'Télécharger l\'extension pour Firefox (.zip)')}
 ${lien('android', 'Télécharger l\'APK Android')}
 <p>KAYZEN Flux pour Android n'est pas distribué sur le Play Store. Pour l'installer :</p>
 <ol>
-<li>Téléchargez le fichier <code>kayzen-flux-1.0.0-android.apk</code> depuis votre téléphone, puis ouvrez-le.</li>
+<li>Téléchargez le fichier <code>kayzen-flux-${VERSION_ANDROID}-android.apk</code> depuis votre téléphone, puis ouvrez-le.</li>
 <li>Android indique que votre navigateur n'est pas autorisé à installer des applications : touchez <strong>Paramètres</strong>, activez <strong>Autoriser cette source</strong>, puis revenez en arrière.</li>
 <li>Touchez <strong>Installer</strong>. Vous pouvez ensuite retirer l'autorisation donnée au navigateur.</li>
 </ol>
+<p><strong>Vous aviez la version 1.0.0 ?</strong> Elle s'arrêtait dès l'ouverture. Désinstallez-la d'abord : la version ${VERSION_ANDROID} est signée avec une autre clé et ne peut pas la remplacer directement.</p>
 <p>Les intitulés exacts varient selon la marque du téléphone et la version d'Android.</p>
 
 <h2 id="smartscreen">Avertissement Windows SmartScreen</h2>
@@ -502,7 +503,7 @@ ${lien('android', 'Télécharger l\'APK Android')}
     titre: 'Installer l\'extension KAYZEN Flux et l\'application',
     description: 'Installer à la main l\'extension KAYZEN Flux dans Chrome, Edge ou Firefox, l\'APK Android, et passer l\'avertissement Windows SmartScreen.',
     h1: 'Installer l\'extension et l\'application',
-    intro: `Extension et APK en version ${VERSION}, Windows en version ${VERSION_WINDOWS}, page vérifiée le ${DATE_MAJ} : extension, APK Android et installeur Windows.`,
+    intro: `Extension en version ${VERSION}, APK en version ${VERSION_ANDROID}, Windows en version ${VERSION_WINDOWS}, page vérifiée le ${DATE_MAJ} : extension, APK Android et installeur Windows.`,
     corps,
   });
 }
@@ -588,7 +589,7 @@ function confidentialite() {
 <p>L'extension ne transmet aucune donnée à KAYZEN. Ses réglages et compteurs sont stockés dans votre navigateur. Pour sauter les segments sponsorisés, elle interroge SponsorBlock avec uniquement les 4 premiers caractères d'un hachage SHA-256 de l'identifiant de la vidéo.</p>
 <h2>5. Assistance et sous-traitants</h2>
 <p>KAYZEN Flux est gratuit et ne comporte aucun paiement : aucune donnée de paiement ni de facturation n'est traitée. Si vous écrivez à KAYZEN, votre adresse e-mail et votre message sont utilisés uniquement pour vous répondre (base légale : intérêt légitime), puis conservés au plus 3 ans après le dernier échange.</p>
-<p>Sous-traitants : Cloudflare, Inc. (hébergement du site), IONOS SARL (conservation des installeurs macOS, Linux, Android et de l'extension, nom de domaine), GitHub, Inc. (conservation de l'installeur Windows, sans donnée de visiteur). Cloudflare, Inc. étant établie aux États-Unis, des données peuvent être transférées hors de l'Union européenne ; garanties applicables : certification de Cloudflare au cadre de protection des données UE–États-Unis (Data Privacy Framework) et clauses contractuelles types de la Commission européenne prévues par son accord de traitement des données (<a href="https://www.cloudflare.com/cloudflare-customer-dpa/">cloudflare.com/cloudflare-customer-dpa</a>).</p>
+<p>Sous-traitants : Cloudflare, Inc. (hébergement du site), IONOS SARL (conservation des installeurs macOS et Linux et de l'extension, nom de domaine), GitHub, Inc. (conservation des installeurs Windows et Android, sans donnée de visiteur). Cloudflare, Inc. étant établie aux États-Unis, des données peuvent être transférées hors de l'Union européenne ; garanties applicables : certification de Cloudflare au cadre de protection des données UE–États-Unis (Data Privacy Framework) et clauses contractuelles types de la Commission européenne prévues par son accord de traitement des données (<a href="https://www.cloudflare.com/cloudflare-customer-dpa/">cloudflare.com/cloudflare-customer-dpa</a>).</p>
 <h2>6. Vos droits</h2>
 <p>Vous disposez d'un droit d'accès, de rectification, d'effacement, de limitation, d'opposition et de portabilité. Écrivez à <a href="mailto:${ENTREPRISE.mail}">${ENTREPRISE.mail}</a>. Vous pouvez aussi saisir la CNIL (<a href="https://www.cnil.fr">www.cnil.fr</a>).</p>`;
   return pageTexte({

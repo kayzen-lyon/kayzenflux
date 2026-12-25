@@ -107,7 +107,7 @@ Les contributions sont bienvenues (rapports de bogue, corrections, traductions).
 - Taille de l'installeur (151 Mo sous Windows) : ffmpeg, Deno et mpv sont embarqués. Piste : build ffmpeg minimal.
 - Installeurs non signés : Windows SmartScreen et macOS Gatekeeper affichent un avertissement.
 - Les sites vidéo changent souvent : prévoir des mises à jour régulières du moteur (un clic dans l'app) et de l'extension.
-- Les nouveautés de la 2.0 n'existent que sous Windows ; macOS, Linux et Android restent en 1.0.
+- Les nouveautés de la 2.0 n'existent que sous Windows ; macOS et Linux restent en 1.0, Android en 1.0.1.
 
 ## Licence
 
