@@ -97,7 +97,7 @@ Améliorer la lecture de vidéos en ligne : retirer les publicités, sauter les 
 ## Microsoft Store (application de bureau Windows)
 
 - Inscription **gratuite** pour les développeurs individuels (compte Partner Center, https://partner.microsoft.com/dashboard). Le Store signe les paquets qu'il distribue.
-- Type de produit : application (installeur `.exe` hébergé sur https://telechargements.kayzen-lyon.com/ ou paquet MSIX).
+- Type de produit : application (installeur `.exe` servi par https://flux.kayzen-lyon.com/telechargements/ ou paquet MSIX).
 - **Prix** : gratuit ; aucun achat intégré ni formule payante.
 - Description : reprendre celle du site, en précisant « usage personnel, pour des contenus que vous avez le droit de copier ; contenus protégés par DRM refusés ».
 - Politique de confidentialité : https://flux.kayzen-lyon.com/confidentialite.
