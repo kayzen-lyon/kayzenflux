@@ -21,14 +21,22 @@ $noms = 'settings.json','library.json','subscriptions.json','whisper\modele.bin'
 $avant = $noms | ForEach-Object { (Get-FileHash "$d\$_").Hash }
 $opt = if ($env:CAS -eq 'visible') { '--updated --force-run' } else { '--updated /S' }
 "2.0 lancée avec : $opt"
+$neuf = Get-Item v2\kayzen-flux-*-win-x64.exe
+$version = $neuf.Name -replace '^kayzen-flux-(.+)-win-x64\.exe$', '$1'
+if ($env:CAS -eq 'recente') {
+  # Dernière version publiée, installée entre les deux : le cas des utilisateurs déjà à jour.
+  gh release download -R kayzen-lyon/kayzenflux -p 'kayzen-flux-*-win-x64.exe' -D entre
+  $entre = Get-Item entre\*.exe; Start-Process $entre.FullName -ArgumentList '--updated /S' -Wait
+  "Version intermédiaire : $((Get-Entries).DisplayVersion)"
+}
 $t = Get-Date
-$p = Start-Process v2\kayzen-flux-2.0.0-win-x64.exe -ArgumentList $opt -PassThru
+$p = Start-Process $neuf.FullName -ArgumentList $opt -PassThru
 $fini = $p.WaitForExit(180000); "Installeur : fini=$fini, code=$($p.ExitCode), $([int]((Get-Date)-$t).TotalSeconds) s"
 Test-That 'installeur terminé sans intervention' $fini
 if ($env:CAS -eq 'visible') { Start-Sleep 8; Test-That '2.0 relancée automatiquement' ([bool](Get-Process kayzen-flux -EA SilentlyContinue)); Get-Process kayzen-flux -EA SilentlyContinue | Stop-Process -Force; Start-Sleep 2 }
 $e = Get-Entries
 Test-That "une seule entrée de désinstallation ($($e.Count))" ($e.Count -eq 1)
-Test-That "version affichée $($e.DisplayVersion)" ($e.DisplayVersion -eq '2.0.0')
+Test-That "version affichée $($e.DisplayVersion)" ($e.DisplayVersion -eq $version)
 Test-That 'même dossier' (Test-Path "$dir\flutter_windows.dll")
 Test-That 'ancien Electron retiré' (-not (Test-Path "$dir\resources\app.asar") -and -not (Test-Path "$dir\icudtl.dat"))
 $apres = $noms | ForEach-Object { (Get-FileHash "$d\$_").Hash }
