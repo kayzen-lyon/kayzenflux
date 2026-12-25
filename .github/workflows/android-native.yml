@@ -1,0 +1,31 @@
+# Compile les composants natifs de l'application Android (musl, LAME, FFmpeg, Python et yt-dlp).
+# Le résultat se dépose dans apps/android/runtime, puis ./build.sh fabrique et signe l'APK.
+name: android-native
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - apps/android/scripts/**
+      - apps/android/native/**
+      - .github/workflows/android-native.yml
+permissions:
+  contents: read
+jobs:
+  runtime:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Outils
+        run: |
+          sudo sed -i 's/^Types: deb$/Types: deb deb-src/' /etc/apt/sources.list.d/ubuntu.sources
+          sudo apt-get update -q
+          sudo apt-get install -qy gcc-aarch64-linux-gnu dpkg-dev qemu-user-static zip
+          pip install --break-system-packages pyinstaller==6.16.0
+      - run: bash apps/android/scripts/build-native.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-runtime
+          path: apps/android/runtime/
+          if-no-files-found: error
+          compression-level: 0

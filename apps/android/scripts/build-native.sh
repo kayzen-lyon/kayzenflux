@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Prépare les composants natifs embarqués dans l'APK (Linux x86_64, Ubuntu 24.04).
 #  - musl 1.2.4 (chargeur dynamique aarch64) et LAME 3.100, FFmpeg 6.1.1 statiques,
-#    compilés depuis les paquets source Ubuntu ;
+#    compilés depuis les paquets source Ubuntu, tous liés à musl : un exécutable statique glibc
+#    appelle rseq et set_robust_list, qu'Android interdit aux applications (arrêt SIGSYS) ;
 #  - build officielle yt-dlp_musllinux_aarch64 (vérifiée par SHA-256), reconditionnée.
 # Prérequis : sudo apt-get install gcc-aarch64-linux-gnu dpkg-dev ; pip install pyinstaller==6.16.0
 # (deb-src activé dans /etc/apt/sources.list.d/ubuntu.sources).
@@ -19,21 +20,31 @@ if [ ! -f "$W/musl-out/lib/libc.so" ]; then
   ./configure --target=aarch64-linux-gnu CROSS_COMPILE=aarch64-linux-gnu- --prefix="$W/musl-out" >/dev/null
   make -j"$(nproc)" >/dev/null && make install >/dev/null && cd "$W"
 fi
+MUSL_CC="$W/musl-out/bin/musl-gcc"
+MUSL_CFLAGS="-Os -mno-outline-atomics"   # les atomiques « outline » de gcc dépendent de glibc
 if [ ! -f "$P/lib/libmp3lame.a" ]; then
   tar xzf src/lame_3.100.orig.tar.gz && cd lame-3.100
-  ./configure --host=aarch64-linux-gnu --prefix="$P" --enable-static --disable-shared --disable-frontend --disable-decoder >/dev/null
+  CC="$MUSL_CC" CFLAGS="$MUSL_CFLAGS" ./configure --host=aarch64-linux-gnu --prefix="$P" --enable-static --disable-shared --disable-frontend --disable-decoder >/dev/null
   make -j"$(nproc)" >/dev/null && make install >/dev/null && cd "$W"
 fi
 if [ ! -f "$W/ff-out/bin/ffmpeg" ]; then
   tar xJf src/ffmpeg_6.1.1.orig.tar.xz && cd ffmpeg-6.1.1
-  ./configure --enable-cross-compile --arch=aarch64 --target-os=linux --cross-prefix=aarch64-linux-gnu- \
+  ./configure --enable-cross-compile --arch=aarch64 --target-os=linux --cross-prefix=aarch64-linux-gnu- --cc="$MUSL_CC" \
     --prefix="$W/ff-out" --pkg-config=false --enable-static --disable-shared \
-    --extra-ldflags="-static -L$P/lib" --extra-cflags="-I$P/include" \
+    --extra-ldflags="-static -L$P/lib" --extra-cflags="$MUSL_CFLAGS -I$P/include" \
     --enable-gpl --enable-version3 --enable-libmp3lame --disable-doc --disable-ffplay --disable-network \
     --disable-autodetect --disable-debug --enable-small --disable-devices --disable-filters \
     --enable-filter=aresample,aformat,anull,null,scale,format,copy,atrim,trim,concat,setpts,asetpts,volume \
     --disable-encoders --enable-encoder=libmp3lame,aac,flac,opus,pcm_s16le,mjpeg,copy --disable-hwaccels >/dev/null
   make -j"$(nproc)" >/dev/null && make install >/dev/null && cd "$W"
+fi
+# Contrôle : aucun appel système interdit par Android au démarrage (si qemu-user est installé).
+if command -v qemu-aarch64-static >/dev/null; then
+  for b in ffmpeg ffprobe; do
+    qemu-aarch64-static -strace "$W/ff-out/bin/$b" -version >"$W/$b.trace" 2>&1
+    grep -q "^$b version" "$W/$b.trace" || { echo "$b ne démarre pas" >&2; exit 1; }
+    if grep -Eq 'rseq|set_robust_list|clone3' "$W/$b.trace"; then echo "$b : appel système refusé par Android" >&2; exit 1; fi
+  done
 fi
 # yt-dlp officiel (Unlicense), vérifié
 cd "$W"
