@@ -53,6 +53,7 @@ final class Job {
     this.errorAction = ErrorAction.none,
     this.finishedAt,
     this.subscriptionId,
+    this.outputDir,
   });
 
   final String id;
@@ -90,6 +91,9 @@ final class Job {
   final DateTime? finishedAt;
   final String? subscriptionId;
 
+  /// Dossier choisi au lancement : une reprise continue au même endroit.
+  final String? outputDir;
+
   bool get isLive => spec?.live ?? false;
   bool get canPause => kind == JobKind.download && (phase == JobPhase.downloading || phase == JobPhase.fetching || phase == JobPhase.queued) && (spec?.canPause ?? false);
 
@@ -114,6 +118,7 @@ final class Job {
     EngineErrorCode? errorCode,
     ErrorAction? errorAction,
     DateTime? Function()? finishedAt,
+    String? outputDir,
   }) =>
       Job(
         id: id,
@@ -126,6 +131,7 @@ final class Job {
         options: options,
         entryCount: entryCount,
         subscriptionId: subscriptionId,
+        outputDir: outputDir ?? this.outputDir,
         title: title ?? this.title,
         author: author ?? this.author,
         thumbnail: thumbnail ?? this.thumbnail,
@@ -174,6 +180,7 @@ final class Job {
         'errorAction': errorAction.name,
         'finishedAt': finishedAt?.toUtc().toIso8601String(),
         'subscriptionId': subscriptionId,
+        'outputDir': outputDir,
       };
 
   static Job? fromJson(Object? json) {
@@ -211,6 +218,7 @@ final class Job {
       errorAction: ErrorAction.values.asNameMap()[json['errorAction']] ?? ErrorAction.none,
       finishedAt: DateTime.tryParse(s('finishedAt') ?? ''),
       subscriptionId: s('subscriptionId'),
+      outputDir: s('outputDir'),
     );
   }
 

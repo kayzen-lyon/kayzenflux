@@ -15,6 +15,16 @@ const progressTemplate = 'download:$progressPrefix'
 /// Normalisation EBU R128 (environ -16 LUFS, niveau des plateformes de podcast).
 const loudnormFilter = 'loudnorm=I=-16:TP=-1.5:LRA=11';
 
+/// Normaliser oblige à réencoder. yt-dlp recopie le son quand il a déjà le bon format, et ffmpeg refuse
+/// alors le filtre : l'encodeur est donc toujours imposé. loudnorm sort en 192 kHz, d'où le retour à 48 kHz.
+const _loudnormEncoders = {
+  Preset.mp3: '-c:a libmp3lame -b:a 320k',
+  Preset.m4a: '-c:a aac -b:a 256k',
+  Preset.opus: '-c:a libopus -b:a 160k',
+  Preset.flac: '-c:a flac',
+  Preset.wav: '-c:a pcm_s16le',
+};
+
 class ArgsException extends FluxException {
   const ArgsException(String message) : super('invalid_request', message);
 }
@@ -103,6 +113,9 @@ List<String> buildDownloadArgs(DownloadSpec s, EngineContext c) {
   if (s.isClip) name = name.replaceFirst('.%(ext)s', ' (${clipSuffix(s.clipStart ?? 0, s.clipEnd)}).%(ext)s');
 
   final args = <String>[
+    
+    // --print rend yt-dlp muet : sans cette option, aucune progression n'est affichée.
+    '--no-quiet',
     '--newline', '--no-colors', '--ignore-config', '--no-simulate',
     '--progress-template', progressTemplate,
     '--print', 'video:$metaPrefix%(.{title,uploader,channel,thumbnail,duration,extractor_key})j',
@@ -144,7 +157,7 @@ List<String> buildDownloadArgs(DownloadSpec s, EngineContext c) {
       if (!audio && !webm && s.subtitles && !s.subsAsFile && !s.transcript) '--embed-subs',
     ]);
   }
-  if (s.normalizeAudio && audio) args.addAll(['--postprocessor-args', 'ExtractAudio:-af $loudnormFilter']);
+  if (s.normalizeAudio && audio) args.addAll(['--postprocessor-args', 'ExtractAudio:-af $loudnormFilter -ar 48000 ${_loudnormEncoders[s.preset]}']);
   if (s.splitChapters && !s.isClip && !s.live) {
     args.addAll(['--split-chapters', '-o', 'chapter:%(title).80B - chapitres/%(section_number)02d - %(section_title).100B.%(ext)s']);
   }

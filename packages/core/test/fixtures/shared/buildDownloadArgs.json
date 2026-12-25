@@ -4,6 +4,7 @@
       "preset": "mp3-320"
     },
     "output": [
+      "--no-quiet",
       "--newline",
       "--no-colors",
       "--ignore-config",
@@ -36,6 +37,7 @@
       "preset": "m4a"
     },
     "output": [
+      "--no-quiet",
       "--newline",
       "--no-colors",
       "--ignore-config",
@@ -66,6 +68,7 @@
       "preset": "opus"
     },
     "output": [
+      "--no-quiet",
       "--newline",
       "--no-colors",
       "--ignore-config",
@@ -96,6 +99,7 @@
       "preset": "flac"
     },
     "output": [
+      "--no-quiet",
       "--newline",
       "--no-colors",
       "--ignore-config",
@@ -126,6 +130,7 @@
       "preset": "mp4-720"
     },
     "output": [
+      "--no-quiet",
       "--newline",
       "--no-colors",
       "--ignore-config",
@@ -157,6 +162,7 @@
       "preset": "mp4-1080"
     },
     "output": [
+      "--no-quiet",
       "--newline",
       "--no-colors",
       "--ignore-config",
@@ -188,6 +194,7 @@
       "preset": "mp4-2160"
     },
     "output": [
+      "--no-quiet",
       "--newline",
       "--no-colors",
       "--ignore-config",
@@ -224,6 +231,7 @@
       "splitChapters": true
     },
     "output": [
+      "--no-quiet",
       "--newline",
       "--no-colors",
       "--ignore-config",
@@ -259,7 +267,7 @@
       "--convert-subs",
       "srt",
       "--postprocessor-args",
-      "ExtractAudio:-af loudnorm=I=-16:TP=-1.5:LRA=11",
+      "ExtractAudio:-af loudnorm=I=-16:TP=-1.5:LRA=11 -ar 48000 -c:a libmp3lame -b:a 320k",
       "--split-chapters",
       "-o",
       "chapter:%(title).80B - chapitres/%(section_number)02d - %(section_title).100B.%(ext)s",
@@ -277,6 +285,7 @@
       "splitChapters": true
     },
     "output": [
+      "--no-quiet",
       "--newline",
       "--no-colors",
       "--ignore-config",
@@ -310,7 +319,7 @@
       "--convert-subs",
       "srt",
       "--postprocessor-args",
-      "ExtractAudio:-af loudnorm=I=-16:TP=-1.5:LRA=11",
+      "ExtractAudio:-af loudnorm=I=-16:TP=-1.5:LRA=11 -ar 48000 -c:a aac -b:a 256k",
       "--split-chapters",
       "-o",
       "chapter:%(title).80B - chapitres/%(section_number)02d - %(section_title).100B.%(ext)s",
@@ -328,6 +337,7 @@
       "splitChapters": true
     },
     "output": [
+      "--no-quiet",
       "--newline",
       "--no-colors",
       "--ignore-config",
@@ -361,7 +371,7 @@
       "--convert-subs",
       "srt",
       "--postprocessor-args",
-      "ExtractAudio:-af loudnorm=I=-16:TP=-1.5:LRA=11",
+      "ExtractAudio:-af loudnorm=I=-16:TP=-1.5:LRA=11 -ar 48000 -c:a libopus -b:a 160k",
       "--split-chapters",
       "-o",
       "chapter:%(title).80B - chapitres/%(section_number)02d - %(section_title).100B.%(ext)s",
@@ -379,6 +389,7 @@
       "splitChapters": true
     },
     "output": [
+      "--no-quiet",
       "--newline",
       "--no-colors",
       "--ignore-config",
@@ -412,7 +423,7 @@
       "--convert-subs",
       "srt",
       "--postprocessor-args",
-      "ExtractAudio:-af loudnorm=I=-16:TP=-1.5:LRA=11",
+      "ExtractAudio:-af loudnorm=I=-16:TP=-1.5:LRA=11 -ar 48000 -c:a flac",
       "--split-chapters",
       "-o",
       "chapter:%(title).80B - chapitres/%(section_number)02d - %(section_title).100B.%(ext)s",
@@ -430,6 +441,7 @@
       "splitChapters": true
     },
     "output": [
+      "--no-quiet",
       "--newline",
       "--no-colors",
       "--ignore-config",
@@ -481,6 +493,7 @@
       "splitChapters": true
     },
     "output": [
+      "--no-quiet",
       "--newline",
       "--no-colors",
       "--ignore-config",
@@ -532,6 +545,7 @@
       "splitChapters": true
     },
     "output": [
+      "--no-quiet",
       "--newline",
       "--no-colors",
       "--ignore-config",
@@ -579,6 +593,7 @@
       "transcript": true
     },
     "output": [
+      "--no-quiet",
       "--newline",
       "--no-colors",
       "--ignore-config",
@@ -618,6 +633,7 @@
       "subtitles": true
     },
     "output": [
+      "--no-quiet",
       "--newline",
       "--no-colors",
       "--ignore-config",
@@ -657,6 +673,7 @@
       "archiveFile": "C:\\data\\archive.txt"
     },
     "output": [
+      "--no-quiet",
       "--newline",
       "--no-colors",
       "--ignore-config",
@@ -695,6 +712,7 @@
       "playlistLimit": 100000
     },
     "output": [
+      "--no-quiet",
       "--newline",
       "--no-colors",
       "--ignore-config",
@@ -731,6 +749,7 @@
       "playlistLimit": 500
     },
     "output": [
+      "--no-quiet",
       "--newline",
       "--no-colors",
       "--ignore-config",
@@ -767,6 +786,7 @@
       "playlistLimit": 0
     },
     "output": [
+      "--no-quiet",
       "--newline",
       "--no-colors",
       "--ignore-config",
@@ -802,6 +822,7 @@
       "ffmpegLocation": "C:\\bin"
     },
     "output": [
+      "--no-quiet",
       "--newline",
       "--no-colors",
       "--ignore-config",
@@ -835,6 +856,7 @@
       "filenameTemplate": "title"
     },
     "output": [
+      "--no-quiet",
       "--newline",
       "--no-colors",
       "--ignore-config",
@@ -866,6 +888,7 @@
       "filenameTemplate": "author-title"
     },
     "output": [
+      "--no-quiet",
       "--newline",
       "--no-colors",
       "--ignore-config",
@@ -897,6 +920,7 @@
       "filenameTemplate": "date-title"
     },
     "output": [
+      "--no-quiet",
       "--newline",
       "--no-colors",
       "--ignore-config",
