@@ -337,6 +337,7 @@ void ShellChannel::HandleCall(const flutter::MethodCall<EncodableValue>& call,
       r.bottom = r.top + Number(&(*list)[3], 900);
       start_maximized_ = Number(&(*list)[4], 0) == 1;
     }
+    const UINT visible = ::IsWindowVisible(window_) ? SW_SHOWNA : SW_HIDE;
     // Écran débranché ou premier lancement : fenêtre centrée, jamais plus grande que l'écran.
     if (r.right - r.left < 200 || !::MonitorFromRect(&r, MONITOR_DEFAULTTONULL)) {
       MONITORINFO monitor{sizeof(monitor)};
@@ -349,8 +350,16 @@ void ShellChannel::HandleCall(const flutter::MethodCall<EncodableValue>& call,
       r.top = work.top + (work.bottom - work.top - h) / 2;
       r.right = r.left + w;
       r.bottom = r.top + h;
+      ::SetWindowPos(window_, nullptr, r.left, r.top, r.right - r.left, r.bottom - r.top, SWP_NOZORDER | SWP_NOACTIVATE);
+    } else {
+      // Même repère que GetWindowPlacement. Deux passages : le premier peut changer d'écran, donc
+      // d'échelle, et Windows redimensionne alors la fenêtre ; le second rétablit la taille voulue.
+      WINDOWPLACEMENT p{sizeof(p)};
+      p.rcNormalPosition = r;
+      p.showCmd = visible;
+      ::SetWindowPlacement(window_, &p);
+      ::SetWindowPlacement(window_, &p);
     }
-    ::SetWindowPos(window_, nullptr, r.left, r.top, r.right - r.left, r.bottom - r.top, SWP_NOZORDER | SWP_NOACTIVATE);
   } else if (name == "setTray") {
     tray_tip_ = Text(args, "tooltip");
     tray_items_.clear();

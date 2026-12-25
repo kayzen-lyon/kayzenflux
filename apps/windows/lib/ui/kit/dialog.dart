@@ -57,7 +57,7 @@ class DialogBody extends StatelessWidget {
             const SizedBox(width: 13),
           ],
           Expanded(child: Semantics(header: true, child: Text(title, maxLines: 2, overflow: TextOverflow.ellipsis, style: context.t.h3))),
-          FluxIconButton(LucideIcons.x, tooltip: 'Fermer', onPressed: () => Navigator.of(context).pop()),
+          FluxIconButton(LucideIcons.x, tooltip: 'Fermer', onPressed: () => Navigator.of(context).maybePop()),
         ]),
       ),
       Flexible(child: scroll ? SingleChildScrollView(padding: const EdgeInsets.fromLTRB(24, 10, 24, 20), child: child) : Padding(padding: const EdgeInsets.fromLTRB(24, 10, 24, 20), child: child)),

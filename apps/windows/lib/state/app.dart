@@ -48,7 +48,7 @@ final class FluxApp {
     log = FluxLog(paths.log);
     files = JsonFiles(paths.dataDir);
     settings = SettingsService(files, paths.defaultDownloadDir);
-    engine = EngineService(paths);
+    engine = EngineService(paths, log: log.call);
     library = LibraryService(files);
     playback = PlaybackService(files);
     whisper = WhisperService(dataDir: paths.dataDir, ffmpeg: paths.ffmpeg);
@@ -86,6 +86,9 @@ final class FluxApp {
   /// Ouvre l'aperçu d'un import d'abonnements ; branché par la page.
   final ValueNotifier<String?> pendingImport = ValueNotifier(null);
 
+  /// Fichiers de données mis de côté au démarrage, à signaler jusqu'à ce que l'utilisateur ferme le message.
+  final ValueNotifier<List<String>> damagedFiles = ValueNotifier(const []);
+
   final _done = <Job>[];
   Timer? _notify;
   Timer? _progress;
@@ -93,6 +96,7 @@ final class FluxApp {
   String _trayKey = '';
   String? _lastClip;
   bool _quitting = false;
+  bool _started = false;
 
   Future<void> load() async {
     await files.backupV1();
@@ -116,10 +120,16 @@ final class FluxApp {
     _settingsChanged();
     _jobsChanged();
     _arguments(args);
+    if (files.damaged.value.isNotEmpty) damagedFiles.value = files.damaged.value;
+    await startEngine();
+  }
+
+  /// Prépare le moteur puis lance la file et les abonnements. Rappelée par « Réessayer ».
+  Future<void> startEngine() async {
     await engine.prepare();
-    final ready = engine.status.value.state == EngineState.ready;
     log('Démarrage $appVersion, moteur ${engine.status.value.state.name}');
-    if (!ready) return;
+    if (engine.status.value.state != EngineState.ready || _started) return;
+    _started = true;
     queue.start();
     subscriptions.start();
     unawaited(cleanUpElectron(paths.dataDir).catchError(log.call));
@@ -422,10 +432,17 @@ final class FluxApp {
   }
 
   Future<void> installUpdate() => guard(() async {
+        // Contrôlé avant d'arrêter la file : un installeur absent ne doit rien interrompre.
+        if (!await updates.verify()) throw const FluxException('update', 'La mise à jour n’est plus prête. Relancez la vérification dans les paramètres.');
         await player.stop();
         await _savePlacement();
         await queue.shutdown();
-        if (!await updates.install(restart: true)) throw const FluxException('update', 'La mise à jour n’est pas prête.');
+        try {
+          if (!await updates.install(restart: true)) throw const FluxException('update', 'La mise à jour n’a pas pu démarrer.');
+        } catch (_) {
+          await queue.reopen();
+          rethrow;
+        }
         _quitting = true;
         await shell.quit();
       });
@@ -455,4 +472,5 @@ final feedProvider = _follow((a) => a.subscriptions.feed);
 final checkingProvider = _follow((a) => a.subscriptions.checking);
 final updateProvider = _follow((a) => a.updates.state);
 final playingItemProvider = _follow((a) => a.player.current);
+final damagedProvider = _follow((a) => a.damagedFiles);
 final toastsProvider = _follow((a) => a.toasts.items);

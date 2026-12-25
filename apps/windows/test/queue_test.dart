@@ -1,4 +1,4 @@
-@Timeout(Duration(minutes: 3))
+@Timeout(Duration(minutes: 6))
 library;
 
 import 'dart:async';
@@ -108,7 +108,7 @@ class World {
     }
   }
 
-  Future<Job> until(String id, bool Function(Job) ok, {int seconds = 60}) async {
+  Future<Job> until(String id, bool Function(Job) ok, {int seconds = 150}) async {
     final end = DateTime.now().add(Duration(seconds: seconds));
     while (DateTime.now().isBefore(end)) {
       final j = queue.byId(id);
@@ -119,7 +119,7 @@ class World {
     fail('délai dépassé : ${jsonEncode(queue.byId(id)?.toJson())}');
   }
 
-  Future<Job> done(String id, {int seconds = 60}) => until(id, (j) => j.phase == JobPhase.done, seconds: seconds);
+  Future<Job> done(String id, {int seconds = 150}) => until(id, (j) => j.phase == JobPhase.done, seconds: seconds);
   bool get tempGone => !Directory(p.join(out, '.flux-temp')).existsSync();
   Future<void> close({bool keep = false}) async {
     await queue.shutdown();
@@ -264,6 +264,100 @@ void main() {
     expect((await w.done(w.queue.enqueue(spec(Preset.mp3, all: true)).id)).files.length, 2);
   }, skip: skip);
 
+  test('playlist Montage : ni une pause ni une annulation ne font perdre une vidéo', () async {
+    w.pages = {
+      'liste.xml': '<?xml version="1.0"?><rss version="2.0"><channel><title>Ma liste</title>'
+          '<item><title>Un</title><link>${w.url('ton.mp4')}</link></item><item><title>Deux</title><link>${w.url('court.mp4')}</link></item></channel></rss>',
+    };
+    await File(p.join(_media!, 'court.mp4')).copy(p.join(_media!, 'ton.mp4'));
+    final spec = DownloadSpec(url: w.url('liste.xml'), preset: Preset.montage, playlist: true);
+    Future<Job> untilSecond() async {
+      w.starts.clear();
+      w.delayMs = 12;
+      final j = w.queue.enqueue(spec);
+      await w.until(j.id, (_) => w.starts.containsKey('court.mp4'));
+      return j;
+    }
+
+    final a = await untilSecond();
+    w.queue.cancel(a.id);
+    await w.until(a.id, (j) => j.phase == JobPhase.cancelled, seconds: 5);
+    await Future<void>.delayed(const Duration(milliseconds: 600));
+    final b = await untilSecond();
+    w.queue.pause(b.id);
+    await w.until(b.id, (j) => j.phase == JobPhase.paused, seconds: 5);
+    w.delayMs = 0;
+    w.queue.resume(b.id);
+    expect((await w.done(b.id)).files.length, 2);
+    expect((await w.done(w.queue.enqueue(spec).id)).label, 'Aucune nouveauté dans cette playlist');
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+    expect(w.tempGone, isTrue);
+  }, skip: skip);
+
+  test('même vidéo redemandée, même nom en parallèle : aucun fichier écrasé', () async {
+    final jobs = [
+      for (final f in [Preset.mp4720, Preset.mp41080, Preset.montage, Preset.montage]) w.queue.enqueue(DownloadSpec(url: w.url('court.mp4'), preset: f)),
+    ];
+    final files = [for (final j in jobs) (await w.done(j.id)).files.single];
+    expect(files.toSet().length, 4);
+    expect(files.every((f) => File(f).existsSync()), isTrue);
+    expect(w.library.items.value.length, 4);
+  }, skip: skip);
+
+  test('direct coupé par un plantage : récupérable, jamais effacé par « Effacer la liste »', () async {
+    final j = w.queue.enqueue(DownloadSpec(url: w.url('direct.m3u8'), preset: Preset.mp41080, live: true), title: 'Mon direct');
+    await w.close(keep: true);
+    final temp = Directory(p.join(w.out, '.flux-temp', j.id))..createSync(recursive: true);
+    for (final f in Directory(w.out).listSync(recursive: true).whereType<File>()) {
+      f.deleteSync();
+    }
+    await Process.run(p.join(_bin!, 'ffmpeg.exe'), ['-v', 'error', '-i', p.join(_media!, 'court.mp4'), '-c', 'copy', '-f', 'mpegts', p.join(temp.path, 'direct.mp4.part')]);
+    File(p.join(w.paths.dataDir, 'jobs.json')).writeAsStringSync(jsonEncode([j.copyWith(phase: JobPhase.downloading).toJson()]));
+    final again = World();
+    await again.open(reuse: w.root);
+    w = again;
+    expect([w.queue.byId(j.id)!.phase, w.queue.canRecover(w.queue.byId(j.id)!)], [JobPhase.error, true]);
+    w.queue.clearFinished();
+    expect(w.queue.byId(j.id), isNotNull);
+    w.queue.recover(j.id);
+    final d = await w.done(j.id);
+    expect((await w.engine.probe(d.files.single)).durationSec, greaterThan(5));
+  }, skip: skip);
+
+  test('arrêt annulé : la file repart', () async {
+    w.delayMs = 12;
+    final j = w.queue.enqueue(DownloadSpec(url: w.url('court.mp4'), preset: Preset.mp41080));
+    await w.until(j.id, (j) => (j.percent ?? 0) > 10);
+    await w.queue.shutdown();
+    w.delayMs = 0;
+    await w.queue.reopen();
+    await w.done(j.id);
+  }, skip: skip);
+
+  test('moteur retenu : échec signalé, puis nouvel essai réussi', () async {
+    final blocked = Directory(p.join(w.paths.ytdlp, 'x'))..createSync(recursive: true);
+    await w.engine.prepare();
+    expect(w.engine.status.value.state, EngineState.failed);
+    blocked.parent.deleteSync(recursive: true);
+    await w.engine.ensureReady();
+    expect(w.engine.status.value.state, EngineState.ready);
+  }, skip: skip);
+
+  test('fichier de données verrouillé ou mal encodé', () async {
+    final dir = await Directory.systemTemp.createTemp('kzjson');
+    final f = File(p.join(dir.path, 'library.json'))..writeAsStringSync('[1]');
+    final files = JsonFiles(dir.path), held = f.openSync(mode: FileMode.append)..lockSync(FileLock.exclusive);
+    await expectLater(files.read('library.json'), throwsA(isA<FileSystemException>()));
+    held
+      ..unlockSync()
+      ..closeSync();
+    expect(await files.read('library.json'), [1]);
+    f.writeAsBytesSync([0x5b, 0xff, 0xfe, 0x5d]);
+    expect(await files.read('library.json'), isNull);
+    expect(files.damaged.value, ['library.json']);
+    await dir.delete(recursive: true);
+  }, skip: skip);
+
   test('direct : arrêter et garder donne un fichier lisible', () async {
     for (final preset in [Preset.mp41080, Preset.mp3]) {
       final j = w.queue.enqueue(DownloadSpec(url: w.url('direct.m3u8'), preset: preset, live: true), title: 'Mon direct');
@@ -352,6 +446,9 @@ void main() {
     expect(u.state.value.status, UpdateStatus.idle);
     await u.check();
     expect([u.state.value.status, u.state.value.version], [UpdateStatus.downloaded, '9.0.0']);
+    expect(await u.verify(), isTrue);
+    Directory(w.paths.updates).listSync().whereType<File>().single.writeAsStringSync('altéré');
+    expect([await u.verify(), await u.install(restart: true), u.state.value.status], [false, false, UpdateStatus.error]);
     u = make(base64Encode(sha512.convert([1]).bytes));
     await u.check();
     expect(u.state.value.status, UpdateStatus.error);

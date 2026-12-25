@@ -30,14 +30,16 @@ final class JsonFiles {
   }
 
   /// Contenu du fichier, ou null s'il n'existe pas ou n'est pas lisible (il est alors mis de côté).
+  /// Un fichier tenu par un autre programme n'est jamais pris pour un fichier vide : l'erreur remonte.
   Future<Object?> read(String name) async {
     final f = File(p.join(dir, name));
     if (!await f.exists()) return null;
+    final bytes = await insist(f.readAsBytes);
     try {
-      return jsonDecode(await f.readAsString());
+      return jsonDecode(utf8.decode(bytes));
     } on FormatException {
       final stamp = DateTime.now().toIso8601String().substring(0, 19).replaceAll(':', '-');
-      await f.rename(p.join(dir, '$name.corrompu-$stamp'));
+      await insist(() => f.rename(p.join(dir, '$name.corrompu-$stamp')));
       damaged.value = [...damaged.value, name];
       return null;
     }
@@ -66,18 +68,19 @@ final class JsonFiles {
   Future<void> flush() async => Future.wait(_running.values.toList());
 }
 
-/// Remplace un fichier. Un antivirus peut le tenir ouvert un instant : on insiste un peu.
-Future<void> _replace(File tmp, String target) async {
+/// Un antivirus peut tenir un fichier ouvert un instant : on insiste un peu avant d'abandonner.
+Future<T> insist<T>(FutureOr<T> Function() action) async {
   for (var i = 0;; i++) {
     try {
-      await tmp.rename(target);
-      return;
+      return await action();
     } on FileSystemException {
       if (i == 5) rethrow;
       await Future<void>.delayed(Duration(milliseconds: 40 * (i + 1)));
     }
   }
 }
+
+Future<void> _replace(File tmp, String target) => insist(() => tmp.rename(target));
 
 /// Remplace `target` par `tmp`, avec les mêmes précautions.
 Future<void> replaceFile(File tmp, String target) => _replace(tmp, target);
@@ -89,7 +92,13 @@ class FluxLog {
   Future<void> _tail = Future.value();
 
   void call(Object? message) {
-    final line = '${DateTime.now().toIso8601String()} ${redact(message)}\n';
+    // Le texte de ces exceptions cite un chemin ou une commande : seuls le type et le code sont gardés.
+    final safe = switch (message) {
+      final FileSystemException e => 'fichier : code ${e.osError?.errorCode ?? '?'}',
+      final ProcessException e => 'programme : code ${e.errorCode}',
+      _ => redact(message),
+    };
+    final line = '${DateTime.now().toIso8601String()} $safe\n';
     _tail = _tail.then((_) async {
       final f = File(path);
       await f.parent.create(recursive: true);
@@ -110,6 +119,13 @@ String freePath(String wanted) {
   final base = p.withoutExtension(wanted), ext = p.extension(wanted);
   for (var i = 2;; i++) {
     final candidate = '$base ($i)$ext';
-    if (!File(candidate).existsSync()) return candidate;
+    if (FileSystemEntity.typeSync(candidate) == FileSystemEntityType.notFound) return candidate;
   }
+}
+
+/// Déplace un fichier vers `wanted`, ou vers le premier nom libre. Le choix du nom et le
+/// déplacement se suivent sans pause : deux tâches ne peuvent pas prendre le même nom.
+Future<String> moveFree(File file, String wanted) async {
+  await Directory(p.dirname(wanted)).create(recursive: true);
+  return insist(() => file.renameSync(freePath(wanted)).path);
 }

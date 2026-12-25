@@ -26,21 +26,33 @@ final _privateHosts = <RegExp>[
   RegExp(r'^172\.(1[6-9]|2\d|3[01])\.'),
   RegExp(r'^169\.254\.'),
   RegExp(r'^0\.'),
-  RegExp(r'^\[?::1?\]?$'),
-  RegExp(r'^\[?f[cd][0-9a-f]{2}:', caseSensitive: false),
-  RegExp(r'^\[?fe80:', caseSensitive: false),
 ];
 
 bool isPrivateHost(String host) {
   final h = host.endsWith('.') ? host.substring(0, host.length - 1) : host;
   if (_privateHosts.any((re) => re.hasMatch(h))) return true;
-  // IPv4 déguisée en IPv6 (::ffff:127.0.0.1 ou ::ffff:7f00:1).
-  final mapped = RegExp(r'^\[?::ffff:(.+?)\]?$', caseSensitive: false).firstMatch(h)?.group(1);
-  if (mapped == null) return false;
-  final hex = RegExp(r'^([0-9a-f]{1,4}):([0-9a-f]{1,4})$', caseSensitive: false).firstMatch(mapped);
-  if (hex == null) return isPrivateHost(mapped);
-  final hi = int.parse(hex.group(1)!, radix: 16), lo = int.parse(hex.group(2)!, radix: 16);
-  return isPrivateHost('${hi >> 8}.${hi & 255}.${lo >> 8}.${lo & 255}');
+  if (h.contains(':')) return _isPrivateIpv6(h.replaceAll(RegExp(r'^\[|\]$'), ''));
+  return false;
+}
+
+/// Une IPv6 a plusieurs écritures (`::1`, `0:0:0:0:0:0:0:1`) : on compare ses 16 octets.
+bool _isPrivateIpv6(String host) {
+  final List<int> b;
+  try {
+    b = Uri.parseIPv6Address(host.split('%').first);
+  } on FormatException {
+    return true;
+  }
+  bool zeros(int from, int to) => b.sublist(from, to).every((x) => x == 0);
+  bool v4(int at) => isPrivateHost(b.sublist(at, at + 4).join('.'));
+  // Adresse nulle, boucle locale et anciennes IPv4 compatibles.
+  if (zeros(0, 12)) return zeros(12, 15) || v4(12);
+  // IPv4 déguisée : ::ffff:a.b.c.d, NAT64 et 6to4.
+  if (zeros(0, 10) && b[10] == 255 && b[11] == 255) return v4(12);
+  if (b[0] == 0 && b[1] == 0x64 && b[2] == 0xff && b[3] == 0x9b) return v4(12);
+  if (b[0] == 0x20 && b[1] == 0x02) return v4(2);
+  // Réseau local (fc00::/7), lien local (fe80::/10) et multidiffusion.
+  return (b[0] & 0xfe) == 0xfc || (b[0] == 0xfe && (b[1] & 0xc0) == 0x80) || b[0] == 0xff;
 }
 
 /// Écritures détournées d'une IPv4 (2130706433, 0x7f.1, 0177.0.0.1), comme les lit un navigateur.
@@ -111,3 +123,6 @@ String siteName(String site, String? url) {
   final host = Uri.tryParse((url ?? '').trim())?.host ?? '';
   return host.replaceFirst(RegExp(r'^www\.'), '');
 }
+
+/// Adresse à montrer, copier ou enregistrer : sans la note interne que yt-dlp glisse après « # ».
+String publicUrl(String url) => url.split('#__youtubedl_smuggle=').first;

@@ -66,3 +66,12 @@ abstract final class Limits {
   static const maxFragments = 8;
   static const maxSubscriptions = 500;
 }
+
+/// Libellé d'un fichier vidéo avec sa définition réelle : « MP4 · 1080p » devient « MP4 · 720p »
+/// quand la source ne va pas plus haut.
+String actualLabel(String label, int? height) {
+  final m = RegExp(r'\b(4K|\d{3,4}p)\b').firstMatch(label);
+  if (m == null || height == null || height <= 0) return label;
+  final wanted = m[1] == '4K' ? 2160 : int.parse(m[1]!.substring(0, m[1]!.length - 1));
+  return height >= wanted * 0.95 ? label : label.replaceRange(m.start, m.end, '${height}p');
+}

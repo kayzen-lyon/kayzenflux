@@ -19,7 +19,7 @@ class DownloadsPage extends ConsumerWidget {
     final key = ref.watch(jobsProvider.select((l) => l.map((j) => '${j.id}:${j.phase.name}').join('|')));
     final app = ref.read(appProvider), q = app.queue, s = ref.watch(settingsProvider);
     final jobs = key.isEmpty ? const <Job>[] : q.jobs.value;
-    final open = [for (final j in jobs) if (!j.phase.isFinished) j], done = [for (final j in jobs) if (j.phase.isFinished) j];
+    final open = [for (final j in jobs) if (!j.phase.isFinished) j], done = [for (final j in jobs) if (j.phase.isFinished) j]..sort((a, b) => (b.finishedAt ?? b.createdAt).compareTo(a.finishedAt ?? a.createdAt));
     final limit = q.rateLimit();
     return PageBody(
       title: 'Téléchargements',

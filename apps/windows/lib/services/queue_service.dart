@@ -57,6 +57,8 @@ final class QueueService {
   final _finished = StreamController<Job>.broadcast();
   Stream<Job> get finished => _finished.stream;
   final _running = <String, _Running>{};
+  final _recovering = <String>{};
+  List<String> _interrupted = const [];
   bool _closing = false;
 
   bool get hasActive => jobs.value.any((j) => j.phase.isActive || j.phase == JobPhase.queued);
@@ -232,6 +234,17 @@ final class QueueService {
     _pump();
   }
 
+  /// Direct interrompu (coupure, plantage) dont des morceaux sont encore sur le disque.
+  bool canRecover(Job j) => j.isLive && j.phase == JobPhase.error && _folderSize(_temp(j)) > 64 * 1024;
+
+  /// Assemble ce qui reste d'un direct interrompu.
+  void recover(String id) {
+    final j = byId(id);
+    if (j == null || !canRecover(j)) return;
+    _recovering.add(id);
+    retry(id);
+  }
+
   /// Retire une ligne terminée. Les fichiers obtenus ne sont pas touchés.
   void remove(String id) {
     final j = byId(id);
@@ -241,8 +254,9 @@ final class QueueService {
     if (j.phase != JobPhase.done) unawaited(_cleanTemp(j));
   }
 
+  /// Vide la liste, sauf les directs interrompus dont l'enregistrement peut encore être récupéré.
   void clearFinished() {
-    for (final j in jobs.value.where((j) => j.phase.isFinished).toList()) {
+    for (final j in jobs.value.where((j) => j.phase.isFinished && !canRecover(j)).toList()) {
       remove(j.id);
     }
   }
@@ -267,10 +281,21 @@ final class QueueService {
     await Future.wait([for (final e in live) e.value.done.future]).timeout(const Duration(seconds: 60), onTimeout: () => <void>[]);
     _persist();
     _closing = true;
+    _interrupted = [..._running.keys];
     for (final r in _running.values.toList()) {
       r.ask(_Stop.pause);
     }
     await files.flush().timeout(const Duration(seconds: 5), onTimeout: () {});
+  }
+
+  /// Annule l'arrêt : l'application reste finalement ouverte et la file repart.
+  Future<void> reopen() async {
+    await Future.wait([for (final r in _running.values) r.done.future]).timeout(const Duration(seconds: 10), onTimeout: () => <void>[]);
+    _closing = false;
+    _interrupted.forEach(resume);
+    _interrupted = const [];
+    _persist();
+    _pump();
   }
 
   // ---------- Exécution ----------
@@ -300,7 +325,7 @@ final class QueueService {
       if (!run.cancel.isCancelled) {
         switch (job.kind) {
           case JobKind.download:
-            await _download(job, run);
+            _recovering.remove(job.id) ? await _keepLive(job, _temp(job), job.outputDir ?? settings.value.downloadDir) : await _download(job, run);
           case JobKind.conversion:
             await _convert(job, run);
           case JobKind.transcription:
@@ -399,19 +424,73 @@ final class QueueService {
     return kib <= 0 ? null : (kib * 1024 / s.maxParallel).ceil();
   }
 
+  /// Archive de cette tâche, copiée depuis celle de la playlist. Un élément ne rejoint l'archive
+  /// commune qu'une fois rangé dans le dossier final : une interruption ne fait rien oublier.
+  Future<({File own, File shared})> _archive(DownloadSpec spec, String temp) async {
+    final name = sha1.convert(utf8.encode('${spec.url}|${spec.preset.id}|${spec.effectiveContainer.name}'));
+    final own = File(p.join(temp, 'archive.txt')), shared = File(p.join(engine.paths.archives, '$name.txt'));
+    await shared.parent.create(recursive: true);
+    if (!await own.exists()) spec.redoAll || !await shared.exists() ? await own.create() : await shared.copy(own.path);
+    return (own: own, shared: shared);
+  }
+
+  Future<void> _fileAway(String id, ({File own, File shared})? archive, {bool all = false}) async {
+    if (archive == null || !await archive.own.exists()) return;
+    final known = await archive.shared.exists() ? {...await archive.shared.readAsLines()} : const <String>{};
+    final names = [for (final f in byId(id)?.files ?? const <String>[]) p.basename(f)];
+    final fresh = [
+      for (final l in await archive.own.readAsLines())
+        if (l.trim().isNotEmpty && !known.contains(l) && (all || names.any((n) => n.contains('[${l.split(' ').last}]')))) l,
+    ];
+    if (fresh.isNotEmpty) await archive.shared.writeAsString('${fresh.join('\n')}\n', mode: FileMode.append, flush: true);
+  }
+
+  static final _mediaFile = RegExp(r'\.(mp4|m4v|mkv|webm|mov|avi|flv|ts|3gp|mp3|m4a|aac|opus|ogg|flac|wav)$', caseSensitive: false);
+  static const _chapters = ' - chapitres';
+
+  /// Fichiers complets restés dans le dossier de réception (yt-dlp n'y dépose que des fichiers finis).
+  Future<List<File>> _landed(String dir) async => await Directory(dir).exists()
+      ? ([await for (final f in Directory(dir).list(recursive: true)) if (f is File) f]..sort((a, b) => a.path.compareTo(b.path)))
+      : const [];
+
+  bool _isItem(File f) => _mediaFile.hasMatch(f.path) && !p.basename(f.parent.path).endsWith(_chapters);
+
+  /// Sous-titres et fichiers joints : ils suivent leur média, avec le même nom.
+  Future<void> _moveSiblings(String media, String dest) async {
+    final stem = p.basenameWithoutExtension(media), to = p.withoutExtension(dest);
+    for (final f in await Directory(p.dirname(media)).list().toList()) {
+      final name = p.basename(f.path);
+      if (f is File && name.startsWith('$stem.') && !_mediaFile.hasMatch(name)) await moveFree(f, '$to${name.substring(stem.length)}');
+    }
+  }
+
+  /// Range un fichier reçu dans le dossier final, sans jamais écraser un autre fichier.
+  Future<void> _deliver(String id, String file, String from, String out) async {
+    if (!await File(file).exists()) return;
+    final dest = await moveFree(File(file), p.join(out, p.relative(file, from: from)));
+    await _moveSiblings(file, dest);
+    await _store(id, dest);
+  }
+
+  /// Range le reste : chapitres séparés et fichiers joints.
+  Future<void> _deliverRest(String from, String out) async {
+    final folders = <String, String>{};
+    for (final f in await _landed(from)) {
+      var dir = p.join(out, p.dirname(p.relative(f.path, from: from)));
+      if (dir.endsWith(_chapters)) dir = folders[dir] ??= freePath(dir);
+      await moveFree(f, p.join(dir, p.basename(f.path)));
+    }
+  }
+
   Future<void> _download(Job job, _Running run) async {
     final spec = job.spec!, s = settings.value, id = job.id;
     final out = job.outputDir ?? s.downloadDir, temp = _temp(job);
     await Directory(temp).create(recursive: true);
     hidePath(_tempRoot(job));
     final montage = spec.preset == Preset.montage;
-    String? archive;
-    if (spec.playlist) {
-      await Directory(engine.paths.archives).create(recursive: true);
-      archive = p.join(engine.paths.archives, '${sha1.convert(utf8.encode('${spec.url}|${spec.preset.id}|${spec.effectiveContainer.name}'))}.txt');
-    }
-    // Montage : le fichier reçu est contrôlé, puis converti si besoin, avant d'arriver dans le dossier final.
-    final target = montage ? p.join(temp, 'montage') : out;
+    final archive = spec.playlist ? await _archive(spec, temp) : null;
+    // Tout arrive d'abord ici, puis rejoint le dossier final sous un nom libre (après conversion pour Montage).
+    final target = p.join(temp, 'recu');
     final args = buildDownloadArgs(
       spec,
       EngineContext(
@@ -420,7 +499,7 @@ final class QueueService {
         filenameTemplate: s.filenameTemplate,
         ffmpegLocation: engine.paths.shippedBin,
         denoPath: engine.paths.deno,
-        archiveFile: archive,
+        archiveFile: archive?.own.path,
         fragments: s.fragments,
         limitRateBytes: rateLimit(),
         allowLocal: engine.paths.allowLocal,
@@ -428,7 +507,7 @@ final class QueueService {
     );
 
     String? lastError;
-    final received = <String>[];
+    var received = 0;
     final pending = <Future<void>>[];
     var lastEmit = DateTime(0), tracks = 0;
     if (run.cancel.isCancelled) return;
@@ -457,8 +536,9 @@ final class QueueService {
         case PhaseEvent(:final label):
           _set(id, (j) => j.copyWith(phase: spec.waitForLive && line.startsWith('[wait]') ? JobPhase.fetching : JobPhase.processing, label: label, speed: () => null, eta: () => null));
         case FileEvent(:final path):
-          received.add(path);
-          if (!montage) pending.add(_store(id, path));
+          received++;
+          // Rangé au fil de l'eau : une playlist longue est utilisable avant la fin.
+          if (!montage) pending.add(_deliver(id, path, target, out).catchError((Object e) => log?.call(e)));
         case MetaEvent():
           if (!spec.playlist) {
             _set(
@@ -481,25 +561,32 @@ final class QueueService {
 
     if (r.cancelled) {
       if (run.stop == _Stop.keep) await _keepLive(job, temp, out);
+      await _fileAway(id, archive);
       return;
     }
+    // Y compris ce qu'une interruption précédente avait laissé en attente.
+    final waiting = [for (final f in await _landed(target)) if (_isItem(f)) f.path];
+    if (waiting.length > received) received = waiting.length;
     if (r.code != 0) {
       // Playlist : les éléments réussis sont gardés, l'échec des autres est signalé.
-      if (spec.playlist && received.isNotEmpty) {
+      if (spec.playlist && received > 0) {
         _note[id] = 'Terminé, sauf certains éléments indisponibles';
       } else {
-        log?.call(lastError ?? 'yt-dlp : code ${r.code}');
-        throw _EngineFailure(classifyEngineError(lastError ?? ''));
+        final failure = classifyEngineError(lastError ?? '');
+        // Le message du moteur cite la vidéo : seul son code est journalisé.
+        log?.call('yt-dlp : code ${r.code}, ${failure.code.name}');
+        throw _EngineFailure(failure);
       }
-    } else if (spec.playlist && received.isEmpty) {
+    } else if (spec.playlist && received == 0) {
       _note[id] = 'Aucune nouveauté dans cette playlist';
     }
-    if (montage) {
-      for (final f in received) {
-        await _montage(job, f, target, out, run);
-        if (run.cancel.isCancelled) return;
-      }
+    for (final f in waiting) {
+      montage ? await _montage(job, f, target, out, run) : await _deliver(id, f, target, out);
+      await _fileAway(id, archive);
+      if (run.cancel.isCancelled) return;
     }
+    await _deliverRest(target, out);
+    await _fileAway(id, archive, all: true);
     if (spec.transcript) await _transcripts(id, run.cancel);
   }
 
@@ -516,7 +603,7 @@ final class QueueService {
     final spec = j.spec;
     final span = spec != null && spec.isClip && j.durationSec != null ? (spec.clipEnd ?? j.durationSec!) - (spec.clipStart ?? 0) : j.durationSec;
     final itemId = newId();
-    final local = await _describe(path, itemId, picture: many || j.thumbnail == null, duration: many || span == null);
+    final local = await _describe(path, itemId, picture: many || j.thumbnail == null);
     final item = await library.add(LibraryItem.create(
       id: itemId,
       title: title ?? (many ? p.basenameWithoutExtension(path) : j.title),
@@ -529,25 +616,26 @@ final class QueueService {
       site: siteName(j.site, spec?.url),
       durationSec: many ? local.duration : span ?? local.duration,
       thumbnail: many ? local.picture : j.thumbnail ?? local.picture,
-      sourceUrl: spec?.url ?? '',
-      profile: j.formatLabel,
+      sourceUrl: publicUrl(spec?.url ?? ''),
+      // La source s'arrête parfois sous la définition demandée : on affiche celle du fichier.
+      profile: actualLabel(j.formatLabel, local.height),
     ));
-    _set(id, (j) => j.copyWith(files: [...j.files, path], libraryIds: [...j.libraryIds, item.id]));
+    _set(id, (j) => j.copyWith(files: [...j.files, path], libraryIds: [...j.libraryIds, item.id]), persist: true);
   }
 
   /// Durée et image tirées du fichier quand le site n'en donne pas. Jamais bloquant.
-  Future<({double? duration, String? picture})> _describe(String path, String itemId, {required bool picture, required bool duration}) async {
-    if (!picture && !duration) return (duration: null, picture: null);
+  Future<({double? duration, int? height, String? picture})> _describe(String path, String itemId, {required bool picture}) async {
     try {
       final probe = await engine.probe(path);
-      if (!picture) return (duration: probe.durationSec, picture: null);
+      final height = probe.hasVideo ? probe.height : null;
+      if (!picture) return (duration: probe.durationSec, height: height, picture: null);
       final out = p.join(engine.paths.thumbs, '$itemId.jpg');
       await Directory(engine.paths.thumbs).create(recursive: true);
       final at = probe.hasVideo ? ((probe.durationSec ?? 0) * 0.2).clamp(0, 15).toStringAsFixed(2) : '0';
       final error = await runFfmpeg(engine.paths.ffmpeg, ['-hide_banner', '-nostdin', '-v', 'error', '-y', '-ss', at, '-i', path, '-map', '0:v:0', '-frames:v', '1', '-vf', 'scale=640:-2', '-q:v', '4', out]);
-      return (duration: probe.durationSec, picture: error == null && await File(out).exists() ? out : null);
+      return (duration: probe.durationSec, height: height, picture: error == null && await File(out).exists() ? out : null);
     } catch (_) {
-      return (duration: null, picture: null);
+      return (duration: null, height: null, picture: null);
     }
   }
 
@@ -568,24 +656,19 @@ final class QueueService {
   Future<void> _montage(Job job, String file, String from, String out, _Running run) async {
     final probe = await engine.probe(file);
     final relative = p.relative(file, from: from);
-    final dest = freePath(p.join(out, '${p.withoutExtension(relative)}.mp4'));
-    await Directory(p.dirname(dest)).create(recursive: true);
-    await _ffmpeg(job.id, file, dest, ConvertTarget.montage, probe, run, probe.isEditReady ? 'Finalisation' : 'Conversion pour le montage');
-    if (run.cancel.isCancelled) return;
-    // Les sous-titres suivent la vidéo.
-    final stem = p.basenameWithoutExtension(file);
-    await for (final f in Directory(p.dirname(file)).list()) {
-      final name = p.basename(f.path);
-      if (f is File && name.startsWith('$stem.') && RegExp(r'\.(srt|vtt)$').hasMatch(name)) {
-        await f.copy(p.join(p.dirname(dest), '${p.basenameWithoutExtension(dest)}${name.substring(stem.length)}'));
-      }
-    }
+    final dest = await _ffmpeg(job.id, file, p.join(out, '${p.withoutExtension(relative)}.mp4'), ConvertTarget.montage, probe, run, probe.isEditReady ? 'Finalisation' : 'Conversion pour le montage');
+    if (dest == null) return;
+    await _moveSiblings(file, dest);
     await _store(job.id, dest);
+    // Converti et rangé : une reprise ne doit pas le refaire.
+    await File(file).delete();
   }
 
   /// Conversion dans un fichier temporaire du même dossier, renommé seulement si tout s'est bien passé.
-  Future<void> _ffmpeg(String id, String input, String dest, ConvertTarget target, MediaProbe probe, _Running run, String label) async {
-    final part = p.join(p.dirname(dest), '.flux-$id.${target.extension}');
+  /// Renvoie le nom obtenu (« nom (2) » si `wanted` est pris), ou null si la tâche est arrêtée.
+  Future<String?> _ffmpeg(String id, String input, String wanted, ConvertTarget target, MediaProbe probe, _Running run, String label) async {
+    final part = p.join(p.dirname(wanted), '.flux-$id.${target.extension}');
+    await Directory(p.dirname(wanted)).create(recursive: true);
     if (await File(part).exists()) await File(part).delete();
     _set(id, (j) => j.copyWith(phase: JobPhase.processing, label: label, percent: () => 0, speed: () => null, eta: () => null));
     var last = DateTime(0);
@@ -601,14 +684,14 @@ final class QueueService {
           _set(id, (j) => j.copyWith(percent: () => (t / probe.durationSec! * 100).clamp(0, 99.5).toDouble()));
         },
       );
-      if (run.cancel.isCancelled) return;
+      if (run.cancel.isCancelled) return null;
       if (error != null) {
-        log?.call(error);
+        log?.call('ffmpeg : échec vers ${target.name}');
         throw _EngineFailure(RegExp('no space', caseSensitive: false).hasMatch(error)
             ? classifyEngineError('no space left')
             : const FriendlyError(EngineErrorCode.ffmpeg, 'La conversion a échoué. Ce fichier est peut-être incomplet ou dans un format non pris en charge.', ErrorAction.retry));
       }
-      await File(part).rename(dest);
+      return await moveFree(File(part), wanted);
     } finally {
       if (await File(part).exists()) await File(part).delete();
     }
@@ -619,11 +702,10 @@ final class QueueService {
     if (!await File(input).exists()) throw transcriptionError('missing_file');
     final probe = await engine.probe(input);
     final out = job.outputDir ?? settings.value.downloadDir;
-    await Directory(out).create(recursive: true);
-    final dest = freePath(p.join(out, '${safeFileName(p.basenameWithoutExtension(input))}.${target.extension}'));
+    final wanted = p.join(out, '${safeFileName(p.basenameWithoutExtension(input))}.${target.extension}');
     if (probe.durationSec != null) _set(job.id, (j) => j.copyWith(durationSec: probe.durationSec));
-    await _ffmpeg(job.id, input, dest, target, probe, run, 'Conversion');
-    if (!run.cancel.isCancelled) await _store(job.id, dest);
+    final dest = await _ffmpeg(job.id, input, wanted, target, probe, run, 'Conversion');
+    if (dest != null) await _store(job.id, dest);
   }
 
   // ---------- Direct ----------
@@ -667,7 +749,7 @@ final class QueueService {
     _set(id, (j) => j.copyWith(phase: JobPhase.processing, label: 'Finalisation de l’enregistrement', percent: () => null, speed: () => null, eta: () => null));
     final parts = <(String, MediaProbe)>[];
     await for (final f in Directory(temp).list(recursive: true)) {
-      if (f is! File || RegExp(r'\.(ytdl|srt|vtt|jpg|png|webp|json)$|Frag\d+').hasMatch(f.path) || await f.length() < 1024) continue;
+      if (f is! File || RegExp(r'\.(ytdl|srt|vtt|jpg|png|webp|json)$|Frag\d+').hasMatch(f.path) || p.basename(f.path).startsWith('final.') || p.basename(f.path) == 'archive.txt' || await f.length() < 1024) continue;
       try {
         parts.add((f.path, await engine.probe(f.path)));
       } on FluxException {
@@ -681,16 +763,15 @@ final class QueueService {
     if (spec.preset.isAudio) {
       final (path, probe) = parts.lastWhere((x) => x.$2.hasAudio, orElse: () => throw const FluxException('empty', 'Rien n’a été enregistré.'));
       final target = ConvertTarget.values.byName(spec.preset.name);
-      final dest = freePath(p.join(out, '$stem.${target.extension}'));
-      await _ffmpeg(id, path, dest, target, probe, _Running(), 'Finalisation de l’enregistrement');
-      await _store(id, dest);
+      final dest = await _ffmpeg(id, path, p.join(out, '$stem.${target.extension}'), target, probe, _Running(), 'Finalisation de l’enregistrement');
+      await _store(id, dest!);
       return;
     }
     // MKV accepte toutes les pistes : c'est le repli si le conteneur choisi les refuse.
     for (final ext in {spec.effectiveContainer.name, 'mkv'}) {
-      final dest = freePath(p.join(out, '$stem.$ext')), part = p.join(temp, 'final.$ext');
+      final part = p.join(temp, 'final.$ext');
       if (await runFfmpeg(engine.paths.ffmpeg, buildAssembleArgs([for (final x in parts) x.$1], part)) == null) {
-        await File(part).rename(dest);
+        final dest = await moveFree(File(part), p.join(out, '$stem.$ext'));
         _note.putIfAbsent(id, () => 'Direct enregistré');
         await _store(id, dest);
         return;
@@ -756,7 +837,7 @@ final class QueueService {
     final job = byId(id)!, stem = p.withoutExtension(file), target = '$stem.transcription.md';
     final item = libraryId == null ? null : library.byId(libraryId);
     final title = (job.spec?.playlist ?? false) ? p.basename(stem) : job.title;
-    await File(target).writeAsString(buildTranscript(cues, title: title, source: item?.sourceUrl ?? job.spec?.url ?? '', lang: lang, note: note));
+    await File(target).writeAsString(buildTranscript(cues, title: title, source: item?.sourceUrl ?? publicUrl(job.spec?.url ?? ''), lang: lang, note: note));
     if (libraryId != null) await library.update(libraryId, (i) => i.copyWith(transcriptPath: target));
     _set(id, (j) => j.copyWith(transcripts: [...j.transcripts, target]));
   }

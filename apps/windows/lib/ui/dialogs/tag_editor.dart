@@ -118,7 +118,10 @@ class _TagEditorState extends State<_TagEditor> {
   @override
   Widget build(BuildContext context) {
     final c = context.c, error = _error;
-    return DialogBody(
+    // Fermer pendant l'écriture laisserait un lot à moitié modifié.
+    return PopScope(
+      canPop: !_saving,
+      child: DialogBody(
       title: _many ? 'Étiquettes de ${widget.paths.length} fichiers' : 'Étiquettes',
       icon: LucideIcons.tags,
       actions: [
@@ -184,6 +187,7 @@ class _TagEditorState extends State<_TagEditor> {
                 ),
               ],
             ]),
+      ),
     );
   }
 

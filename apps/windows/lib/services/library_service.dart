@@ -15,6 +15,8 @@ final class LibraryService {
     items.value = [for (final e in raw is List ? raw : const []) ?LibraryItem.fromJson(e)];
   }
 
+  LibraryItem? byPath(String path) => items.value.where((i) => i.filePath.toLowerCase() == path.toLowerCase()).firstOrNull;
+
   LibraryItem? byId(String id) => items.value.where((i) => i.id == id).firstOrNull;
 
   /// Ajoute un élément ; une nouvelle version du même fichier remplace l'ancienne.

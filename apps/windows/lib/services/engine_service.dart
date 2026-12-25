@@ -7,10 +7,11 @@ import 'package:flutter/foundation.dart';
 import 'package:flux_core/flux_core.dart';
 import 'package:path/path.dart' as p;
 
+import 'json_files.dart';
 import 'paths.dart';
 import 'process_runner.dart';
 
-enum EngineState { checking, ready, missing, modified }
+enum EngineState { checking, ready, missing, modified, failed }
 
 final class EngineStatus {
   const EngineStatus({this.state = EngineState.checking, this.ytdlp, this.ffmpeg, this.updating = false});
@@ -23,24 +24,33 @@ final class EngineStatus {
       EngineStatus(state: state ?? this.state, ytdlp: ytdlp ?? this.ytdlp, ffmpeg: ffmpeg ?? this.ffmpeg, updating: updating ?? this.updating);
 }
 
+const _failed = FluxException('engine_busy', 'Le moteur n’a pas pu être préparé : un antivirus ou un autre programme retient peut-être un fichier. Réessayez dans un instant.');
 const _damaged = FluxException('engine', 'Les composants intégrés sont absents ou ont été modifiés. Réinstallez KAYZEN Flux depuis le site officiel.');
 
 /// Outils livrés : contrôle, copie de yt-dlp, informations sur un lien et mise à jour du moteur.
 final class EngineService {
-  EngineService(this.paths);
+  EngineService(this.paths, {this.log});
   final AppPaths paths;
+  final void Function(Object?)? log;
   final ValueNotifier<EngineStatus> status = ValueNotifier(const EngineStatus());
   Future<void>? _ready;
 
   /// Prépare les outils sans retarder l'affichage. Les tâches attendent la fin du contrôle.
-  Future<void> prepare() => _ready ??= _prepare();
+  /// Un échec passager (fichier retenu) n'est pas mémorisé : l'appel suivant recommence.
+  Future<void> prepare() => _ready ??= _prepare().catchError((Object e) {
+        log?.call(e);
+        _ready = null;
+        status.value = status.value.copyWith(state: EngineState.failed);
+      });
 
   Future<void> ensureReady() async {
     await prepare();
+    if (status.value.state == EngineState.failed) throw _failed;
     if (status.value.state != EngineState.ready) throw _damaged;
   }
 
   Future<void> _prepare() async {
+    if (status.value.state == EngineState.failed) status.value = status.value.copyWith(state: EngineState.checking);
     final manifest = File(p.join(paths.shippedBin, 'manifest.json'));
     if (!await manifest.exists()) {
       status.value = status.value.copyWith(state: EngineState.missing);
@@ -70,10 +80,15 @@ final class EngineService {
     var version = await mine.exists() ? await _version() : null;
     final shippedVersion = data['ytdlpVersion'] as String?;
     if (version == null || (shippedVersion != null && shippedVersion.compareTo(version) > 0)) {
-      await mine.parent.create(recursive: true);
-      final tmp = await shipped.copy('${mine.path}.tmp');
-      await tmp.rename(mine.path);
-      version = await _version();
+      try {
+        await mine.parent.create(recursive: true);
+        final tmp = await insist(() => shipped.copy('${mine.path}.tmp'));
+        await insist(() => tmp.rename(mine.path));
+        version = await _version();
+      } on FileSystemException {
+        // L'ancienne version est retenue mais fonctionne : on la garde, le remplacement attendra.
+        if (version == null) rethrow;
+      }
     }
     status.value = EngineStatus(state: version == null ? EngineState.modified : EngineState.ready, ytdlp: version, ffmpeg: data['ffmpegVersion'] as String?);
   }

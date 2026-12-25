@@ -262,6 +262,10 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       if (e.state == EngineState.modified) _pad(const Notice('Un composant ne correspond pas à la version livrée. Réinstallez KAYZEN Flux.', danger: true, icon: LucideIcons.triangleAlert)),
       if (e.state == EngineState.missing) _pad(const Notice('Un composant est absent, peut-être retiré par un antivirus. Réinstallez KAYZEN Flux.', danger: true, icon: LucideIcons.triangleAlert)),
+      if (e.state == EngineState.failed) ...[
+        _pad(const Notice('Le moteur n’a pas pu être préparé. Un antivirus ou un autre programme retient peut-être un fichier.', danger: true, icon: LucideIcons.triangleAlert)),
+        _pad(Align(alignment: Alignment.centerLeft, child: FluxButton.primary('Réessayer', icon: LucideIcons.rotateCw, onPressed: () => app.guard(app.startEngine)))),
+      ],
       fact('yt-dlp', 'Télécharge. Se met à jour séparément de l’application.', e.ytdlp),
       fact('ffmpeg', 'Convertit, assemble et découpe.', e.ffmpeg),
       _pad(Align(

@@ -276,6 +276,7 @@ extension on EngineState {
         EngineState.ready => 'Moteur local prêt',
         EngineState.missing => 'Moteur absent',
         EngineState.modified => 'Moteur modifié',
+        EngineState.failed => 'Moteur indisponible',
       };
   Color color(FluxColors c) => switch (this) { EngineState.checking => c.gold, EngineState.ready => const Color(0xFF5CC98A), _ => const Color(0xFFF2877B) };
 }

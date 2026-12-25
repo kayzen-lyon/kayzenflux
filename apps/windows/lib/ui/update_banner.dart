@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flux_core/flux_core.dart';
 
+import '../services/engine_service.dart';
 import '../state/app.dart';
 import 'kit/controls.dart';
 import 'kit/theme.dart';
@@ -21,8 +22,26 @@ class _UpdateBannerState extends ConsumerState<UpdateBanner> {
   Widget build(BuildContext context) {
     final u = ref.watch(updateProvider), app = ref.read(appProvider);
     final consent = ref.watch(settingsProvider.select((s) => s.autoUpdate));
+    final damaged = ref.watch(damagedProvider), engine = ref.watch(engineProvider.select((e) => e.state));
     Widget? content;
-    if (u.status == UpdateStatus.downloaded && !_later) {
+    if (damaged.isNotEmpty) {
+      content = _Line(
+        icon: LucideIcons.triangleAlert,
+        title: damaged.length == 1 ? 'Un fichier de données était abîmé' : '${damaged.length} fichiers de données étaient abîmés',
+        text: '${damaged.map(_dataName).join(', ')} : mis de côté dans le dossier de données, rien n’a été effacé.',
+        actions: [
+          FluxButton.ghost('Ouvrir le dossier', small: true, onPressed: () => unawaited(app.shell.open(app.paths.dataDir))),
+          FluxButton.primary('Compris', small: true, onPressed: () => app.damagedFiles.value = const []),
+        ],
+      );
+    } else if (engine == EngineState.failed) {
+      content = _Line(
+        icon: LucideIcons.triangleAlert,
+        title: 'Le moteur n’a pas pu être préparé',
+        text: 'Un antivirus ou un autre programme retient peut-être un fichier.',
+        actions: [FluxButton.primary('Réessayer', small: true, onPressed: () => unawaited(app.guard(app.startEngine)))],
+      );
+    } else if (u.status == UpdateStatus.downloaded && !_later) {
       content = _Line(
         icon: LucideIcons.gift,
         title: 'La version ${u.version ?? ''} est prête à installer',
@@ -46,6 +65,14 @@ class _UpdateBannerState extends ConsumerState<UpdateBanner> {
     return AnimatedSize(duration: context.motion(Motion.slow), curve: Motion.curve, alignment: Alignment.topCenter, child: content ?? const SizedBox(width: double.infinity));
   }
 }
+
+String _dataName(String file) => switch (file) {
+      'library.json' => 'Bibliothèque',
+      'subscriptions.json' => 'Abonnements',
+      'jobs.json' => 'File de téléchargement',
+      'settings.json' || 'settings-v2.json' => 'Réglages',
+      _ => file,
+    };
 
 class _Line extends StatelessWidget {
   const _Line({required this.icon, required this.title, required this.text, required this.actions});

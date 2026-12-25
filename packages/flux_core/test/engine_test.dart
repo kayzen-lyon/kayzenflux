@@ -9,9 +9,10 @@ String _after(List<String> a, String k) => a[a.indexOf(k) + 1];
 
 void main() {
   group('adresses', () {
-    for (final u in ['http://[::ffff:127.0.0.1]/', 'http://[::ffff:7f00:1]/', 'http://127.0.0.1./', 'http://017700000001/']) {
+    for (final u in ['http://[::ffff:127.0.0.1]/', 'http://[::ffff:7f00:1]/', 'http://127.0.0.1./', 'http://017700000001/', 'http://[0:0:0:0:0:0:0:1]:8080/', 'http://[0:0:0:0:0:ffff:127.0.0.1]/', 'http://[::]/', 'http://[fd12::1]/', 'http://[febf::1]/', 'http://[2002:7f00:1::]/', 'http://[64:ff9b::192.168.1.1]/']) {
       test('refuse $u', () => expect(validateUrl(u), isA<UrlRefused>()));
     }
+    test('IPv6 publique acceptée', () => expect(validateUrl('https://[2001:4860:4860::8888]/a'), isA<UrlOk>()));
     test('mode test', () => expect(validateUrl('http://127.0.0.1:80/a', allowLocal: true), isA<UrlOk>()));
     test('null et texte collé', () {
       expect(validateUrl(null), isA<UrlRefused>());
@@ -79,7 +80,7 @@ void main() {
       final a = _args(const DownloadSpec(url: _url, preset: Preset.mp3, playlist: true), c);
       expect(a, containsAll([r'temp:C:\T', r'deno:C:\d.exe', '--limit-rate', '--download-archive']));
       expect(_after(a, '-N'), '8');
-      expect(_args(const DownloadSpec(url: _url, preset: Preset.mp3, playlist: true, redoAll: true), c), isNot(contains('--download-archive')));
+      expect(_args(const DownloadSpec(url: _url, preset: Preset.mp3, playlist: true, redoAll: true), c), contains('--download-archive'));
       expect(buildInfoArgs(_url, denoPath: r'C:\d.exe'), contains(r'deno:C:\d.exe'));
       expect(buildFeedArgs(_url, 5, denoPath: r'C:\d.exe'), contains(r'deno:C:\d.exe'));
     });
@@ -220,5 +221,7 @@ void main() {
     final s = redact(r'Échec https://x.test/a?b=1 dans C:\Users\Moi\Vidéos\a b.mp4: erreur et \\srv\part\f puis /home/moi/x 00000000-0000-4000-8000-000000000000');
     expect(s, isNot(matches(RegExp(r'x\.test|Users|Moi|srv|/home|0000-4000'))));
     expect(redact('a' * 900).length, 300);
+    expect(redact(r"Cannot open file, path = 'C:\Vidéos\L'été d'Anna.mp4' (OS Error 2)"), "Cannot open file, path = '[chemin]' (OS Error 2)");
+    expect(redact('ERROR: [youtube] dQw4w9WgXcQ: Video unavailable'), 'ERROR: [youtube] [id]: Video unavailable');
   });
 }

@@ -132,7 +132,7 @@ List<String> buildDownloadArgs(DownloadSpec s, EngineContext c) {
     args.addAll([
       '--yes-playlist', '--playlist-items', '1:$limit',
       '-o', '%(playlist_title).80B/%(playlist_index)03d - %(title).120B [%(id)s].%(ext)s',
-      if (c.archiveFile != null && !s.redoAll) ...['--download-archive', c.archiveFile!],
+      if (c.archiveFile != null) ...['--download-archive', c.archiveFile!],
     ]);
   } else {
     args.add('--no-playlist');

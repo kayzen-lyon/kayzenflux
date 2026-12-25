@@ -22,6 +22,7 @@ final class UpdateService {
   Timer? _timer;
   bool _busy = false;
   String? _installer;
+  String? _sha512;
 
   /// Suit le choix de l'utilisateur : vérification maintenant, puis toutes les 6 heures.
   void setConsent(bool? consent) {
@@ -47,6 +48,7 @@ final class UpdateService {
       }
       state.value = state.value.next(UpdateStatus.downloading, version: m.version, percent: 0, at: DateTime.now());
       _installer = await _download(client, m);
+      _sha512 = m.sha512;
       state.value = state.value.next(UpdateStatus.downloaded, version: m.version);
     } catch (_) {
       state.value = state.value.next(UpdateStatus.error, at: DateTime.now(), message: 'La vérification a échoué. Nouvel essai plus tard.');
@@ -104,10 +106,25 @@ final class UpdateService {
     return file.path;
   }
 
+  /// Contrôle à nouveau l'installeur : il a pu attendre des jours, ou être retiré par un antivirus.
+  /// À appeler avant d'arrêter la file.
+  Future<bool> verify() async {
+    final exe = _installer;
+    if (exe == null || state.value.status != UpdateStatus.downloaded) return false;
+    try {
+      if (base64Encode((await sha512.bind(File(exe).openRead()).first).bytes) == _sha512) return true;
+    } on FileSystemException {
+      // Traité comme un installeur absent.
+    }
+    _installer = null;
+    state.value = UpdateState(status: UpdateStatus.error, currentVersion: paths.version, lastCheck: DateTime.now(), message: 'L’installeur téléchargé a disparu ou a changé. Relancez la vérification.');
+    return false;
+  }
+
   /// Lance l'installeur ; l'application doit se fermer juste après. `restart` la rouvre à la fin.
   Future<bool> install({required bool restart}) async {
     final exe = _installer;
-    if (exe == null || state.value.status != UpdateStatus.downloaded) return false;
+    if (exe == null || !await verify()) return false;
     await Process.start(exe, ['--updated', if (restart) '--force-run' else '/S'], mode: ProcessStartMode.detached);
     return true;
   }

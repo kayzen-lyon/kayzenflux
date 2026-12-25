@@ -8,4 +8,9 @@ void main() {
     expect(siteName('Vimeo', 'https://vimeo.com/1'), 'Vimeo');
     expect(siteName('Generic', null), '');
   });
+
+  test('publicUrl retire la note interne de yt-dlp et garde les autres ancres', () {
+    expect(publicUrl('https://exemple.fr/e1.mp3#__youtubedl_smuggle=%7B%22a%22%7D'), 'https://exemple.fr/e1.mp3');
+    expect(publicUrl('https://exemple.fr/a#t=12'), 'https://exemple.fr/a#t=12');
+  });
 }
