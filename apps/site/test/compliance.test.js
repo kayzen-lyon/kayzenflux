@@ -64,7 +64,7 @@ describe('pages : accessibilité de base et absence de traceurs', () => {
 describe('mentions légales [LCEN art. 1-1] : faits de www.kayzen-lyon.com', () => {
   const html = read('mentions-legales.html');
   it('identifient l’éditeur, le directeur de la publication et les hébergeurs avec téléphone', () => {
-    expect(html).toMatch(/Tarek BELHADJ EI, nom commercial KAYZEN/);
+    expect(html).toMatch(/M\. BELHADJ, entrepreneur individuel, nom commercial KAYZEN/);
     expect(html).toMatch(/SIREN<\/dt><dd[^>]*>493 857 262</);
     expect(html).toMatch(/SIRET<\/dt><dd[^>]*>493 857 262 00098/);
     expect(html).toMatch(/62\.01Z/);

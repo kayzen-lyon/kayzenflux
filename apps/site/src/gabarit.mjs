@@ -137,7 +137,7 @@ export function carteContact() {
 <div class="vcard-head"><span class="vcard-monogram" aria-hidden="true">K</span><div class="vcard-id"><h2 id="vcard-title" class="vcard-title">Carte de contact, KAYZEN</h2><p class="vcard-sub">Éditeur de KAYZEN Flux</p></div><button type="button" class="vcard-close" data-vcard-close aria-label="Fermer la carte de contact">${ic('x')}</button></div>
 <div class="vcard-divider"></div>
 <div class="vcard-qr-frame"><img src="/assets/qr-vcard.svg" alt="QR code de la carte de contact KAYZEN, à scanner pour l'enregistrer dans votre téléphone" width="264" height="264" decoding="async" /><span class="qr-corner qr-tl" aria-hidden="true"></span><span class="qr-corner qr-tr" aria-hidden="true"></span><span class="qr-corner qr-bl" aria-hidden="true"></span><span class="qr-corner qr-br" aria-hidden="true"></span></div>
-<ul class="vcard-rows">${ligne('phone', 'Téléphone', ENTREPRISE.tel, ENTREPRISE.telHref)}${ligne('mail', 'E-mail', ENTREPRISE.mail, `mailto:${ENTREPRISE.mail}`)}${ligne('map-pin', 'Adresse', '6 rue de Bourgogne, 69009 Lyon', ENTREPRISE.fiche, true)}</ul>
+<ul class="vcard-rows">${ligne('phone', 'Téléphone', ENTREPRISE.tel, ENTREPRISE.telHref)}${ligne('mail', 'E-mail', ENTREPRISE.mail, `mailto:${ENTREPRISE.mail}`)}${ligne('map-pin', 'Adresse', '6 rue Pierre Termier, 69009 Lyon', ENTREPRISE.fiche, true)}</ul>
 <a class="vcard-download" href="/kayzen-lyon.vcf" download="kayzen.vcf">${ic('download')}Enregistrer dans mes contacts</a>
 </div>
 </dialog>`;

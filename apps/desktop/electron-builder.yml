@@ -1,7 +1,7 @@
 appId: fr.kayzen.flux
 productName: KAYZEN Flux
 executableName: kayzen-flux
-copyright: Copyright © 2026 KAYZEN — Tarek Belhadj
+copyright: Copyright © 2026 KAYZEN EI
 directories:
   output: release
   buildResources: build

@@ -64,7 +64,7 @@ const EDITEUR = {
   url: WWW,
   email: ENTREPRISE.mail,
   telephone: ENTREPRISE.telIntl,
-  address: { '@type': 'PostalAddress', streetAddress: '6 rue de Bourgogne', postalCode: '69009', addressLocality: 'Lyon', addressCountry: 'FR' },
+  address: { '@type': 'PostalAddress', streetAddress: '6 rue Pierre Termier', postalCode: '69009', addressLocality: 'Lyon', addressCountry: 'FR' },
   sameAs: [ENTREPRISE.linkedin, ENTREPRISE.x],
 };
 
@@ -426,16 +426,15 @@ ${lien('android', 'Télécharger l\'APK Android')}
 function mentionsLegales() {
   const corps = `<h2>Éditeur</h2>
 ${dl([
-  ['Éditeur', `Tarek BELHADJ EI, nom commercial ${ENTREPRISE.nom} (entreprise individuelle)`],
+  ['Éditeur', `M. BELHADJ, entrepreneur individuel, nom commercial ${ENTREPRISE.nom}`],
   ['Siège', ENTREPRISE.siege],
-  ['Locaux', ENTREPRISE.locaux],
   ['SIREN', ENTREPRISE.siren],
   ['SIRET', ENTREPRISE.siret],
   ['Code APE', '62.01Z — Programmation informatique'],
   ['TVA', ENTREPRISE.tva],
   ['Téléphone', `<a href="${ENTREPRISE.telHref}">${ENTREPRISE.telIntl}</a>`],
   ['E-mail', `<a href="mailto:${ENTREPRISE.mail}">${ENTREPRISE.mail}</a>`],
-  ['Directeur de la publication', 'Tarek BELHADJ'],
+  ['Directeur de la publication', 'M. BELHADJ'],
 ])}
 <h2>Hébergement</h2>
 ${dl([
@@ -487,7 +486,7 @@ function accessibilite() {
 function confidentialite() {
   const corps = `<p><strong>En résumé : l'application et l'extension ne collectent aucune donnée.</strong> KAYZEN Flux est gratuit : aucun achat, aucun compte, aucune adresse e-mail n'est demandé.</p>
 <h2>1. Responsable du traitement</h2>
-<p>Tarek BELHADJ EI, nom commercial KAYZEN, ${ENTREPRISE.locaux.replace(', France', '')} — <a href="mailto:${ENTREPRISE.mail}">${ENTREPRISE.mail}</a>.</p>
+<p>KAYZEN EI, entreprise individuelle, ${ENTREPRISE.siege.replace(', France', '')} — <a href="mailto:${ENTREPRISE.mail}">${ENTREPRISE.mail}</a>.</p>
 <h2>2. Le site</h2>
 <p>Le site n'utilise ni cookie, ni outil de mesure d'audience, ni publicité. L'hébergeur (Cloudflare) conserve des journaux techniques (adresse IP, date, page demandée) pour la sécurité et le bon fonctionnement du service (base légale : intérêt légitime à assurer la sécurité du service, article 6.1.f du RGPD), pendant une durée limitée fixée par l'hébergeur. Les installeurs sont téléchargés depuis telechargements.kayzen-lyon.com, conservés chez IONOS SARL, qui conserve des journaux techniques du même type.</p>
 <h2>3. L'application de bureau</h2>
@@ -513,7 +512,7 @@ function confidentialite() {
 
 function cgu() {
   const corps = `<h2>1. Objet</h2>
-<p>Les présentes conditions encadrent l'utilisation de l'application KAYZEN Flux et de l'extension KAYZEN Flux (ensemble, « le Logiciel »), édités par Tarek BELHADJ EI, nom commercial KAYZEN.</p>
+<p>Les présentes conditions encadrent l'utilisation de l'application KAYZEN Flux et de l'extension KAYZEN Flux (ensemble, « le Logiciel »), édités par KAYZEN EI, entreprise individuelle.</p>
 <h2>2. Licence d'utilisation</h2>
 <p>Le Logiciel est gratuit et open source. Son code source est distribué sous licence MIT ; le texte complet de cette licence est fourni avec l'application et publié sur <a href="https://github.com/kayzen-lyon/kayzenflux">github.com/kayzen-lyon/kayzenflux</a>. Aucune fonction n'est payante et aucune activation n'est nécessaire.</p>
 <h2>3. Usage autorisé</h2>

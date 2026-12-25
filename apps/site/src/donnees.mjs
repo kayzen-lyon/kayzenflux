@@ -16,7 +16,6 @@ export const ENTREPRISE = {
   ape: '62.01Z',
   tva: 'TVA non applicable, art. L. 233-3 du CIBS',
   siege: '6 rue Pierre Termier, 69009 Lyon, France',
-  locaux: '6 rue de Bourgogne, 69009 Lyon, France',
   mail: 'contact@kayzen-lyon.fr',
   tel: '04 87 77 68 61',
   telHref: 'tel:+33487776861',
