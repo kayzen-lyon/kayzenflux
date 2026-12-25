@@ -480,7 +480,7 @@ ${dl([
   ['Nom de domaine', `${REGISTRAR.nom}, ${REGISTRAR.adresse} — téléphone : <a href="${REGISTRAR.telHref}">${REGISTRAR.tel}</a>`],
 ])}
 <h2>Données personnelles</h2>
-<p>Le traitement des données personnelles est décrit dans la <a href="/confidentialite">politique de confidentialité</a>. Le site ne dépose aucun cookie et n'utilise aucun outil de mesure d'audience.</p>
+<p>Le traitement des données personnelles est décrit dans la <a href="/confidentialite">politique de confidentialité</a>. Le site ne dépose aucun cookie. Il mesure ses visites sans enregistrer votre adresse IP ; vous pouvez <a href="/confidentialite#statistiques">refuser cette mesure</a>.</p>
 <h2>Propriété intellectuelle</h2>
 <p>Le code source de l'application KAYZEN Flux est distribué sous licence MIT (<a href="https://github.com/kayzen-lyon/kayzenflux">github.com/kayzen-lyon/kayzenflux</a>) : vous pouvez le réutiliser dans les conditions de cette licence. Le nom et le logo KAYZEN Flux, ainsi que les textes et visuels du site, restent la propriété de l'éditeur. L'application s'appuie sur des logiciels libres (notamment yt-dlp, FFmpeg, Deno, Flutter et mpv) distribués sous leurs propres licences, listées dans l'application (menu Aide &gt; Licences des composants).</p>
 <p>Les noms de plateformes ou de services éventuellement cités appartiennent à leurs propriétaires respectifs. KAYZEN Flux n'est affilié à aucune de ces plateformes, ni approuvé par elles.</p>
@@ -521,11 +521,18 @@ function accessibilite() {
 }
 
 function confidentialite() {
-  const corps = `<p><strong>En résumé : l'application et l'extension ne collectent aucune donnée.</strong> KAYZEN Flux est gratuit : aucun achat, aucun compte, aucune adresse e-mail n'est demandé.</p>
+  const corps = `<p><strong>En résumé : l'application et l'extension ne collectent aucune donnée.</strong> Le site mesure ses visites, sans cookie et sans enregistrer votre adresse IP ; vous pouvez le refuser. KAYZEN Flux est gratuit : aucun achat, aucun compte, aucune adresse e-mail n'est demandé.</p>
 <h2>1. Responsable du traitement</h2>
 <p>KAYZEN EI, entreprise individuelle, ${ENTREPRISE.siege.replace(', France', '')} — <a href="mailto:${ENTREPRISE.mail}">${ENTREPRISE.mail}</a>.</p>
 <h2>2. Le site</h2>
-<p>Le site n'utilise ni cookie, ni outil de mesure d'audience, ni publicité. L'hébergeur (Cloudflare) conserve des journaux techniques (adresse IP, date, page demandée) pour la sécurité et le bon fonctionnement du service (base légale : intérêt légitime à assurer la sécurité du service, article 6.1.f du RGPD), pendant une durée limitée fixée par l'hébergeur. Les installeurs passent par le site : Cloudflare va chercher le fichier chez GitHub (Windows) ou chez IONOS SARL (autres systèmes) et vous le transmet, sans leur communiquer votre adresse IP.</p>
+<p>Le site n'utilise ni cookie, ni publicité. L'hébergeur (Cloudflare) conserve des journaux techniques (adresse IP, date, page demandée) pour la sécurité et le bon fonctionnement du service (base légale : intérêt légitime à assurer la sécurité du service, article 6.1.f du RGPD), pendant une durée limitée fixée par l'hébergeur. Les installeurs passent par le site : Cloudflare va chercher le fichier chez GitHub (Windows) ou chez IONOS SARL (autres systèmes) et vous le transmet, sans leur communiquer votre adresse IP.</p>
+<h3 id="statistiques">Les statistiques de fréquentation</h3>
+<p>Pour savoir combien de personnes viennent et ce qu'elles lisent, nous utilisons Sillage, un outil de mesure créé et exploité par KAYZEN. Pour chaque page vue, il enregistre : la date, la page, la ville approximative et le réseau d'accès à Internet (l'opérateur, par exemple), déduits par Cloudflare, le type d'appareil, le navigateur et le système, le temps passé, la part de page parcourue, le site de provenance et la campagne d'un lien. Il compte aussi les téléchargements, les clics vers un autre site, un e-mail ou un numéro de téléphone, et les formulaires envoyés ou abandonnés, jamais ce que vous y écrivez.</p>
+<p><strong>Votre adresse IP n'est pas enregistrée dans ces statistiques et aucun cookie n'est déposé.</strong> Pour relier les pages vues dans une même journée, notre serveur calcule une empreinte à partir de votre adresse IP et de votre navigateur, avec une clé tirée au hasard chaque jour et effacée le lendemain. Cette empreinte ne permet pas de vous suivre d'un jour à l'autre ni d'un site à l'autre.</p>
+<p>Base légale : notre intérêt légitime à mesurer la fréquentation du site (article 6.1.f du RGPD). Ces données sont conservées 13 mois, puis effacées ; les totaux par jour, sans empreinte, sont gardés 25 mois. Elles sont hébergées par Cloudflare et ne sont ni vendues ni utilisées pour la publicité.</p>
+<p>Vous pouvez refuser cette mesure ici. Votre choix est gardé dans ce navigateur (clé <code>sillage-refus</code> du stockage local), et le signal « Global Privacy Control » est aussi respecté.</p>
+<div id="mesure"><p role="status">Pour refuser sans ce bouton, écrivez-nous ou activez Global Privacy Control dans votre navigateur.</p><button type="button" hidden class="mt-4 inline-flex h-12 items-center justify-center rounded-full border border-border-strong px-7 font-display text-sm font-semibold transition-colors hover:border-primary hover:text-primary"></button></div>
+<script src="/assets/mesure.js?v=1" defer></script>
 <h2>3. L'application de bureau</h2>
 <p>Les téléchargements, conversions, réglages, la bibliothèque et l'historique sont enregistrés uniquement sur votre ordinateur. Aucune télémétrie n'est envoyée à KAYZEN. L'application contacte directement les sites que vous lui demandez de traiter, la base communautaire SponsorBlock si l'option est activée, et GitHub lorsque vous demandez une mise à jour du moteur. Si vous acceptez les mises à jour automatiques, elle demande à flux.kayzen-lyon.com, au démarrage puis toutes les 6 heures, si une version plus récente existe, sans envoyer d'identifiant. Si vous installez la transcription, le modèle vocal est téléchargé depuis Hugging Face et GitHub, puis tout se passe hors connexion ; le résumé s'adresse au logiciel Ollama de votre propre ordinateur. Les vignettes d'aperçu sont chargées depuis le site d'origine de la vidéo.</p>
 <h2>4. L'extension navigateur</h2>
@@ -539,7 +546,7 @@ function confidentialite() {
     fichier: 'confidentialite.html',
     chemin: '/confidentialite',
     titre: 'Politique de confidentialité de KAYZEN Flux',
-    description: 'KAYZEN Flux ne collecte aucune donnée : ni dans l\'application, ni dans l\'extension, ni sur le site. Hébergeurs, sous-traitants et vos droits.',
+    description: 'L\'application et l\'extension KAYZEN Flux ne collectent aucune donnée. Le site mesure ses visites sans cookie. Sous-traitants et vos droits.',
     h1: 'Politique de confidentialité',
     intro: `Dernière mise à jour : ${DATE_MAJ}`,
     corps,
