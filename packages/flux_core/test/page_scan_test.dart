@@ -88,6 +88,11 @@ void main() {
     expect(w.elapsed, lessThan(const Duration(seconds: 8)));
   });
 
+  test('un lien au nom creux laisse la place au nom du fichier', () {
+    final s = _scan('<a href="/1.mp3">▶ Play</a><a href="/2.mp3">(MP3)</a><a href="/3.mp3">Télécharger</a><a href="/4.mp3">L’albatros</a><a href="/5.mp3">1984</a>');
+    expect([for (final m in s.media) m.title], [null, null, null, 'L’albatros', '1984']);
+  });
+
   test('chaque média garde l’origine de sa page, même avec une balise base', () {
     final m = _scan('<base href="https://cdn.exemple.net/f/"><audio src="a.mp3"></audio>').media.single;
     expect((m.url, m.referer), ('https://cdn.exemple.net/f/a.mp3', 'https://www.exemple.fr/'));

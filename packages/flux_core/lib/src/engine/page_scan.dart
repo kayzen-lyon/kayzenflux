@@ -67,6 +67,7 @@ final _audioPath = RegExp(r'\.(mp3|m4a|aac|ogg|oga|opus|wav|flac)$', caseSensiti
 final _scriptUrl = RegExp(r'''https?://[^\s"'<>\\()]{1,2048}?\.(?:mp4|m4v|webm|m3u8|mpd|mp3|m4a|ogg|opus|wav|flac)(?:\?[^\s"'<>\\()]{0,2048})?(?=["'\s<>\\)]|$)''', caseSensitive: false);
 final _flight = RegExp(r'self\.__next_f\.push\(\[1,\s*("(?:[^"\\]|\\.)*")\]\)');
 final _state = RegExp(r'^(?:window\.|var |let |const )?[\w.$]{1,80} ?= ?(?=\{)');
+final _plainLink = RegExp(r'^[^\p{L}\p{N}]*(play|pause|listen|watch|download|here|link|audio|video|lire|lecture|écouter|regarder|voir|vidéo|télécharger|ici|lien|mp[34]|m4a|ogg|opus|flac|wav|webm)?[^\p{L}\p{N}]*$', caseSensitive: false, unicode: true);
 final _hex = RegExp(r'^[0-9a-f]{1,8}$');
 
 const _providerKeys = ['type', 'provider', 'platform', 'source', 'host', 'service', 'kind'];
@@ -145,7 +146,7 @@ class _Scanner {
   void _links(Document doc) {
     for (final e in doc.querySelectorAll('a[href]')) {
       final url = _media(e.attributes['href']);
-      if (url != null) _add(url, title: _text(e.text) ?? _text(e.attributes['title'] ?? e.attributes['aria-label']));
+      if (url != null) _add(url, title: _label(e.text) ?? _label(e.attributes['title'] ?? e.attributes['aria-label']));
     }
   }
 
@@ -278,6 +279,9 @@ class _Scanner {
   }
 
   String _unescape(String s) => s.replaceAll(r'\/', '/').replaceAll(r'\u0026', '&').replaceAll(r'\u002F', '/').replaceAll('&amp;', '&');
+
+  /// Un lien nommé « Écouter » ou « MP3 » ne dit rien du média : le nom du fichier vaut mieux.
+  String? _label(String? v) => switch (_text(v)) { final String t when !_plainLink.hasMatch(t) => t, _ => null };
 
   String? _text(Object? v, {bool reference = false}) {
     if (v is! String || (reference && v.startsWith(r'$'))) return null;

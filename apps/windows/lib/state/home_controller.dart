@@ -149,7 +149,9 @@ final class HomeController extends ChangeNotifier {
     _pageUrl = target;
     page = found;
     picked.clear();
-    pagePreset = _settings.value.preset;
+    final usual = _settings.value.preset;
+    // Une page qui ne contient que du son n'a pas de vidéo à proposer.
+    pagePreset = found.media.every((m) => m.audio) && !usual.isAudio ? Preset.mp3 : usual;
     if (found.media.length == 1 && found.reserved == 0) return openMedia(found.media.first);
     edit(() => loading = false);
   }
