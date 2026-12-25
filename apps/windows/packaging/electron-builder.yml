@@ -1,0 +1,29 @@
+# Installeur Windows de l'application Flutter. electron-builder ne sert qu'à fabriquer
+# l'installeur NSIS : même identifiant, même nom et même fichier latest.yml que la 1.0,
+# ce qui permet la mise à jour sur place. Aucun composant Electron n'est livré.
+# Ne pas modifier appId, productName ni le nom du paquet : la 1.0 ne serait plus reconnue.
+appId: fr.kayzen.flux
+productName: KAYZEN Flux
+executableName: kayzen-flux
+electronVersion: 45.3.3 # exigé par l'outil, sans effet avec --prepackaged
+copyright: Copyright © 2026 KAYZEN EI
+artifactName: kayzen-flux-${version}-${os}-${arch}.${ext}
+directories:
+  output: release
+  buildResources: build
+protocols:
+  - name: KAYZEN Flux
+    schemes: [kayzenflux]
+win:
+  target: [nsis]
+  icon: build/icon.png
+nsis:
+  include: installer.nsh
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  language: '1036'
+  shortcutName: KAYZEN Flux
+publish:
+  provider: generic
+  url: https://flux.kayzen-lyon.com/updates/

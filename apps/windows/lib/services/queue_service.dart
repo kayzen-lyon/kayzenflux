@@ -71,7 +71,10 @@ final class QueueService {
     _persist();
   }
 
-  void start() => _pump();
+  void start() {
+    unawaited(_pruneThumbs());
+    _pump();
+  }
 
   void _persist() {
     if (_closing) return;
@@ -512,8 +515,10 @@ final class QueueService {
     }
     final spec = j.spec;
     final span = spec != null && spec.isClip && j.durationSec != null ? (spec.clipEnd ?? j.durationSec!) - (spec.clipStart ?? 0) : j.durationSec;
+    final itemId = newId();
+    final local = await _describe(path, itemId, picture: many || j.thumbnail == null, duration: many || span == null);
     final item = await library.add(LibraryItem.create(
-      id: newId(),
+      id: itemId,
       title: title ?? (many ? p.basenameWithoutExtension(path) : j.title),
       preset: spec?.preset ?? Preset.tryParse(ConvertTarget.values.byName(j.target!).libraryPreset)!,
       filePath: path,
@@ -521,13 +526,43 @@ final class QueueService {
       sizeBytes: size,
       createdAt: _now(),
       author: j.author,
-      site: j.site,
-      durationSec: many ? null : span,
-      thumbnail: many ? null : j.thumbnail,
+      site: siteName(j.site, spec?.url),
+      durationSec: many ? local.duration : span ?? local.duration,
+      thumbnail: many ? local.picture : j.thumbnail ?? local.picture,
       sourceUrl: spec?.url ?? '',
       profile: j.formatLabel,
     ));
     _set(id, (j) => j.copyWith(files: [...j.files, path], libraryIds: [...j.libraryIds, item.id]));
+  }
+
+  /// Durée et image tirées du fichier quand le site n'en donne pas. Jamais bloquant.
+  Future<({double? duration, String? picture})> _describe(String path, String itemId, {required bool picture, required bool duration}) async {
+    if (!picture && !duration) return (duration: null, picture: null);
+    try {
+      final probe = await engine.probe(path);
+      if (!picture) return (duration: probe.durationSec, picture: null);
+      final out = p.join(engine.paths.thumbs, '$itemId.jpg');
+      await Directory(engine.paths.thumbs).create(recursive: true);
+      final at = probe.hasVideo ? ((probe.durationSec ?? 0) * 0.2).clamp(0, 15).toStringAsFixed(2) : '0';
+      final error = await runFfmpeg(engine.paths.ffmpeg, ['-hide_banner', '-nostdin', '-v', 'error', '-y', '-ss', at, '-i', path, '-map', '0:v:0', '-frames:v', '1', '-vf', 'scale=640:-2', '-q:v', '4', out]);
+      return (duration: probe.durationSec, picture: error == null && await File(out).exists() ? out : null);
+    } catch (_) {
+      return (duration: null, picture: null);
+    }
+  }
+
+  /// Retire les images dont l'élément n'est plus dans la bibliothèque.
+  Future<void> _pruneThumbs() async {
+    try {
+      final dir = Directory(engine.paths.thumbs);
+      if (!await dir.exists()) return;
+      final known = {for (final i in library.items.value) i.id};
+      await for (final f in dir.list()) {
+        if (f is File && !known.contains(p.basenameWithoutExtension(f.path))) await f.delete();
+      }
+    } on FileSystemException {
+      // Simple cache : réessayé au prochain démarrage.
+    }
   }
 
   Future<void> _montage(Job job, String file, String from, String out, _Running run) async {

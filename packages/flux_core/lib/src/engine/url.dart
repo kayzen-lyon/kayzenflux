@@ -104,3 +104,10 @@ String? firstUrlIn(String text) {
   final m = RegExp(r'https?://[^\s<>"]+', caseSensitive: false).firstMatch(text);
   return m?.group(0)?.replaceFirst(RegExp(r'[),.;!\]]+$'), '');
 }
+
+/// Nom de site affichable : l'adresse remplace le « Generic » de yt-dlp pour les fichiers directs.
+String siteName(String site, String? url) {
+  if (site.isNotEmpty && site.toLowerCase() != 'generic') return site;
+  final host = Uri.tryParse((url ?? '').trim())?.host ?? '';
+  return host.replaceFirst(RegExp(r'^www\.'), '');
+}

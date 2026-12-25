@@ -89,13 +89,13 @@ BEGIN
     BEGIN
         BLOCK "040904e4"
         BEGIN
-            VALUE "CompanyName", "fr.kayzen" "\0"
-            VALUE "FileDescription", "kayzen_flux" "\0"
+            VALUE "CompanyName", "KAYZEN" "\0"
+            VALUE "FileDescription", "KAYZEN Flux" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
-            VALUE "InternalName", "kayzen_flux" "\0"
-            VALUE "LegalCopyright", "Copyright (C) 2026 fr.kayzen. All rights reserved." "\0"
-            VALUE "OriginalFilename", "kayzen_flux.exe" "\0"
-            VALUE "ProductName", "kayzen_flux" "\0"
+            VALUE "InternalName", "kayzen-flux" "\0"
+            VALUE "LegalCopyright", "KAYZEN, licence MIT" "\0"
+            VALUE "OriginalFilename", "kayzen-flux.exe" "\0"
+            VALUE "ProductName", "KAYZEN Flux" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

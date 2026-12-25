@@ -33,6 +33,7 @@ final class AppPaths {
   String get ffprobe => p.join(shippedBin, 'ffprobe.exe');
   String get deno => p.join(shippedBin, 'deno.exe');
   String get archives => p.join(dataDir, 'archives');
+  String get thumbs => p.join(dataDir, 'miniatures');
   String get updates => p.join(dataDir, 'updates');
   String get log => p.join(dataDir, 'logs', 'flux.log');
 }

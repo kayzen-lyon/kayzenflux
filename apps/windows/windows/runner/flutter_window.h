@@ -6,6 +6,7 @@
 
 #include <memory>
 
+#include "shell_channel.h"
 #include "win32_window.h"
 
 // A window that does nothing but host a Flutter view.
@@ -28,6 +29,9 @@ class FlutterWindow : public Win32Window {
 
   // The Flutter instance hosted by this window.
   std::unique_ptr<flutter::FlutterViewController> flutter_controller_;
+
+  // Fenêtre, zone de notification, barre des tâches et liens.
+  std::unique_ptr<ShellChannel> shell_;
 };
 
 #endif  // RUNNER_FLUTTER_WINDOW_H_

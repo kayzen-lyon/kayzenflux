@@ -3,6 +3,9 @@
 #include <windows.h>
 
 #include "flutter_window.h"
+#include "shell_channel.h"
+
+#include <shlobj.h>
 #include "utils.h"
 
 int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
@@ -12,6 +15,12 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
   if (!::AttachConsole(ATTACH_PARENT_PROCESS) && ::IsDebuggerPresent()) {
     CreateAndAttachConsole();
   }
+
+  // Une seule fenêtre : un second lancement transmet son lien à la première.
+  if (ShellChannel::ForwardToRunningInstance(GetCommandLineArguments())) {
+    return EXIT_SUCCESS;
+  }
+  ::SetCurrentProcessExplicitAppUserModelID(L"fr.kayzen.flux");
 
   // Initialize COM, so that it is available for use in the library and/or
   // plugins.
@@ -26,8 +35,8 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
 
   FlutterWindow window(project);
   Win32Window::Point origin(10, 10);
-  Win32Window::Size size(1280, 720);
-  if (!window.Create(L"kayzen_flux", origin, size)) {
+  Win32Window::Size size(1360, 900);
+  if (!window.Create(ShellChannel::WindowTitle(), origin, size)) {
     return EXIT_FAILURE;
   }
   window.SetQuitOnClose(true);
