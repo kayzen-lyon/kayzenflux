@@ -66,13 +66,18 @@ describe('langues : seulement celles dont le contenu existe', () => {
 
 describe('accueil : contenu du produit et avertissements de droits', () => {
   const html = read('index.html');
-  it('un seul H1, deux boutons dans le héros, le bouton du produit en premier', () => {
+  it('un seul H1, le champ de lien en premier, puis l’installation', () => {
     expect(html.match(/<h1\b/g)).toHaveLength(1);
     const hero = html.slice(html.indexOf('id="hero-title"'), html.indexOf('<ul class="rv-pop mt-8'));
-    const liens = hero.match(/<a href="[^"]+" class="group inline-flex/g) ?? [];
-    expect(liens).toHaveLength(2);
-    expect(liens[0]).toContain('/#telecharger');
-    expect(liens[1]).toContain('https://www.kayzen-lyon.com/rendez-vous');
+    expect(hero.match(/bg-primary /g)).toHaveLength(1);
+    expect(hero).toMatch(/<form[^>]*data-lien[^>]*>\s*<label for="lien"/);
+    expect(hero).toContain('href="/#telecharger"');
+  });
+  it('le champ de lien n’envoie rien au site : il ouvre l’application', () => {
+    expect(html).not.toMatch(/<form[^>]*(action|method)=/);
+    const bloc = js.slice(js.indexOf('[data-lien]'));
+    expect(bloc).toContain('kayzenflux://add?url=${encodeURIComponent(url)}');
+    expect(bloc).not.toMatch(/fetch|XMLHttpRequest|sendBeacon|store\.set|localStorage/);
   });
   it('garde l’avertissement sur les droits et les DRM', () => {
     expect(html).toMatch(/Est-ce légal \?/);

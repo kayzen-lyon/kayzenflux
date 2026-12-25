@@ -87,8 +87,16 @@ const FAQ = [
     a: 'Pas encore. La version 2.0 est réservée à Windows. Les autres systèmes restent en version 1.0, avec le téléchargement, la conversion et la bibliothèque.',
   },
   {
-    q: 'Pourquoi une application plutôt qu\'un site ?',
-    a: 'Parce que le traitement se fait sur votre ordinateur : pas de serveur intermédiaire qui verrait vos fichiers, pas de file d\'attente, pas de publicité pour payer des serveurs.',
+    q: 'Faut-il installer une application pour télécharger ?',
+    a: 'Oui, une seule fois. Le champ de cette page passe votre lien à KAYZEN Flux, qui télécharge le fichier sur votre ordinateur. Un site qui télécharge à votre place doit faire passer la vidéo par ses propres serveurs, et vit souvent de la publicité. Ici, rien ne transite par KAYZEN : ni la vidéo, ni l\'adresse que vous collez.',
+  },
+  {
+    q: 'Comment enregistrer une vidéo en MP3 ?',
+    a: 'Collez son adresse en haut de cette page et cliquez sur « Télécharger ». KAYZEN Flux s\'ouvre et affiche la vidéo : choisissez « Audio », puis MP3, et lancez le téléchargement. Le fichier arrive dans votre dossier avec son titre et sa pochette.',
+  },
+  {
+    q: 'Quels sites sont compatibles ?',
+    a: 'Plus de 1 000 sites sont reconnus par yt-dlp, le moteur libre utilisé par KAYZEN Flux : YouTube, Vimeo, Dailymotion, SoundCloud, Twitch, TikTok, Facebook et bien d\'autres. Sous Windows, vous pouvez aussi coller l\'adresse d\'une page web ordinaire : l\'application liste les vidéos et les sons publics qu\'elle y trouve. Un site peut changer du jour au lendemain ou refuser les programmes de téléchargement : aucune compatibilité n\'est garantie.',
   },
   {
     q: 'Le FLAC donne-t-il une meilleure qualité ?',
@@ -112,26 +120,48 @@ const faqHtml = FAQ.map(
   (f) => `<details class="group rounded-2xl border border-border bg-card px-5 py-4 transition-colors open:border-border-strong"><summary class="flex min-h-11 cursor-pointer select-none items-center justify-between gap-4 font-display text-base font-semibold text-foreground">${f.q}${ic('chevron-down', 'h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200 group-open:rotate-180')}</summary><p class="mt-3 text-muted-foreground leading-relaxed">${f.a}</p></details>`,
 ).join('\n        ');
 
+/* ── Champ de lien : le navigateur passe l'adresse à l'application installée (kayzenflux://), rien n'est envoyé au site ── */
+const champLien = `<form id="ouvrir-flux" class="rv-pop max-w-xl" data-lien novalidate>
+        <label for="lien" class="block font-display text-sm font-bold text-foreground">Adresse de la vidéo, du son ou de la playlist</label>
+        <div class="mt-2 flex flex-col gap-3 sm:flex-row">
+          <input id="lien" name="lien" type="url" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="https://…" aria-describedby="lien-aide lien-erreur" class="h-14 w-full min-w-0 flex-1 rounded-xl border border-border-strong bg-card px-4 text-base text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/40" />
+          <button type="submit" class="inline-flex h-14 shrink-0 items-center justify-center gap-2 rounded-full bg-primary px-7 font-display text-base font-bold text-primary-foreground transition-colors hover:bg-primary/90">${ic('download', 'h-5 w-5')}Télécharger</button>
+        </div>
+        <p id="lien-erreur" role="alert" class="mt-2 text-sm font-semibold text-destructive empty:hidden" data-lien-erreur></p>
+        <p id="lien-aide" class="mt-2 text-sm text-muted-foreground">Votre navigateur ouvre l'application avec ce lien. Il n'est envoyé à aucun serveur KAYZEN.</p>
+        <div role="status" data-lien-etat><div class="mt-4 rounded-2xl border border-border bg-muted/40 p-4 text-sm text-foreground" hidden data-lien-suite><p class="font-display text-base font-bold" data-lien-titre></p><p class="mt-1 text-muted-foreground" data-lien-texte></p><a href="/#telecharger" class="mt-2 inline-flex min-h-11 items-center gap-1.5 font-semibold text-primary underline underline-offset-2">Installer KAYZEN Flux</a></div></div>
+        <noscript><p class="mt-2 text-sm text-foreground">JavaScript est désactivé : collez votre lien directement dans l'application.</p></noscript>
+      </form>`;
+
 /* ── Accueil ── */
-const PUCES = ['Windows, macOS, Linux et Android', 'Extension Chrome, Edge et Firefox', 'Code source public', 'Sans compte, sans pistage'];
+const PUCES = ['Windows, macOS, Linux et Android', 'Extension Chrome, Edge et Firefox', 'Code source public', 'Sans compte, sans publicité'];
 const puces = PUCES.map(
   (p) => `<li class="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3.5 py-1.5 text-sm text-foreground">${ic('check', 'h-4 w-4 text-primary')}${p}</li>`,
 ).join('');
 
 const CHIFFRES = [
   ['0 €', 'pour tous, sans version payante'],
-  ['0', 'donnée envoyée à KAYZEN, aucune télémétrie'],
+  ['0', 'donnée envoyée à KAYZEN par l\'application'],
   ['5', 'formats : MP3, M4A, Opus, FLAC et MP4'],
   ['4', 'systèmes : Windows, macOS, Linux et Android'],
 ];
 const chiffres = CHIFFRES.map(
-  ([n, l]) => `<div class="rv-pop flex flex-col"><dt class="text-sm text-muted-foreground">${l}</dt><dd class="order-first font-display text-4xl font-extrabold tracking-tight text-navy md:text-5xl">${n}</dd></div>`,
+  ([n, l]) => `<div class="rv-pop flex flex-col"><dt class="text-sm text-white/80">${l}</dt><dd class="order-first font-display text-4xl font-extrabold tracking-tight text-gold-bright md:text-5xl">${n}</dd></div>`,
 ).join('');
 
 const ETAPES = [
-  ['Vous collez un lien', 'Dans l\'application, ou depuis l\'extension avec le bouton « Envoyer vers KAYZEN Flux ».'],
-  ['Votre ordinateur fait le travail', 'yt-dlp récupère le média, FFmpeg le convertit. Les deux tournent en local.'],
-  ['Le fichier arrive dans votre dossier', 'Avec titre, artiste et pochette, et il apparaît dans la bibliothèque.'],
+  ['Collez le lien', 'En haut de cette page, dans l\'application, ou avec le bouton de l\'extension. L\'adresse d\'une vidéo, d\'un son ou d\'une playlist.'],
+  ['Choisissez le format', 'MP3, M4A, Opus ou FLAC pour le son, MP4 jusqu\'en 4K pour la vidéo, selon ce que propose la source.'],
+  ['Récupérez le fichier', 'Votre ordinateur télécharge et convertit. Le fichier arrive dans votre dossier, avec titre, artiste et pochette.'],
+];
+
+/* Sites reconnus par yt-dlp, cités à titre d'information. */
+const SITES = ['YouTube', 'Vimeo', 'Dailymotion', 'SoundCloud', 'Twitch', 'TikTok', 'Facebook', 'X', 'Bandcamp', 'Rumble', 'Odysee', 'PeerTube'];
+const sites = SITES.map((s) => `<li class="rounded-full border border-border bg-card px-4 py-2 font-display text-sm font-semibold text-foreground">${s}</li>`).join('');
+const LIMITES = [
+  'Les contenus protégés par DRM, comme les films des services de streaming.',
+  'Les contenus payants ou réservés aux abonnés d\'un site.',
+  'Les sites qui refusent les programmes de téléchargement.',
 ];
 const etapes = ETAPES.map(
   ([t, d], i) => `<li class="rv-pop rounded-2xl border border-border bg-card p-6 shadow-e1"><span class="flex h-9 w-9 items-center justify-center rounded-full bg-primary/10 font-display text-sm font-bold text-primary" aria-hidden="true">${i + 1}</span><p class="mt-4 font-display text-lg font-bold text-foreground">${t}</p><p class="mt-2 text-muted-foreground">${d}</p></li>`,
@@ -151,7 +181,7 @@ const NOUVEAUTES = [
   ['Étiquettes et pochettes', 'Corrigez titre, artiste, album et image d\'un ou de plusieurs fichiers audio, sans toucher au son.'],
   ['Directs', 'Enregistrez un direct et gardez ce qui est déjà reçu quand vous l\'arrêtez.'],
   ['Débit maîtrisé', 'Limitez la vitesse, tout le temps ou à certaines heures.'],
-  ['Import d\'abonnements', 'Reprenez une liste existante : OPML, NewPipe ou Google Takeout.'],
+  ['Une page entière', 'Collez l\'adresse d\'une page web : l\'application liste les vidéos et les sons publics qu\'elle y trouve.'],
 ];
 const nouveautes = NOUVEAUTES.map(
   ([t, d]) => `<div class="rv-pop rounded-2xl border border-border bg-card p-5"><dt class="font-display text-base font-bold text-foreground">${t}</dt><dd class="mt-1 text-sm text-muted-foreground">${d}</dd></div>`,
@@ -202,7 +232,7 @@ const LIBRE = [
   ['Licence MIT', 'Utilisez, étudiez, modifiez et redistribuez le logiciel librement.'],
   ['Code source public', 'Sur <a href="https://github.com/kayzen-lyon/kayzenflux" class="text-primary underline underline-offset-2">github.com/kayzen-lyon/kayzenflux</a> : chacun peut vérifier ce que fait l\'application.'],
   ['Sans publicité', 'Ni bannière, ni pop-up, ni redirection.'],
-  ['Sans pistage', 'Aucune télémétrie, aucun cookie de suivi.'],
+  ['Sans télémétrie', 'L\'application n\'envoie rien à KAYZEN. Aucun cookie sur ce site.'],
   ['Sans compte', 'Installez et utilisez, rien à créer ni à activer.'],
 ];
 const libre = LIBRE.map(
@@ -271,8 +301,9 @@ function accueil() {
 <section class="relative overflow-hidden" aria-labelledby="hero-title">
   <div class="max-w-7xl mx-auto px-6 pt-12 pb-14 md:pt-16 md:pb-20 grid gap-12 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.1fr)] lg:items-center" data-reveal>
     <div>
-      <div class="mb-6"><span class="${PILULE}">Gratuit · Libre · Sans compte</span><h1 id="hero-title" class="rv-clip text-4xl md:text-5xl font-display font-bold tracking-tight text-balance max-w-2xl">Téléchargez et convertissez vos vidéos et musiques <span class="text-primary">sur votre ordinateur</span></h1><p class="rv-clip text-lg text-muted-foreground mt-4 max-w-xl">KAYZEN Flux récupère le fichier à partir d'un lien et le convertit en MP3, M4A, Opus, FLAC ou MP4. Tout se passe chez vous : logiciel gratuit et libre (licence MIT), sans publicité, sans pistage, sans compte.</p></div>
-      <div class="rv-pop flex flex-col sm:flex-row gap-3">${btnPrincipal('/#telecharger', 'Télécharger gratuitement')}${btnSecondaire(LIENS_WWW.rdv, 'Réserver un échange de 30 min')}</div>
+      <div class="mb-6"><span class="${PILULE}">Gratuit · Libre · Sans compte</span><h1 id="hero-title" class="rv-clip text-4xl md:text-5xl font-display font-bold tracking-tight text-balance max-w-2xl">Téléchargez une vidéo ou un son <span class="text-primary">à partir d'un lien</span></h1><p class="rv-clip text-lg text-muted-foreground mt-4 max-w-xl">Collez l'adresse : KAYZEN Flux récupère le fichier et le convertit en MP3, M4A, Opus, FLAC ou MP4, sur votre ordinateur. Sans publicité et sans compte.</p></div>
+      ${champLien}
+      <p class="rv-pop mt-5 text-sm text-foreground">Première visite ? <a href="/#telecharger" class="font-semibold text-primary underline underline-offset-2">Installez KAYZEN Flux gratuitement</a>, une seule fois.</p>
       <ul class="rv-pop mt-8 flex flex-wrap gap-2">${puces}</ul>
       <p class="rv-pop mt-4 max-w-xl text-sm text-muted-foreground">À utiliser pour les contenus que vous avez le droit de copier : voir <a href="/#faq" class="text-primary underline underline-offset-2">la question sur la légalité</a>.</p>
     </div>
@@ -286,19 +317,44 @@ function accueil() {
     </div>
   </div>
 </section>
-<section aria-label="KAYZEN Flux en chiffres" class="border-y border-border surface-sunken" data-reveal>
+<section aria-label="KAYZEN Flux en chiffres" class="bg-navy-deep text-white" data-reveal>
   <dl class="max-w-7xl mx-auto px-6 py-10 grid grid-cols-2 gap-8 md:grid-cols-4">${chiffres}</dl>
 </section>
 <section id="principe" class="section-y scroll-mt-[calc(var(--topbanner-h)+var(--header-h)+16px)]" aria-labelledby="principe-title" data-reveal>
   <div class="max-w-7xl mx-auto px-6">
-    <div class="mb-12"><span class="${PILULE}">Comment ça marche</span><h2 id="principe-title" class="${H2}">Le trajet d'un fichier s'arrête <span class="text-primary">sur votre ordinateur</span></h2><p class="${LEAD}">Les convertisseurs en ligne font passer vos fichiers par leurs serveurs et vivent souvent de la publicité. KAYZEN Flux est une application : tout le travail se fait chez vous.</p></div>
+    <div class="mb-12"><span class="${PILULE}">Comment ça marche</span><h2 id="principe-title" class="${H2}">Trois étapes, et le fichier est chez vous</h2><p class="${LEAD}">Les convertisseurs en ligne font passer vos fichiers par leurs serveurs et vivent souvent de la publicité. KAYZEN Flux est une application : tout le travail se fait chez vous.</p></div>
     <ol class="grid gap-5 md:grid-cols-3">${etapes}</ol>
-    <p class="rv-pop mt-6 rounded-2xl border border-border bg-muted/40 p-5 text-sm text-muted-foreground"><strong class="text-foreground">Serveurs KAYZEN.</strong> Aucun média n'y transite, n'y est stocké ni mis en cache. Ce site ne télécharge rien : tout se fait dans l'application.</p>
+    <p class="rv-pop mt-6 rounded-2xl border border-border bg-muted/40 p-5 text-sm text-muted-foreground"><strong class="text-foreground">Serveurs KAYZEN.</strong> Aucun média n'y transite, n'y est stocké ni mis en cache. Ce site transmet seulement votre lien à l'application, dans votre navigateur.</p>
+  </div>
+</section>
+<section id="sites" class="section-y surface-sunken scroll-mt-[calc(var(--topbanner-h)+var(--header-h)+16px)]" aria-labelledby="sites-title" data-reveal>
+  <div class="max-w-7xl mx-auto px-6 grid gap-10 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]">
+    <div>
+      <span class="${PILULE}">Sites compatibles</span>
+      <h2 id="sites-title" class="${H2}">Plus de 1 000 sites reconnus</h2>
+      <p class="${LEAD}">KAYZEN Flux s'appuie sur yt-dlp, un moteur libre mis à jour en continu. Sous Windows, collez aussi l'adresse d'une page web ordinaire : l'application liste les vidéos et les sons publics qu'elle y trouve.</p>
+      <ul class="rv-pop mt-8 flex flex-wrap gap-2">${sites}</ul>
+      <p class="mt-4 text-sm text-muted-foreground"><a href="https://github.com/yt-dlp/yt-dlp/blob/master/supportedsites.md" class="text-primary underline underline-offset-2">Voir la liste complète de yt-dlp</a> (en anglais). Noms cités à titre d'information : KAYZEN n'a aucun lien avec ces sites.</p>
+    </div>
+    <div class="rv-pop self-start rounded-2xl border border-border bg-card p-6">
+      <h3 class="font-display text-lg font-bold text-foreground">Ce que KAYZEN Flux ne télécharge pas</h3>
+      <ul class="mt-4 space-y-3 text-muted-foreground">${LIMITES.map((l) => `<li class="flex gap-3">${ic('x', 'mt-1 h-4 w-4 shrink-0 text-muted-foreground')}<span>${l}</span></li>`).join('')}</ul>
+      <p class="mt-4 text-sm text-muted-foreground">Un site peut changer du jour au lendemain. Si un lien ne passe plus, mettez à jour le moteur dans les paramètres de l'application.</p>
+    </div>
+  </div>
+</section>
+<section id="telecharger" class="section-y scroll-mt-[calc(var(--topbanner-h)+var(--header-h)+16px)]" aria-labelledby="telecharger-title" data-reveal>
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="mb-10"><span class="${PILULE}">Télécharger</span><h2 id="telecharger-title" class="${H2}">Installer KAYZEN Flux</h2><p class="${LEAD}">Windows : version ${VERSION_WINDOWS}. Autres systèmes et extension : version ${VERSION}. Page vérifiée le ${DATE_MAJ}. Tous les fichiers se téléchargent depuis ce site. Le téléchargement et la conversion de vos médias se font ensuite dans l'application.</p></div>
+    <ul class="space-y-4">
+        ${telechargements}
+    </ul>
+    <div class="mt-6 grid gap-4 md:grid-cols-3">${aide}</div>
   </div>
 </section>
 <section id="fonctions" class="section-y surface-sunken scroll-mt-[calc(var(--topbanner-h)+var(--header-h)+16px)]" aria-labelledby="fonctions-title" data-reveal>
   <div class="max-w-7xl mx-auto px-6">
-    <div class="mb-12"><span class="${PILULE}">Fonctions</span><h2 id="fonctions-title" class="${H2}">Le geste simple d'un convertisseur, <span class="text-primary">sans ses défauts</span></h2><p class="${LEAD}">Toutes les fonctions sont gratuites, pour tout le monde. Une seule règle : vos médias ne quittent pas votre appareil.</p></div>
+    <div class="mb-12"><span class="${PILULE}">Fonctions</span><h2 id="fonctions-title" class="${H2}">Le geste simple d'un convertisseur, sans ses défauts</h2><p class="${LEAD}">Toutes les fonctions sont gratuites, pour tout le monde. Une seule règle : vos médias ne quittent pas votre appareil.</p></div>
     <div class="grid gap-5 md:grid-cols-3">
       ${carte('convertir', 'capture-convertisseur', IMG_CONVERTIR, '01 · Convertir', 'Des formats propres', 'MP3, M4A, Opus, FLAC et MP4 jusqu\'en 4K, et WAV sous Windows. Titre, artiste, pochette et chapitres intégrés, volume normalisé si vous le souhaitez.')}
       ${carte('bibliotheque', 'capture-bibliotheque', IMG_BIBLIO, '02 · Bibliothèque', 'Tout ce que vous avez récupéré, au même endroit', 'La bibliothèque est stockée sur cet ordinateur uniquement et se lit hors connexion.', coches(['Recherche, favoris, filtres audio ou vidéo', 'Lecteur intégré avec vitesse de lecture et mini-fenêtre', 'Export de l\'historique en un clic, suppression quand vous voulez']))}
@@ -311,7 +367,7 @@ function accueil() {
   <div class="max-w-7xl mx-auto px-6 grid gap-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
     <div>
       <span class="${PILULE}">Version Windows ${VERSION_WINDOWS}</span>
-      <h2 id="windows-title" class="${H2}">L'application Windows, <span class="text-primary">entièrement réécrite</span></h2>
+      <h2 id="windows-title" class="${H2}">L'application Windows, entièrement réécrite</h2>
       <p class="${LEAD}">Un installeur presque deux fois plus léger, une interface refaite et des fonctions qui n'existent, pour l'instant, que sous Windows. Vos données de la version 1.0 sont reprises.</p>
       <div class="rv-pop mt-8 flex flex-col sm:flex-row gap-3">${btnPrincipal('/#telecharger', 'Télécharger pour Windows')}</div>
       <img src="/assets/capture-telechargements.webp" alt="${esc(IMG_TELE)}" width="1400" height="875" loading="lazy" decoding="async" class="rv-pop mt-8 w-full rounded-2xl border border-border" />
@@ -356,16 +412,7 @@ function accueil() {
     <dl class="grid gap-4 sm:grid-cols-2">${libre}</dl>
   </div>
 </section>
-<section id="telecharger" class="section-y scroll-mt-[calc(var(--topbanner-h)+var(--header-h)+16px)]" aria-labelledby="telecharger-title" data-reveal>
-  <div class="max-w-7xl mx-auto px-6">
-    <div class="mb-10"><span class="${PILULE}">Télécharger</span><h2 id="telecharger-title" class="${H2}">Installer KAYZEN Flux</h2><p class="${LEAD}">Windows : version ${VERSION_WINDOWS}. Autres systèmes et extension : version ${VERSION}. Page vérifiée le ${DATE_MAJ}. Tous les fichiers se téléchargent depuis ce site. Le téléchargement et la conversion de vos médias se font ensuite dans l'application.</p></div>
-    <ul class="space-y-4">
-        ${telechargements}
-    </ul>
-    <div class="mt-6 grid gap-4 md:grid-cols-3">${aide}</div>
-  </div>
-</section>
-<section id="faq" class="section-y surface-sunken scroll-mt-[calc(var(--topbanner-h)+var(--header-h)+16px)]" aria-labelledby="faq-title" data-reveal>
+<section id="faq" class="section-y scroll-mt-[calc(var(--topbanner-h)+var(--header-h)+16px)]" aria-labelledby="faq-title" data-reveal>
   <div class="max-w-4xl mx-auto px-6">
     <h2 id="faq-title" class="${H2}">Questions fréquentes</h2>
     <div class="rv-pop mt-8 space-y-3">
@@ -379,6 +426,7 @@ function accueil() {
       <span class="inline-block py-1 px-3 rounded-full border border-gold-bright/60 text-xs font-display font-bold uppercase tracking-widest text-gold-bright mb-4">Édité par KAYZEN</span>
       <h2 id="kayzen-title" class="text-3xl md:text-4xl font-display font-bold tracking-tight text-balance max-w-3xl text-white">Un logiciel ou un site sur mesure ? Parlons de votre projet.</h2>
       <p class="mt-4 max-w-2xl text-lg text-white/80">KAYZEN Flux est conçu et maintenu par KAYZEN. L'équipe crée aussi des sites web, des applications et des logiciels sur mesure pour les entreprises, partout en France et en Europe, avec un seul interlocuteur.</p>
+      <p class="mt-3 text-white/80">KAYZEN Flux vous est utile ? <a href="${ENTREPRISE.avis}" class="font-semibold text-white underline underline-offset-2">Laissez un avis sur Google</a>, c'est la meilleure façon de soutenir le projet.</p>
       <div class="mt-8 flex flex-col sm:flex-row gap-3">${btnPrincipal(LIENS_WWW.rdv, 'Réserver un échange de 30 min')}${btnSecondaire(LIENS_WWW.devis, 'Obtenir mon devis', true)}</div>
     </div>
   </div>
@@ -526,6 +574,7 @@ function confidentialite() {
 <p>KAYZEN EI, entreprise individuelle, ${ENTREPRISE.siege.replace(', France', '')} — <a href="mailto:${ENTREPRISE.mail}">${ENTREPRISE.mail}</a>.</p>
 <h2>2. Le site</h2>
 <p>Le site n'utilise ni cookie, ni publicité. L'hébergeur (Cloudflare) conserve des journaux techniques (adresse IP, date, page demandée) pour la sécurité et le bon fonctionnement du service (base légale : intérêt légitime à assurer la sécurité du service, article 6.1.f du RGPD), pendant une durée limitée fixée par l'hébergeur. Les installeurs passent par le site : Cloudflare va chercher le fichier chez GitHub (Windows) ou chez IONOS SARL (autres systèmes) et vous le transmet, sans leur communiquer votre adresse IP.</p>
+<p>Le champ de lien de la page d'accueil ouvre l'application installée sur votre ordinateur avec l'adresse que vous collez. Tout se passe dans votre navigateur : cette adresse n'est ni envoyée au site, ni enregistrée.</p>
 <h3 id="statistiques">Les statistiques de fréquentation</h3>
 <p>Pour savoir combien de personnes viennent et ce qu'elles lisent, nous utilisons Sillage, un outil de mesure créé et exploité par KAYZEN. Pour chaque page vue, il enregistre : la date, la page, la ville approximative et le réseau d'accès à Internet (l'opérateur, par exemple), déduits par Cloudflare, le type d'appareil, le navigateur et le système, le temps passé, la part de page parcourue, le site de provenance et la campagne d'un lien. Il compte aussi les téléchargements, les clics vers un autre site, un e-mail ou un numéro de téléphone, et les formulaires envoyés ou abandonnés, jamais ce que vous y écrivez.</p>
 <p><strong>Votre adresse IP n'est pas enregistrée dans ces statistiques et aucun cookie n'est déposé.</strong> Pour relier les pages vues dans une même journée, notre serveur calcule une empreinte à partir de votre adresse IP et de votre navigateur, avec une clé tirée au hasard chaque jour et effacée le lendemain. Cette empreinte ne permet pas de vous suivre d'un jour à l'autre ni d'un site à l'autre.</p>

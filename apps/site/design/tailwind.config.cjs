@@ -4,7 +4,7 @@
  * et le chargement des deux extensions, résolues dans le dépôt de www.
  * Générer la feuille : node scripts/generer-css.mjs (voir ce fichier). */
 const path = require("node:path");
-const modules = path.join(process.env.KAYZEN_CF || "D:/1x/kayzen-elevate-spark-main24042026/kayzen-cf", "node_modules");
+const modules = path.join(process.env.KAYZEN_CF || "D:/1x/Sites KAYZEN/Kayzen-lyon.com/kayzen-cf", "node_modules");
 const tailwindcssAnimate = require(path.join(modules, "tailwindcss-animate"));
 const typography = require(path.join(modules, "@tailwindcss/typography"));
 

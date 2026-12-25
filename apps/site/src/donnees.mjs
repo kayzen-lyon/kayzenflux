@@ -9,7 +9,7 @@ export const DATE_MAJ_ISO = '2026-12-25';
 /** macOS, Linux, Android et extension. */
 export const VERSION = '1.0.0';
 /** Windows, réécrite et publiée à part (voir relais.js). */
-export const VERSION_WINDOWS = '2.0.0';
+export const VERSION_WINDOWS = '2.0.1';
 
 export const ENTREPRISE = {
   nom: 'KAYZEN',
@@ -26,6 +26,7 @@ export const ENTREPRISE = {
   adresseCourte: 'Lyon 9e, Auvergne-Rhône-Alpes',
   horaires: 'Lun — Ven, 9h — 19h',
   fiche: 'https://maps.google.com/?cid=13733496944041442777',
+  avis: 'https://search.google.com/local/writereview?placeid=ChIJdbbhUlCV9EcR2b2AGbUul74',
   linkedin: 'https://www.linkedin.com/in/kayzen-lyon/',
   x: 'https://x.com/KayzenLyon',
 };
@@ -134,6 +135,7 @@ export const MENU = [
 /** Liens de premier niveau de l'en-tête (le premier ouvre le méga-menu). */
 export const NAV = [
   { t: 'Flux', href: '/#fonctions', mega: true },
+  { t: 'Sites compatibles', href: '/#sites' },
   { t: 'Extension', href: '/#extension' },
   { t: 'Libre et gratuit', href: '/#libre' },
   { t: 'FAQ', href: '/#faq' },

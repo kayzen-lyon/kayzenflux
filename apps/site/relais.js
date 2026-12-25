@@ -5,7 +5,7 @@
    Le reste du site est servi par les fichiers statiques.
    Revenir à la 1.0 pour les mises à jour : mettre WINDOWS_RELEASE à null et republier. */
 export const ORIGIN = "http://telechargements.kayzen-lyon.com/";
-export const WINDOWS_RELEASE = "2.0.0";
+export const WINDOWS_RELEASE = "2.0.1";
 
 /** Adresse réelle d'un fichier demandé. */
 export function source(name, release = WINDOWS_RELEASE) {

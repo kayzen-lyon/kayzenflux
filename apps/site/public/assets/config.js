@@ -9,7 +9,7 @@ const DOWNLOAD_BASE = 'https://flux.kayzen-lyon.com/telechargements/';
 window.KAYZEN_FLUX = {
   // Windows : version GitHub relayée par le Worker (relais.js). Autres : espace web IONOS (version 1.0.0).
   downloads: {
-    windows: DOWNLOAD_BASE + 'kayzen-flux-2.0.0-win-x64.exe',
+    windows: DOWNLOAD_BASE + 'kayzen-flux-2.0.1-win-x64.exe',
     macArm: DOWNLOAD_BASE + 'kayzen-flux-1.0.0-mac-arm64.dmg',
     macIntel: DOWNLOAD_BASE + 'kayzen-flux-1.0.0-mac-x64.dmg',
     linuxAppImage: DOWNLOAD_BASE + 'kayzen-flux-1.0.0-linux-x86_64.AppImage',

@@ -6,14 +6,14 @@
  * Sortie  : public/assets/site.css (versionnée : le site se publie tel quel)
  *
  * Il faut le dépôt de www à côté (variable KAYZEN_CF, par défaut
- * D:/1x/kayzen-elevate-spark-main24042026/kayzen-cf) pour son Tailwind.
+ * D:/1x/Sites KAYZEN/Kayzen-lyon.com/kayzen-cf) pour son Tailwind.
  * À relancer après toute modification des pages ou de design/.
  */
 import { spawnSync } from 'node:child_process';
 import { join } from 'node:path';
 
 const site = join(import.meta.dirname, '..');
-const cf = process.env.KAYZEN_CF || 'D:/1x/kayzen-elevate-spark-main24042026/kayzen-cf';
+const cf = process.env.KAYZEN_CF || 'D:/1x/Sites KAYZEN/Kayzen-lyon.com/kayzen-cf';
 const bin = join(cf, 'node_modules', 'tailwindcss', 'lib', 'cli.js');
 
 const res = spawnSync(

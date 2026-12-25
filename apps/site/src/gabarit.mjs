@@ -86,7 +86,7 @@ export function entete() {
     </a>
     <div class="hidden items-center gap-4 lg:flex xl:gap-6">
       ${liens}
-      <a href="/#telecharger" class="group flex h-11 items-center justify-center gap-1.5 rounded-full bg-primary px-5 text-sm font-display font-bold text-primary-foreground transition-colors duration-150 hover:bg-primary/90">Télécharger${ic('arrow-right', 'h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5')}</a>
+      <a href="/#telecharger" class="group flex h-11 items-center justify-center gap-1.5 rounded-full bg-primary px-5 text-sm font-display font-bold text-primary-foreground transition-colors duration-150 hover:bg-primary/90">Installer${ic('arrow-right', 'h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5')}</a>
     </div>
     <div class="relative z-50 flex items-center gap-2">
       <button type="button" data-vcard-open class="flex h-11 w-11 items-center justify-center rounded-full text-muted-foreground transition-colors duration-150 hover:bg-muted hover:text-foreground" aria-label="Carte de contact numérique" aria-haspopup="dialog">${ic('qr-code', 'h-5 w-5')}</button>

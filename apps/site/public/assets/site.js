@@ -230,3 +230,37 @@
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.hidden) { set(false); btn.focus(); } });
   document.addEventListener('mousedown', (e) => { if (!menu.hidden && !menu.contains(e.target) && !btn.contains(e.target)) set(false); });
 })();
+
+/* Champ de lien de l'accueil : passe l'adresse à l'application, sans aucun appel au serveur */
+(() => {
+  const form = document.querySelector('[data-lien]');
+  if (!form) return;
+  const champ = form.elements.lien, erreur = form.querySelector('[data-lien-erreur]'), suite = form.querySelector('[data-lien-suite]');
+  const adresse = (saisie) => {
+    const brut = saisie.trim();
+    try {
+      const u = new URL(/^[a-z][a-z\d+.-]*:/i.test(brut) ? brut : `https://${brut}`);
+      return /^https?:$/.test(u.protocol) && u.hostname.includes('.') && !u.username && !u.password ? u.href : null;
+    } catch { return null; }
+  };
+  const refuser = (message) => {
+    suite.hidden = true;
+    erreur.textContent = message;
+    champ.setAttribute('aria-invalid', 'true');
+    champ.focus();
+  };
+  champ.addEventListener('input', () => { erreur.textContent = ''; champ.removeAttribute('aria-invalid'); });
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (!champ.value.trim()) return refuser('Collez d\'abord l\'adresse de la vidéo ou du son.');
+    const url = adresse(champ.value);
+    if (!url) return refuser('Cette adresse n\'est pas valide. Elle doit ressembler à https://exemple.fr/video.');
+    const mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
+    form.querySelector('[data-lien-titre]').textContent = mobile ? 'Sur ce téléphone, passez par l\'application' : 'Ouverture de KAYZEN Flux…';
+    form.querySelector('[data-lien-texte]').textContent = mobile
+      ? 'L\'envoi depuis cette page fonctionne sur ordinateur. Sur Android, partagez la vidéo vers KAYZEN Flux ou collez-y le lien. L\'application n\'existe pas sur iPhone ni iPad.'
+      : 'Acceptez l\'ouverture si votre navigateur le demande. Rien ne se passe ? Installez l\'application, puis cliquez de nouveau sur « Télécharger ».';
+    suite.hidden = false;
+    if (!mobile) location.href = `kayzenflux://add?url=${encodeURIComponent(url)}`;
+  });
+})();
