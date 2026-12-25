@@ -52,7 +52,7 @@ Le site (Cloudflare Worker) relaie `latest.yml`, l'installeur Windows et l'APK A
   - règle de redirection : l'accueil `/` renvoie (302) vers `https://flux.kayzen-lyon.com/#telecharger` ; les fichiers restent servis directement ;
   - Worker `redirection-www-telechargements` : `www.telechargements.kayzen-lyon.com` renvoie (301) vers la même adresse sans `www`. Son certificat vient du domaine personnalisé du Worker ; celui de la zone ne couvre qu'un niveau de sous-domaine.
 - Pour chiffrer aussi le trajet Cloudflare → IONOS : activer un certificat chez IONOS pour ce sous-domaine, puis supprimer la règle Flexible.
-- Déposer pour chaque version les fichiers de `apps/desktop/release/` (artefacts de la CI) : `.exe`, `.dmg`, `.zip` macOS, `.AppImage`, `.deb`, et les archives de l'extension.
+- Déposer pour chaque version les fichiers de `apps/desktop/release/` (artefacts de la CI) : `.dmg`, `.zip` macOS, `.AppImage`, `.deb`, et les archives de l'extension.
 - Renseigner ensuite les liens publics dans `apps/site/public/assets/config.js` (rubrique `downloads`).
 - Limiter la conservation des journaux d'accès IONOS (adresse IP) au strict nécessaire : la politique de confidentialité mentionne cet hébergement.
 
