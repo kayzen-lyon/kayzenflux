@@ -119,6 +119,7 @@ export const MENU = [
       { t: 'JURIS LIMEN', href: 'https://juris.kayzen-lyon.com/?ref=kayzen-flux', d: 'Recherche juridique gratuite, à partir des seules sources officielles.', img: '/assets/apps/juris.webp' },
       { t: 'Kayzen Kloud', href: 'https://kloud.kayzen-lyon.com/?ref=kayzen-flux', d: 'Un lecteur dans l\'Explorateur, rangé dans votre compte Telegram.', img: '/assets/apps/kloud.webp' },
       { t: 'Kleaner by KAYZEN', href: 'https://kleaner.kayzen-lyon.com/?ref=kayzen-flux', d: 'Nettoyage de PC gratuit, avec quarantaine de 7 jours pour tout annuler.', img: '/assets/apps/kleaner.webp' },
+      { t: 'K. Zip', href: 'https://zip.kayzen-lyon.com/?ref=kayzen-flux', d: 'Compresser, extraire et analyser ses archives. Gratuit, open source.', img: '/assets/apps/kzip.webp' },
       { t: 'Toutes les applications', href: 'https://www.kayzen-lyon.com/produits', d: 'Le catalogue complet des outils conçus par KAYZEN.', img: '/assets/apps/kayz.webp' },
     ],
   },
