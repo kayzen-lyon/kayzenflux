@@ -26,7 +26,7 @@ public class CoreTest {
         assertFalse(UrlValidator.validate("pas un lien").ok);
         StringBuilder sb = new StringBuilder("https://exemple.fr/");
         while (sb.length() <= UrlValidator.MAX_URL_LENGTH) sb.append('a');
-        assertEquals("Lien trop long.", UrlValidator.validate(sb.toString()).reason);
+        assertTrue(UrlValidator.validate(sb.toString()).reason.startsWith("Ce lien est trop long."));
     }
 
     @Test public void privateHostPatterns() {
@@ -141,5 +141,17 @@ public class CoreTest {
         assertEquals("video/mp4", MimeTypes.forFile("b.mp4"));
         assertEquals("video/x-matroska", MimeTypes.forFile("c.mkv"));
         assertEquals("application/octet-stream", MimeTypes.forFile("d.bin"));
+    }
+
+    @Test
+    public void erreursEnFrancais() {
+        assertEquals(Errors.FULL, Errors.fromEngine("ERROR: unable to write data: [Errno 28] No space left on device"));
+        assertEquals(Errors.OFFLINE, Errors.fromEngine("ERROR: Unable to download webpage: timed out"));
+        assertEquals(Drm.MESSAGE, Errors.fromEngine("ERROR: This video is DRM protected"));
+        assertFalse(Errors.fromEngine("ERROR: something new broke").contains("something"));
+        assertEquals(Errors.OFFLINE, Errors.fromException(new java.net.UnknownHostException("github.com")));
+        assertEquals(Errors.FULL, Errors.fromException(new java.io.IOException("write failed: ENOSPC (No space left on device)")));
+        assertEquals("Archive invalide.", Errors.fromException(new java.io.IOException("Archive invalide.")));
+        assertFalse(Errors.fromException(new java.io.FileNotFoundException("/data/x: open failed: EACCES")).contains("EACCES"));
     }
 }

@@ -9,6 +9,7 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.graphics.Rect;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -43,6 +44,7 @@ import org.json.JSONObject;
 
 import fr.kayzen.flux.core.ArgsBuilder;
 import fr.kayzen.flux.core.Drm;
+import fr.kayzen.flux.core.Errors;
 import fr.kayzen.flux.core.Preset;
 import fr.kayzen.flux.core.ProgressParser;
 import fr.kayzen.flux.core.UrlValidator;
@@ -56,6 +58,7 @@ public class MainActivity extends Activity {
     private History history;
 
     private EditText urlField;
+    private TextView linkError;
     private Button analyzeBtn;
     private Button downloadBtn;
     private Button cancelBtn;
@@ -74,7 +77,7 @@ public class MainActivity extends Activity {
     private volatile boolean cancelled;
     private String analyzedUrl;
     private boolean analyzedDrm;
-    private File pendingSave;
+    private boolean busy;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -88,9 +91,35 @@ public class MainActivity extends Activity {
             getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
         }
         setContentView(build());
-        handleIntent(getIntent());
+        if (state == null) handleIntent(getIntent());
+        else restore(state);
         refreshFiles();
         prepareEngine();
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle state) {
+        super.onSaveInstanceState(state);
+        state.putString("url", urlField.getText().toString());
+        Preset preset = selectedPreset();
+        if (preset != null) state.putString("preset", preset.name());
+    }
+
+    private void restore(Bundle state) {
+        urlField.setText(state.getString("url", ""));
+        String preset = state.getString("preset");
+        for (int i = 0; i < presetGroup.getChildCount(); i++) {
+            RadioButton rb = (RadioButton) presetGroup.getChildAt(i);
+            if (((Preset) rb.getTag()).name().equals(preset)) rb.setChecked(true);
+        }
+    }
+
+    /** Un téléchargement en cours continue : l'écran se réduit au lieu de se fermer. */
+    @Override
+    @SuppressWarnings("deprecation")
+    public void onBackPressed() {
+        if (busy) moveTaskToBack(true);
+        else super.onBackPressed();
     }
 
     @Override
@@ -110,7 +139,8 @@ public class MainActivity extends Activity {
         String url = UrlValidator.extractFirstUrl(text);
         if (url != null) {
             urlField.setText(url);
-            analyze();
+            if (busy) toast("Un téléchargement est en cours. Le lien est prêt : analysez-le ensuite.");
+            else analyze();
         } else if (text != null) {
             toast("Aucun lien trouvé dans le texte partagé.");
         }
@@ -135,7 +165,7 @@ public class MainActivity extends Activity {
         LinearLayout titles = new LinearLayout(this);
         titles.setOrientation(LinearLayout.VERTICAL);
         titles.setPadding(ui.dp(12), 0, 0, 0);
-        TextView brand = ui.label("KAYZEN Flux", 24, true, ui.text);
+        TextView brand = ui.title("KAYZEN Flux", 24);
         titles.addView(brand);
         titles.addView(ui.label("Audio et vidéo, enregistrés sur votre téléphone", 13, false, ui.muted));
         header.addView(titles, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
@@ -146,22 +176,30 @@ public class MainActivity extends Activity {
 
         // Lien
         LinearLayout linkCard = ui.card();
-        linkCard.addView(ui.label("Lien de la vidéo ou de la musique", 14, true, ui.text));
+        linkCard.addView(ui.title("Lien de la vidéo ou de la musique", 17));
         urlField = new EditText(this);
         urlField.setHint("https://…");
+        urlField.setContentDescription("Lien de la vidéo ou de la musique");
+        urlField.setTypeface(ui.textFont());
+        urlField.setMinHeight(ui.dp(48));
         urlField.setSingleLine(true);
         urlField.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
         urlField.setImeOptions(EditorInfo.IME_ACTION_GO);
         urlField.setTextColor(ui.text);
         urlField.setHintTextColor(ui.muted);
-        urlField.setBackground(ui.rounded(ui.bg, ui.border, 12));
+        urlField.setBackground(ui.rounded(ui.card, ui.line, 12));
         urlField.setPadding(ui.dp(12), ui.dp(12), ui.dp(12), ui.dp(12));
         urlField.setOnEditorActionListener((v, id, e) -> {
             analyze();
             return true;
         });
         linkCard.addView(urlField, ui.block(10));
+        linkError = ui.label("", 14, false, ui.error);
+        linkError.setVisibility(View.GONE);
+        linkError.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+        linkCard.addView(linkError, ui.block(8));
         LinearLayout row = new LinearLayout(this);
+        row.setBaselineAligned(false);
         Button paste = ui.secondary("Coller");
         paste.setOnClickListener(v -> paste());
         analyzeBtn = ui.primary("Analyser");
@@ -179,6 +217,7 @@ public class MainActivity extends Activity {
         infoCard.setVisibility(View.GONE);
         LinearLayout infoRow = new LinearLayout(this);
         thumb = new ImageView(this);
+        thumb.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         thumb.setScaleType(ImageView.ScaleType.CENTER_CROP);
         thumb.setBackground(ui.rounded(ui.border, 0, 10));
         thumb.setClipToOutline(true);
@@ -197,7 +236,7 @@ public class MainActivity extends Activity {
 
         // Formats
         LinearLayout formatCard = ui.card();
-        formatCard.addView(ui.label("Format", 14, true, ui.text));
+        formatCard.addView(ui.title("Format", 17));
         presetGroup = new RadioGroup(this);
         for (Preset p : Preset.values()) {
             RadioButton rb = new RadioButton(this);
@@ -205,6 +244,8 @@ public class MainActivity extends Activity {
             rb.setTag(p);
             rb.setText(p.label + "\n" + p.hint);
             rb.setTextColor(ui.text);
+            rb.setTypeface(ui.textFont());
+            rb.setMinHeight(ui.dp(48));
             rb.setButtonTintList(android.content.res.ColorStateList.valueOf(Ui.ORANGE));
             rb.setPadding(ui.dp(6), ui.dp(8), 0, ui.dp(8));
             presetGroup.addView(rb);
@@ -212,6 +253,7 @@ public class MainActivity extends Activity {
         }
         formatCard.addView(presetGroup, ui.block(4));
         downloadBtn = ui.primary("Télécharger");
+        ui.emphasize(downloadBtn, false);
         downloadBtn.setOnClickListener(v -> download());
         formatCard.addView(downloadBtn, ui.block(10));
         progress = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
@@ -219,7 +261,8 @@ public class MainActivity extends Activity {
         progress.setProgressTintList(android.content.res.ColorStateList.valueOf(Ui.ORANGE));
         progress.setVisibility(View.GONE);
         formatCard.addView(progress, ui.block(12));
-        status = ui.label("", 13, false, ui.muted);
+        status = ui.label("", 14, false, ui.text);
+        status.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         formatCard.addView(status, ui.block(6));
         cancelBtn = ui.secondary("Annuler");
         cancelBtn.setVisibility(View.GONE);
@@ -231,13 +274,10 @@ public class MainActivity extends Activity {
         LinearLayout filesCard = ui.card();
         LinearLayout filesHead = new LinearLayout(this);
         filesHead.setGravity(Gravity.CENTER_VERTICAL);
-        filesHead.addView(ui.label("Fichiers récupérés", 14, true, ui.text),
+        filesHead.addView(ui.title("Fichiers récupérés", 17),
             new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
         Button clear = ui.secondary("Vider la liste");
-        clear.setOnClickListener(v -> {
-            history.clear();
-            refreshFiles();
-        });
+        clear.setOnClickListener(v -> confirmClear());
         filesHead.addView(clear);
         filesCard.addView(filesHead);
         filesCard.addView(ui.label("Dans Téléchargements › " + Saver.FOLDER, 12, false, ui.muted), ui.block(4));
@@ -248,7 +288,7 @@ public class MainActivity extends Activity {
 
         // Moteur
         LinearLayout engineCard = ui.card();
-        engineCard.addView(ui.label("Moteur de téléchargement", 14, true, ui.text));
+        engineCard.addView(ui.title("Moteur de téléchargement", 17));
         engineLine = ui.label("Préparation…", 13, false, ui.muted);
         engineCard.addView(engineLine, ui.block(4));
         updateBtn = ui.secondary("Mettre à jour yt-dlp");
@@ -261,6 +301,30 @@ public class MainActivity extends Activity {
         foot.setGravity(Gravity.CENTER);
         root.addView(foot, ui.block(18));
         return scroll;
+    }
+
+    private void confirmClear() {
+        if (history.all().length() == 0) return;
+        new AlertDialog.Builder(this).setTitle("Vider la liste ?")
+            .setMessage("Vos fichiers restent dans Téléchargements › " + Saver.FOLDER + ". Seule cette liste est effacée.")
+            .setPositiveButton("Vider la liste", (d, w) -> {
+                history.clear();
+                refreshFiles();
+            })
+            .setNegativeButton("Annuler", null).show();
+    }
+
+    /** Affiche un résultat et l'amène à l'écran : sur un petit téléphone, il serait sinon plus bas. */
+    private void say(String message) {
+        status.setText(message);
+        status.post(() -> status.requestRectangleOnScreen(new Rect(0, 0, status.getWidth(), status.getHeight())));
+    }
+
+    /** Lien refusé : le message reste à côté du champ. */
+    private void refuseLink(String reason) {
+        linkError.setText(reason);
+        linkError.setVisibility(View.VISIBLE);
+        urlField.requestFocus();
     }
 
     private void paste() {
@@ -278,6 +342,8 @@ public class MainActivity extends Activity {
     }
 
     private void setBusy(boolean busy, boolean downloading) {
+        if (busy) linkError.setVisibility(View.GONE);
+        this.busy = busy;
         analyzeBtn.setEnabled(!busy);
         downloadBtn.setEnabled(!busy);
         updateBtn.setEnabled(!busy);
@@ -303,7 +369,7 @@ public class MainActivity extends Activity {
                     updateBtn.setEnabled(true);
                 });
             } catch (IOException e) {
-                main.post(() -> engineLine.setText(e.getMessage()));
+                main.post(() -> engineLine.setText(Errors.fromException(e)));
             }
         });
     }
@@ -321,13 +387,13 @@ public class MainActivity extends Activity {
                 msg = "yt-dlp est à jour (" + v + ").";
                 main.post(() -> engineLine.setText("yt-dlp " + v + " · ffmpeg intégré · traitement local"));
             } catch (IOException | InterruptedException e) {
-                msg = "Mise à jour impossible : " + e.getMessage();
+                msg = "Mise à jour impossible. " + Errors.fromException(e);
             }
             String m = msg;
             main.post(() -> {
                 setBusy(false, false);
                 progress.setIndeterminate(false);
-                status.setText(m);
+                say(m);
             });
         });
     }
@@ -339,23 +405,10 @@ public class MainActivity extends Activity {
         status.setText("Annulation…");
     }
 
-    private String friendlyError(Engine.Result r) {
-        if (Drm.isDrmError(r.stderr)) return Drm.MESSAGE;
-        String err = r.stderr == null ? "" : r.stderr;
-        int i = err.lastIndexOf("ERROR:");
-        String line = i >= 0 ? err.substring(i + 6).trim() : "";
-        int nl = line.indexOf('\n');
-        if (nl > 0) line = line.substring(0, nl);
-        if (line.contains("Unsupported URL")) return "Ce site n’est pas pris en charge.";
-        if (line.contains("Private video") || line.contains("Sign in")) return "Contenu privé ou nécessitant une connexion : non téléchargeable.";
-        if (line.isEmpty()) return "Le téléchargement a échoué (code " + r.exitCode + ").";
-        return "Erreur : " + (line.length() > 220 ? line.substring(0, 220) + "…" : line);
-    }
-
     private void analyze() {
         UrlValidator.Result check = UrlValidator.validate(urlField.getText().toString());
         if (!check.ok) {
-            status.setText(check.reason);
+            refuseLink(check.reason);
             return;
         }
         cancelled = false;
@@ -374,7 +427,7 @@ public class MainActivity extends Activity {
                 main.post(() -> {
                     setBusy(false, false);
                     progress.setIndeterminate(false);
-                    status.setText(cancelled ? "Analyse annulée." : "Analyse impossible : " + e.getMessage());
+                    say(cancelled ? "Analyse annulée." : "Analyse impossible. " + Errors.fromException(e));
                 });
             }
         });
@@ -410,7 +463,7 @@ public class MainActivity extends Activity {
             return;
         }
         if (json == null) {
-            status.setText(friendlyError(r));
+            say(Errors.fromEngine(r.stderr));
             infoCard.setVisibility(View.GONE);
             return;
         }
@@ -436,14 +489,18 @@ public class MainActivity extends Activity {
             downloadBtn.setEnabled(false);
             return;
         }
-        status.setText("Prêt. Choisissez un format puis « Télécharger ».");
+        ui.emphasize(analyzeBtn, false);
+        ui.emphasize(downloadBtn, true);
+        status.setText("Prêt. Choisissez un format, puis « Télécharger ».");
         String t = json.optString("thumbnail", "");
         if (t.startsWith("https://")) {
             io.execute(() -> {
                 try {
                     byte[] data = Engine.download(t, 4 << 20);
                     Bitmap b = BitmapFactory.decodeByteArray(data, 0, data.length);
-                    main.post(() -> thumb.setImageBitmap(b));
+                    main.post(() -> {
+                        if (url.equals(analyzedUrl)) thumb.setImageBitmap(b);
+                    });
                 } catch (IOException ignored) {
                     // miniature facultative
                 }
@@ -459,7 +516,7 @@ public class MainActivity extends Activity {
     private void download() {
         UrlValidator.Result check = UrlValidator.validate(urlField.getText().toString());
         if (!check.ok) {
-            status.setText(check.reason);
+            refuseLink(check.reason);
             return;
         }
         if (check.url.equals(analyzedUrl) && analyzedDrm) {
@@ -492,7 +549,7 @@ public class MainActivity extends Activity {
                 if (cancelled) {
                     done = "Téléchargement annulé.";
                 } else if (r.exitCode != 0 || finalPath[0] == null) {
-                    done = friendlyError(r);
+                    done = Errors.fromEngine(r.stderr);
                 } else {
                     main.post(() -> {
                         progress.setIndeterminate(true);
@@ -506,7 +563,7 @@ public class MainActivity extends Activity {
                     done = "Enregistré : " + f.getName();
                 }
             } catch (IOException | InterruptedException | IllegalArgumentException e) {
-                done = cancelled ? "Téléchargement annulé." : "Échec : " + e.getMessage();
+                done = cancelled ? "Téléchargement annulé." : "Téléchargement impossible. " + Errors.fromException(e);
             } finally {
                 Engine.deleteTree(work);
             }
@@ -514,7 +571,7 @@ public class MainActivity extends Activity {
             main.post(() -> {
                 setBusy(false, false);
                 progress.setIndeterminate(false);
-                status.setText(m);
+                say(m);
                 refreshFiles();
             });
         });
@@ -562,7 +619,9 @@ public class MainActivity extends Activity {
             LinearLayout rowView = new LinearLayout(this);
             rowView.setOrientation(LinearLayout.VERTICAL);
             rowView.setPadding(ui.dp(10), ui.dp(10), ui.dp(10), ui.dp(10));
-            rowView.setBackground(ui.rounded(ui.bg, 0, 10));
+            rowView.setBackground(ui.rounded(ui.bg, 0, 12));
+            rowView.setMinimumHeight(ui.dp(56));
+            rowView.setContentDescription("Ouvrir " + o.optString("name"));
             TextView name = ui.label(o.optString("name"), 14, true, ui.text);
             name.setMaxLines(2);
             rowView.addView(name);
@@ -583,14 +642,20 @@ public class MainActivity extends Activity {
             startActivity(Intent.createChooser(view, "Ouvrir avec"));
         } catch (RuntimeException e) {
             new AlertDialog.Builder(this).setMessage("Aucune application ne peut ouvrir ce fichier, ou il a été supprimé.")
-                .setPositiveButton("OK", null).show();
+                .setPositiveButton("Fermer", null).show();
         }
     }
 
     @Override
     protected void onDestroy() {
         Process p = running;
-        if (p != null && isFinishing()) p.destroy();
+        if (isFinishing()) {
+            cancelled = true;
+            if (p != null) p.destroy();
+        }
+        // Un travail en cours va au bout ; rien de nouveau ne démarre.
+        worker.shutdown();
+        io.shutdownNow();
         super.onDestroy();
     }
 }

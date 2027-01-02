@@ -29,9 +29,9 @@ public class AboutActivity extends Activity {
         root.setPadding(ui.dp(18), ui.dp(18), ui.dp(18), ui.dp(28));
         scroll.addView(root);
 
-        root.addView(ui.label("À propos", 24, true, ui.text));
+        root.addView(ui.title("À propos", 24));
         LinearLayout card = ui.card();
-        card.addView(ui.label("KAYZEN Flux pour Android", 16, true, ui.text));
+        card.addView(ui.title("KAYZEN Flux pour Android", 17));
         card.addView(ui.label("Version " + BuildInfo.VERSION_NAME + " (" + BuildInfo.VERSION_CODE + ")", 14, false, ui.muted), ui.block(4));
         card.addView(ui.label("Logiciel libre et gratuit, publié sous licence MIT par KAYZEN (Lyon). "
             + "Téléchargement et conversion entièrement réalisés sur votre téléphone : aucun serveur KAYZEN, "
@@ -50,7 +50,7 @@ public class AboutActivity extends Activity {
         root.addView(card, ui.block(14));
 
         LinearLayout lic = ui.card();
-        lic.addView(ui.label("Composants tiers et licences", 16, true, ui.text));
+        lic.addView(ui.title("Composants tiers et licences", 17));
         TextView body = ui.label(readAsset("licenses/NOTICE.txt"), 12, false, ui.text);
         body.setTextIsSelectable(true);
         lic.addView(body, ui.block(8));
