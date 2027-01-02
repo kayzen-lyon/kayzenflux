@@ -58,24 +58,24 @@ public final class UrlValidator {
 
     public static Result validate(String input) {
         String raw = input == null ? "" : input.trim();
-        if (raw.isEmpty()) return Result.refused("Lien vide.");
-        if (raw.length() > MAX_URL_LENGTH) return Result.refused("Lien trop long.");
-        if (raw.startsWith("-")) return Result.refused("Lien invalide.");
+        if (raw.isEmpty()) return Result.refused("Collez d’abord le lien de la vidéo ou de la musique.");
+        if (raw.length() > MAX_URL_LENGTH) return Result.refused("Ce lien est trop long. Copiez-le de nouveau depuis le site.");
+        if (raw.startsWith("-")) return Result.refused("Ce texte n’est pas un lien. Copiez l’adresse complète, qui commence par https://.");
         URI uri;
         try {
             uri = new URI(raw);
         } catch (URISyntaxException e) {
-            return Result.refused("Ce texte n'est pas un lien valide.");
+            return Result.refused("Ce texte n’est pas un lien. Copiez l’adresse complète, qui commence par https://.");
         }
         String scheme = uri.getScheme() == null ? "" : uri.getScheme().toLowerCase(Locale.ROOT);
         if (!scheme.equals("http") && !scheme.equals("https")) {
-            return Result.refused("Seules les adresses http et https sont acceptées.");
+            return Result.refused("Seuls les liens qui commencent par https:// ou http:// sont acceptés.");
         }
         if (uri.getRawUserInfo() != null) {
             return Result.refused("Les liens contenant des identifiants sont refusés.");
         }
         String host = uri.getHost();
-        if (host == null || host.isEmpty()) return Result.refused("Hôte manquant.");
+        if (host == null || host.isEmpty()) return Result.refused("Ce lien est incomplet. Copiez-le de nouveau depuis le site.");
         if (isPrivateHost(host)) return Result.refused("Les adresses locales ou privées sont refusées.");
         return Result.ok(uri.toString(), host.toLowerCase(Locale.ROOT));
     }

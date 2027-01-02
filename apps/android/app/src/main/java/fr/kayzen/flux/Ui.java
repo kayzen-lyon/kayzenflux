@@ -1,21 +1,29 @@
 package fr.kayzen.flux;
 
 import android.content.Context;
+import android.content.res.ColorStateList;
 import android.content.res.Configuration;
 import android.graphics.Color;
 import android.graphics.Typeface;
+import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.RippleDrawable;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-/** Palette et composants KAYZEN (orange brûlé, marine, crème ; mode sombre). */
+/** Charte KAYZEN : terracotta pour l'action, marine pour les titres, Outfit et Plus Jakarta Sans. */
 final class Ui {
-    static final int ORANGE = Color.parseColor("#B5451B");
-    static final int NAVY = Color.parseColor("#14213D");
-    static final int CREAM = Color.parseColor("#F6EFE4");
+    private static final float PILL = 100;
+    static final int ORANGE = Color.parseColor("#B7481F");
+    static final int NAVY = Color.parseColor("#1F3B61");
+    private static final int LIGHT = Color.parseColor("#F3F6FA");
+    private static Typeface titleFont;
+    private static Typeface buttonFont;
+    private static Typeface boldFont;
+    private static Typeface textFont;
 
     final Context ctx;
     final boolean dark;
@@ -23,17 +31,28 @@ final class Ui {
     final int card;
     final int text;
     final int muted;
+    final int error;
     final int border;
+    /** Contour des champs et des boutons : il doit se voir (3:1). */
+    final int line;
 
     Ui(Context ctx) {
         this.ctx = ctx;
         int mode = ctx.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
         dark = mode == Configuration.UI_MODE_NIGHT_YES;
-        bg = dark ? Color.parseColor("#0B1526") : CREAM;
-        card = dark ? Color.parseColor("#14213D") : Color.WHITE;
-        text = dark ? CREAM : NAVY;
-        muted = dark ? Color.parseColor("#B8B2A7") : Color.parseColor("#5B6475");
-        border = dark ? Color.parseColor("#26375A") : Color.parseColor("#E6DCCB");
+        bg = dark ? Color.parseColor("#0B1220") : Color.parseColor("#F2F5F7");
+        card = dark ? Color.parseColor("#121B2D") : Color.WHITE;
+        text = dark ? LIGHT : NAVY;
+        muted = dark ? Color.parseColor("#A9B4C2") : Color.parseColor("#586474");
+        border = dark ? Color.parseColor("#2B3B58") : Color.parseColor("#E0E5EB");
+        error = Color.parseColor(dark ? "#FF8A7D" : "#B81E1E");
+        line = Color.parseColor("#7D8CA1");
+        if (textFont == null) {
+            titleFont = Typeface.createFromAsset(ctx.getAssets(), "fonts/outfit_extrabold.ttf");
+            buttonFont = Typeface.createFromAsset(ctx.getAssets(), "fonts/outfit_semibold.ttf");
+            boldFont = Typeface.createFromAsset(ctx.getAssets(), "fonts/plusjakartasans_bold.ttf");
+            textFont = Typeface.createFromAsset(ctx.getAssets(), "fonts/plusjakartasans_regular.ttf");
+        }
     }
 
     int dp(float v) {
@@ -51,7 +70,7 @@ final class Ui {
     LinearLayout card() {
         LinearLayout l = new LinearLayout(ctx);
         l.setOrientation(LinearLayout.VERTICAL);
-        l.setBackground(rounded(card, border, 18));
+        l.setBackground(rounded(card, border, 16));
         l.setPadding(dp(16), dp(16), dp(16), dp(16));
         l.setElevation(dp(1));
         return l;
@@ -68,33 +87,52 @@ final class Ui {
         t.setText(s);
         t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
         t.setTextColor(color);
-        if (bold) t.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
+        t.setTypeface(bold ? boldFont : textFont);
         return t;
     }
 
-    Button primary(String s) {
+    TextView title(String s, float sp) {
+        TextView t = label(s, sp, true, text);
+        t.setTypeface(titleFont);
+        return t;
+    }
+
+    Typeface textFont() {
+        return textFont;
+    }
+
+    /** Fond en pilule qui réagit au toucher. */
+    private Drawable pressable(int fill, int stroke) {
+        ColorStateList wave = ColorStateList.valueOf(fill == 0 ? 0x337D8CA1 : 0x40FFFFFF);
+        return new RippleDrawable(wave, rounded(fill, stroke, PILL), rounded(Color.WHITE, 0, PILL));
+    }
+
+    /** Une seule action en terracotta à la fois : celle de l'étape en cours. */
+    void emphasize(Button b, boolean main) {
+        b.setTextColor(main ? Color.WHITE : text);
+        b.setBackground(main ? pressable(ORANGE, 0) : pressable(0, line));
+        b.setPadding(dp(18), dp(8), dp(18), dp(8));
+    }
+
+    private Button button(String s, float sp, int height, boolean main) {
         Button b = new Button(ctx);
         b.setText(s);
         b.setAllCaps(false);
-        b.setTextColor(Color.WHITE);
-        b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
-        b.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
-        b.setBackground(rounded(ORANGE, 0, 14));
+        b.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
+        b.setTypeface(buttonFont);
         b.setStateListAnimator(null);
-        b.setMinHeight(dp(50));
+        b.setMinHeight(dp(height));
+        b.setMinimumHeight(dp(height));
+        b.setGravity(Gravity.CENTER);
+        emphasize(b, main);
         return b;
     }
 
+    Button primary(String s) {
+        return button(s, 16, 52, true);
+    }
+
     Button secondary(String s) {
-        Button b = new Button(ctx);
-        b.setText(s);
-        b.setAllCaps(false);
-        b.setTextColor(text);
-        b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
-        b.setBackground(rounded(0x00000000, border, 14));
-        b.setStateListAnimator(null);
-        b.setMinHeight(dp(44));
-        b.setGravity(Gravity.CENTER);
-        return b;
+        return button(s, 16, 52, false);
     }
 }
