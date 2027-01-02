@@ -14,7 +14,7 @@ window.KAYZEN_FLUX = {
     macIntel: DOWNLOAD_BASE + 'kayzen-flux-2.0.1-mac-x64.dmg',
     linuxAppImage: DOWNLOAD_BASE + 'kayzen-flux-2.0.1-linux-x86_64.AppImage',
     linuxDeb: DOWNLOAD_BASE + 'kayzen-flux-2.0.1-linux-amd64.deb',
-    android: DOWNLOAD_BASE + 'kayzen-flux-1.0.1-android.apk',
+    android: DOWNLOAD_BASE + 'kayzen-flux-1.0.2-android.apk',
     chromium: DOWNLOAD_BASE + 'kayzen-flux-extension-chromium-1.0.0.zip',
     firefox: DOWNLOAD_BASE + 'kayzen-flux-extension-firefox-1.0.0.zip',
   },

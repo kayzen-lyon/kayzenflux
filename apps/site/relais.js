@@ -10,7 +10,7 @@
    Revenir à la 1.0 pour les mises à jour : mettre WINDOWS_RELEASE à null et republier. */
 export const ORIGIN = "http://telechargements.kayzen-lyon.com/";
 export const WINDOWS_RELEASE = "2.0.1";
-export const ANDROID_RELEASE = "1.0.1";
+export const ANDROID_RELEASE = "1.0.2";
 export const MAC_LINUX_RELEASE = "2.0.1";
 const GITHUB = "https://github.com/kayzen-lyon/kayzenflux/releases/download/";
 

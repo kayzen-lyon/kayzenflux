@@ -20,7 +20,7 @@ Applications pour ordinateur et Android, extension navigateur de lecture sans pu
 | Système | Version | Fichier |
 | --- | --- | --- |
 | Windows 10 et 11 (64 bits) | **2.0.1** ([nouveautés](docs/versions/2.0.1.md)) | installeur `.exe` |
-| Android 8 ou plus récent (ARM 64 bits) | **1.0.1** ([nouveautés](docs/versions/android-1.0.1.md)) | `.apk`, hors Play Store |
+| Android 8 ou plus récent (ARM 64 bits) | **1.0.2** ([nouveautés](docs/versions/android-1.0.2.md)) | `.apk`, hors Play Store |
 | macOS 12 ou plus récent (Apple Silicon, Intel) | **2.0.1** ([nouveautés](docs/versions/mac-linux-2.0.1.md)) | `.dmg` |
 | Linux x86_64 (glibc 2.35 ou plus récente) | **2.0.1** ([nouveautés](docs/versions/mac-linux-2.0.1.md)) | `.AppImage`, `.deb` |
 | Extension Chrome, Edge, Firefox | 1.0.0 | installation manuelle |
@@ -133,7 +133,7 @@ Les contributions sont bienvenues (rapports de bogue, corrections, traductions).
 - Les sites vidéo changent souvent : prévoir des mises à jour régulières du moteur (un clic dans l'app) et de l'extension.
 - La recherche dans une page web ne marche pas partout : certains sites chargent leur lecteur après coup ou refusent les programmes de téléchargement, et les médias réservés aux abonnés sont ignorés.
 - Android : sans moteur JavaScript, certains sites proposent moins de formats ou échouent ; le téléchargement s'arrête si l'application est fermée.
-- macOS et paquet `.deb` : l'application annonce une nouvelle version, à télécharger sur le site ; Windows et l'AppImage se mettent à jour seuls. Android reste en 1.0.1, sans les nouveautés de la 2.0.
+- macOS et paquet `.deb` : l'application annonce une nouvelle version, à télécharger sur le site ; Windows et l'AppImage se mettent à jour seuls. Android reste en 1.0.2, sans les nouveautés de la 2.0.
 
 ## Licence
 

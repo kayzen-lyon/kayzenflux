@@ -13,7 +13,7 @@ export const VERSION_WINDOWS = '2.0.1';
 /** macOS et Linux, même application que Windows, publiée à part (voir relais.js). */
 export const VERSION_MAC_LINUX = '2.0.1';
 /** Android, publiée à part (voir relais.js). */
-export const VERSION_ANDROID = '1.0.1';
+export const VERSION_ANDROID = '1.0.2';
 
 export const ENTREPRISE = {
   nom: 'KAYZEN',
