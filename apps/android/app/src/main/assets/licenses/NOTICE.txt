@@ -20,5 +20,8 @@ Composants embarqués :
 
 • musl libc 1.2.4 — MIT (chargeur dynamique libkzmusl.so).
 
+• Polices Outfit et Plus Jakarta Sans — SIL Open Font License 1.1. Textes :
+  licenses/OFL-Outfit.txt et licenses/OFL-PlusJakartaSans.txt.
+
 Mise à jour de yt-dlp : téléchargée à votre demande depuis les publications
 officielles GitHub de yt-dlp, vérifiée par SHA-256.
